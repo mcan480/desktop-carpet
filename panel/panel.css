@@ -217,8 +217,8 @@ h2{margin:0 0 8px;font:600 .84rem/1.3 var(--f-body);color:var(--saffron)}
 .gallery{padding:0 18px 18px}
 .gallery > .lock{margin-top:16px}
 
-/* Pack tabs: the cover rug and the name, in two rows of six; the chosen one lifts and gets a fringe. Stays at the top while you scroll. */
-.shelves{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;margin:0 -18px;padding:12px 8px 0;
+/* Pack tabs: the cover rug and the name, in two rows of seven; the chosen one lifts and gets a fringe. Stays at the top while you scroll. */
+.shelves{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;margin:0 -18px;padding:12px 8px 0;
   background:var(--ink);box-shadow:0 1px 0 rgba(242,230,204,.1),0 12px 14px -12px rgba(0,0,0,.8)}
 .shelves button{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;padding:6px 2px 17px;border:0;border-radius:6px 6px 0 0;
   background:none;color:rgba(242,230,204,.56);font:600 .72rem/1.15 var(--f-body);text-align:center;cursor:pointer;transition:color .15s,background .15s}
@@ -239,6 +239,7 @@ h2{margin:0 0 8px;font:600 .84rem/1.3 var(--f-body);color:var(--saffron)}
 .coll{--a1:var(--madder);--a2:#1e274d;--a3:var(--ivory);--a4:var(--saffron)}
 .coll[data-coll="yilbasi"]{--a1:#b8262e;--a2:#1f4a3a;--a3:#f4ecd8;--a4:#d8a640}
 .coll[data-coll="balkans"]{--a1:#c45a3a;--a2:#1f5a6a;--a3:#f2e8d6;--a4:#d8a64a}
+.coll[data-coll="armenia"]{--a1:#a8443a;--a2:#3a2a2e;--a3:#f2e6d4;--a4:#d98a3a}
 .coll[data-coll="jordan"]{--a1:#c8705a;--a2:#3a2a3a;--a3:#f2e6d4;--a4:#8a6cb4}
 .coll[data-coll="morocco"]{--a1:#c4683a;--a2:#1f3a8a;--a3:#f2e6cc;--a4:#2f8a5a}
 .coll[data-coll="nordic"]{--a1:#b8432e;--a2:#24415e;--a3:#f2ece0;--a4:#e8a23a}
@@ -360,7 +361,7 @@ h2{margin:0 0 8px;font:600 .84rem/1.3 var(--f-body);color:var(--saffron)}
 @media (max-width:860px){
   .layout{grid-template-columns:1fr;grid-auto-rows:max-content;overflow:auto}
   .side,.gallery{overflow:visible;min-height:auto}
-  .shelves{position:static;gap:0;grid-template-columns:repeat(4,minmax(0,1fr))}   /* rows of four when the panel is narrow */
+  .shelves{position:static;gap:0;grid-template-columns:repeat(7,minmax(0,1fr))}   /* still two rows of seven when the panel is narrow */
   .shelves button{font-size:.68rem}
   .shelves img{width:46px}
   .grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
