@@ -239,6 +239,22 @@ h2{margin:0 0 8px;font:600 .84rem/1.3 var(--f-body);color:var(--saffron)}
 .coll{--a1:var(--madder);--a2:#1e274d;--a3:var(--ivory);--a4:var(--saffron)}
 .coll[data-coll="yilbasi"]{--a1:#b8262e;--a2:#1f4a3a;--a3:#f4ecd8;--a4:#d8a640}
 .coll[data-coll="balkans"]{--a1:#c45a3a;--a2:#1f5a6a;--a3:#f2e8d6;--a4:#d8a64a}
+.coll[data-coll="kendi"]{--a1:#a8322f;--a2:#241a15;--a3:#e9dcbc;--a4:#c99a3a}
+/* Your rug: the box to choose or drop a picture in */
+.own-drop{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:26px 18px 20px;margin:0 0 18px;border:2px dashed rgba(242,230,204,.32);border-radius:10px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s}
+.own-drop:hover,.own-drop.over{border-color:var(--saffron,#d8a33a);background:rgba(242,230,204,.05)}
+.own-drop input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.own-drop:focus-within{outline:2px solid var(--saffron,#d8a33a);outline-offset:2px}
+.own-drop.locked{opacity:.5;pointer-events:none}
+.own-or{font:500 .86rem/1.3 var(--f-body);color:rgba(242,230,204,.78)}
+.own-note{font:500 .76rem/1.4 var(--f-body);color:rgba(242,230,204,.55)}
+#ownGrid{margin-bottom:18px}
+#ownGrid:not([hidden])+.own-drop{flex-direction:row;flex-wrap:wrap;justify-content:center;padding:14px 16px;gap:6px 12px}
+#ownGrid:not([hidden])+.own-drop .own-note{flex-basis:100%}
+#ownMsg{margin:-6px 0 14px}
+.own-actions{margin:10px 0 0}
+.own-actions .linkish{font:600 .8rem/1 var(--f-body);color:rgba(242,230,204,.7);background:none;border:0;padding:4px 0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.own-actions .linkish:hover{color:var(--ivory)}
 .coll[data-coll="armenia"]{--a1:#a8443a;--a2:#3a2a2e;--a3:#f2e6d4;--a4:#d98a3a}
 .coll[data-coll="jordan"]{--a1:#c8705a;--a2:#3a2a3a;--a3:#f2e6d4;--a4:#8a6cb4}
 .coll[data-coll="morocco"]{--a1:#c4683a;--a2:#1f3a8a;--a3:#f2e6cc;--a4:#2f8a5a}

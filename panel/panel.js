@@ -16,7 +16,7 @@
     $$('[data-t]').forEach((el) => { const v = T[el.dataset.t]; if (typeof v === 'string') el.textContent = v; });
     $$('[data-tp]').forEach((el) => { const v = T[el.dataset.tp]; if (typeof v === 'string') el.placeholder = v; });
     $('#findInput').placeholder = T.searchPh(RUG_COUNT);
-    $$('.coll[data-coll]').forEach((c) => { c.querySelector('.pack-count').textContent = T.found(new Set([...c.querySelectorAll('[data-style]')].map((b) => b.dataset.style)).size); });
+    $$('.coll[data-coll]').forEach((c) => { if (c.querySelector('.pack-count')) c.querySelector('.pack-count').textContent = T.found(new Set([...c.querySelectorAll('[data-style]')].map((b) => b.dataset.style)).size); });
     $$('#swatches .grid button[data-style]').forEach((b) => {
       const from = T['o_' + b.dataset.style] || '';
       let el = b.querySelector('.tile-from');
@@ -147,19 +147,30 @@
       }
       if (btn) remember(r.style);
     }
+    // Your rug: the two looks appear once there's a picture; their previews come from the rug window
+    const own = st.own || {};
+    ownThumbs = own.thumbs || null;
+    $('#ownGrid').hidden = !own.has;
+    $('#ownActions').hidden = !own.has;
+    $('#ownPick').textContent = own.has ? T.ownAgain : T.ownPick;
+    $$('#ownGrid button[data-style]').forEach((b) => { const u = thumbOf(b.dataset.style); if (b.firstElementChild.getAttribute('src') !== u) b.firstElementChild.src = u; });
+    if (ownBusy && ownThumbs) { ownBusy = false; $('#ownMsg').hidden = true; }
+    $('#ownDrop').classList.toggle('locked', !unlocked || expiredPaid);
+    $('#ownFile').disabled = !unlocked || expiredPaid;
     // On your desktop
-    if (r.style && $('#nowImg').dataset.k !== r.style) { $('#nowImg').dataset.k = r.style; $('#nowImg').src = `./thumbs/${r.style}.webp`; }
+    if (r.style && $('#nowImg').getAttribute('src') !== thumbOf(r.style)) $('#nowImg').src = thumbOf(r.style);
     $('#nowName').textContent = r.style ? nameOf(r.style) : '';
     $('#nowOrigin').textContent = r.style ? whereFrom(r.style) : '';
     $('#surpriseBtn').disabled = !unlocked || expiredPaid;
     const rec = recent.filter((k) => k !== r.style).slice(0, 5);
     $('#recentRow').hidden = !rec.length;
     const list = $('#recentList');
-    if (list.dataset.keys !== rec.join(',') + '|' + lang) {
-      list.dataset.keys = rec.join(',') + '|' + lang;
+    const recKeys = rec.join(',') + '|' + lang + '|' + (ownThumbs ? ownThumbs.kendi.length : 0);
+    if (list.dataset.keys !== recKeys) {
+      list.dataset.keys = recKeys;
       list.replaceChildren(...rec.map((k) => {
         const b = document.createElement('button'); b.type = 'button'; b.dataset.k = k; b.title = nameOf(k); b.setAttribute('aria-label', nameOf(k));
-        const img = document.createElement('img'); img.src = `./thumbs/${k}.webp`; img.alt = '';
+        const img = document.createElement('img'); img.src = thumbOf(k); img.alt = '';
         b.append(img); b.addEventListener('click', () => dc.rug('style', k));
         return b;
       }));
@@ -263,7 +274,7 @@
   $('#licMore').addEventListener('click', () => { $('#license').classList.toggle('open'); render(); });
 
   // ---- what a rug is called and where it comes from ("Amalfi Lemons", "Italy · Mediterranean") ----
-  const RUG_COUNT = new Set($$('#swatches [data-style]').map((b) => b.dataset.style)).size;
+  const RUG_COUNT = new Set($$('#swatches [data-style]:not([data-own])').map((b) => b.dataset.style)).size;
   function nameOf(k, S = T) { return S['s_' + k] || $(`#swatches [data-style="${k}"] span`)?.textContent || k; }
   function whereFrom(k, S = T) {
     return [...new Set(placesOf(k, S))].slice(0, 2).join(' · ');
@@ -287,7 +298,7 @@
   // ---- Surprise me: any rug you can use but the one that's down now (and not Invisible) ----
   $('#surpriseBtn').addEventListener('click', () => {
     const cur = st?.rug?.style;
-    const pool = [...new Set($$('#swatches button[data-style]').filter((b) => !b.disabled).map((b) => b.dataset.style))].filter((k) => k !== cur && k !== 'gorunmez');
+    const pool = [...new Set($$('#swatches button[data-style]:not([data-own])').filter((b) => !b.disabled).map((b) => b.dataset.style))].filter((k) => k !== cur && k !== 'gorunmez');
     if (!pool.length) return;
     const btn = $('#surpriseBtn');
     btn.classList.remove('rolling'); void btn.offsetWidth; btn.classList.add('rolling');
@@ -301,7 +312,7 @@
   function buildIndex() {
     const EN = I18N.strings('en'), seen = new Set();
     index = [];
-    $$('#swatches [data-style]').forEach((b) => {
+    $$('#swatches [data-style]:not([data-own])').forEach((b) => {
       const k = b.dataset.style;
       if (seen.has(k)) return;
       seen.add(k);
@@ -377,6 +388,35 @@
     if (why === 'reportFail' || why === 'reportRate') $('#reportWeb').hidden = false;
   });
   dc.onOpenReport?.(() => { rep.open = true; rep.scrollIntoView({ behavior: 'smooth', block: 'start' }); setTimeout(() => repText.focus(), 250); });
+
+  // ---- Your rug: choose (or drop) a picture; it's shrunk here and sent to the app as a JPEG ----
+  let ownThumbs = null, ownBusy = false;
+  function thumbOf(k) { return (ownThumbs && ownThumbs[k]) || `./thumbs/${k}.webp`; }
+  async function ownTake(file) {
+    if (!file) return;
+    const msg = $('#ownMsg');
+    let bytes = null;
+    try {
+      const bmp = await createImageBitmap(file);
+      const f = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+      const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(bmp.width * f)); c.height = Math.max(1, Math.round(bmp.height * f));
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);   // transparent parts woven white
+      x.imageSmoothingQuality = 'high'; x.drawImage(bmp, 0, 0, c.width, c.height);
+      const blob = await new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.9));
+      bytes = new Uint8Array(await blob.arrayBuffer());
+    } catch {}
+    if (!bytes || !(await dc.ownSet(bytes))) { ownBusy = false; setMsg(msg, T.ownBad, 'bad'); return; }
+    ownBusy = true; setMsg(msg, T.ownWeaving, 'good');
+    showColl('kendi');
+  }
+  $('#ownFile').addEventListener('change', (e) => { ownTake(e.target.files[0]); e.target.value = ''; });
+  $('#ownRemove').addEventListener('click', () => { $('#ownMsg').hidden = true; dc.ownClear(); });
+  // dropping a picture anywhere on the panel uses it (and a dropped file never replaces the panel)
+  const dropImage = (e) => [...(e.dataTransfer?.files || [])].find((f) => /^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|bmp|avif)$/i.test(f.name));
+  document.addEventListener('dragover', (e) => { e.preventDefault(); $('#ownDrop').classList.toggle('over', !!e.target.closest?.('#ownDrop')); });
+  document.addEventListener('dragleave', (e) => { if (!e.relatedTarget) $('#ownDrop').classList.remove('over'); });
+  document.addEventListener('drop', (e) => { e.preventDefault(); $('#ownDrop').classList.remove('over'); const f = dropImage(e); if (f && !$('#ownDrop').classList.contains('locked')) ownTake(f); });
+  dc.onOpenOwn?.(() => { showColl('kendi'); const g = $('.gallery'); g.scrollTop = 0; g.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
 
   dc.onState((s) => {
     const first = !st;

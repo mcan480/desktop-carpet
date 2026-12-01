@@ -16,4 +16,7 @@ contextBridge.exposeInMainWorld('dc', {
   onOpenReport: (fn) => ipcRenderer.on('open-report', () => fn()),
   quit: () => ipcRenderer.send('quit'),
   installUpdate: () => ipcRenderer.send('install-update'),
+  ownSet: (bytes) => ipcRenderer.invoke('own-set', bytes),
+  ownClear: () => ipcRenderer.invoke('own-clear'),
+  onOpenOwn: (fn) => ipcRenderer.on('open-own', () => fn()),
 });

@@ -457,6 +457,9 @@ export const STYLES = {
   lavas:     { name: 'Lavaş',               armenia: 'lavash', hooked: true },
   tatev:     { name: 'Tatev Teleferiği',    armenia: 'ropeway', hooked: true },
   ermenistankart: { name: 'Ermenistan’dan Selamlar', armenia: 'postcard', fonts: true, hooked: true },
+  // Your own picture, woven: the user picks a photo or a painting in the panel
+  kendi:      { name: 'Dokuma', own: 'woven' },
+  kendih:     { name: 'İlmekli', own: 'hooked', hooked: true },
   // Shows whatever wallpaper is behind it, so the desktop icons underneath seem to vanish.
   gorunmez:{ name: 'Görünmez',      invisible: true },
 };
@@ -32239,6 +32242,194 @@ const ARM_POSTCARD_SCENES = [
 // Postcard: "Greetings from ARMENIA", every letter a little Armenian scene, over a summer sky and golden hills.
 function armPostcard(ctx, W, H) { americaPostcard(ctx, W, H, 'ARMENIA', ARM_POSTCARD_SCENES, 22, 48, { hills: ['#b4b25a', '#6f9a48'] }); }
 
+// ---------- Your rug: a photo or painting the user picked, woven into a rug ----------
+// The border is made for each picture: its colours come from the picture, and its pattern from what the picture is
+// like (busy or calm, colourful or muted, warm or cool), so the same picture always gets the same border.
+let ownPicture = null; // an ImageBitmap of the user's picture; the app sets it before drawing
+export function setOwnPicture(img) { ownPicture = img || null; }
+
+// Draws the picture scaled to cover the box, cropping what sticks out: the middle of a wide picture, and a little
+// above the middle of a tall one (where faces usually are).
+function ownCover(x, img, bx, by, bw, bh) {
+  const iw = img.width, ih = img.height, f = Math.max(bw / iw, bh / ih), sw = bw / f, sh = bh / f;
+  x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+  x.drawImage(img, (iw - sw) / 2, (ih - sh) * 0.38, sw, sh, bx, by, bw, bh);
+}
+
+function ownHsl([r, g, b]) {
+  r /= 255; g /= 255; b /= 255;
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
+  if (!d) return [0, 0, l];
+  const s = d / (1 - Math.abs(2 * l - 1));
+  const h = mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return [h * 60, s, l];
+}
+function ownHex(h, s, l) {
+  s = Math.max(0, Math.min(1, s)); l = Math.max(0, Math.min(1, l));
+  const c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs(((h / 60) % 2) - 1)), m = l - c / 2;
+  const [r, g, b] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
+  return '#' + [r, g, b].map((v) => Math.round((v + m) * 255).toString(16).padStart(2, '0')).join('');
+}
+const ownHueGap = (a, b) => { const d = Math.abs(a - b) % 360; return Math.min(d, 360 - d); };
+
+// Looks at the picture once: its 40 main colours (median cut), how bright, colourful and busy it is, and from that
+// the border's colours (ground, line, two accents) and pattern.
+const ownLooks = new WeakMap();
+function ownLook(img) {
+  if (ownLooks.has(img)) return ownLooks.get(img);
+  const SW = 96, SH = 60, c = document.createElement('canvas'); c.width = SW; c.height = SH;
+  const x = c.getContext('2d'); ownCover(x, img, 0, 0, SW, SH);
+  const d = x.getImageData(0, 0, SW, SH).data, px = [], lum = new Float32Array(SW * SH);
+  let sumL = 0, sumS = 0, edge = 0;
+  for (let i = 0; i < SW * SH; i++) {
+    const p = [d[i * 4], d[i * 4 + 1], d[i * 4 + 2]], [, s, l] = ownHsl(p);
+    px.push(p); lum[i] = l; sumL += l; sumS += s * (1 - Math.abs(2 * l - 1));
+  }
+  for (let y = 0; y < SH - 1; y++) for (let xx = 0; xx < SW - 1; xx++) { const i = y * SW + xx; edge += Math.abs(lum[i] - lum[i + 1]) + Math.abs(lum[i] - lum[i + SW]); }
+  const meanL = sumL / px.length, meanS = sumS / px.length, busy = edge / ((SW - 1) * (SH - 1));
+  // median cut: split the box with the widest spread of colour until there are 40
+  const boxes = [px];
+  while (boxes.length < 40) {
+    let bi = -1, best = 0, ch = 0;
+    boxes.forEach((b, i) => {
+      for (let k = 0; k < 3; k++) {
+        let lo = 255, hi = 0; for (const p of b) { if (p[k] < lo) lo = p[k]; if (p[k] > hi) hi = p[k]; }
+        const r = (hi - lo) * Math.sqrt(b.length); if (r > best) { best = r; bi = i; ch = k; }
+      }
+    });
+    if (bi < 0) break;
+    const b = boxes[bi].sort((p, q) => p[ch] - q[ch]), m = b.length >> 1;
+    boxes.splice(bi, 1, b.slice(0, m), b.slice(m));
+  }
+  const cols = boxes.map((b) => {
+    const s = [0, 0, 0]; for (const p of b) { s[0] += p[0]; s[1] += p[1]; s[2] += p[2]; }
+    const rgb = s.map((v) => v / b.length), [h, sat, l] = ownHsl(rgb);
+    return { hex: '#' + rgb.map((v) => Math.round(v).toString(16).padStart(2, '0')).join(''), h, s: sat, l, n: b.length };
+  });
+  // accents: the most colourful mid-tone colours that cover a fair part of the picture, two different hues if it has them
+  const score = (q) => q.s * (1 - Math.abs(q.l - 0.5) * 1.4) * Math.sqrt(q.n);
+  const byScore = [...cols].sort((p, q) => score(q) - score(p));
+  const A = byScore[0], B = byScore.find((q) => ownHueGap(q.h, A.h) >= 45 && q.s > 0.18) || null;
+  const muted = meanS < 0.11 || A.s < 0.16;
+  const dark = meanL < 0.24;
+  const accent = (q, dl = 0) => ownHex(q.h, muted ? q.s * 0.6 : Math.min(0.9, Math.max(0.42, q.s * 1.15)), Math.min(0.66, Math.max(0.36, q.l + dl)));
+  const a = accent(A);
+  let b = B ? accent(B) : accent(A, A.l > 0.5 ? -0.24 : 0.24);
+  // two accents of nearly one hue need to differ in lightness, or the pattern melts into one colour
+  const la = ownHsl(rgbOf(a))[2], lb = ownHsl(rgbOf(b))[2];
+  if ((!B || ownHueGap(B.h, A.h) < 60) && Math.abs(la - lb) < 0.2) b = ownHex(ownHsl(rgbOf(b))[0], ownHsl(rgbOf(b))[1], la > 0.5 ? la - 0.26 : la + 0.26);
+  // the ground: the picture's own darkest colour taken very deep (or, for a dark picture, its lightest one made pale)
+  const darks = cols.filter((q) => q.l < 0.32).sort((p, q) => q.n - p.n), lights = [...cols].sort((p, q) => q.l - p.l);
+  const gd = darks[0] || A, li = lights[0];
+  const ground = dark ? ownHex(li.h, Math.min(0.35, li.s), 0.86) : ownHex(gd.h, Math.min(0.45, gd.s * 0.9 + 0.05), 0.12);
+  const line = dark ? ownHex(gd.h, Math.min(0.4, gd.s), 0.16) : ownHex(li.h, Math.min(0.3, li.s * 0.6), Math.max(0.84, li.l));
+  // the pattern: a quiet one for a busy picture or a muted one, otherwise by the picture's main hue
+  const warm = A.h < 50 || A.h >= 330;
+  const motif = busy > 0.105 ? 'dots' : muted ? 'diamond' : warm ? 'saw' : A.h < 165 ? 'wave' : A.h < 265 ? 'zigzag' : 'beads';
+  const look = { pal: cols.map((q) => q.hex), C: { ground, line, a, b }, motif, busy };
+  ownLooks.set(img, look);
+  return look;
+}
+
+function ownRug(ctx, W, H, kind) {
+  const img = ownPicture;
+  if (kind === 'hooked') { if (img) ownCover(ctx, img, 0, 0, W, H); else ownEmpty(ctx, 0, 0, W, H); return; }
+  const L = img ? ownLook(img) : { pal: ['#e9dcbc', '#c9b48c', '#efe3c6', '#d8a33a', '#6f8a5a'], C: { ground: '#241a15', line: '#e9dcbc', a: '#c99a3a', b: '#a8322f' }, motif: 'diamond' };
+  const C = L.C;
+  weavePicture(ctx, W, H, 170, [...L.pal, C.ground, C.line, C.a, C.b], (x, cols, rows) => {
+    const b = Math.max(8, Math.round(rows * 0.075));            // the border band, then a line round the picture
+    x.fillStyle = C.ground; x.fillRect(0, 0, cols, rows);
+    x.fillStyle = C.line; x.fillRect(b - 2, b - 2, cols - 2 * b + 4, rows - 2 * b + 4);
+    x.fillStyle = C.ground; x.fillRect(b - 1, b - 1, cols - 2 * b + 2, rows - 2 * b + 2);
+    ownWovenBand(x, cols, rows, b - 2, L.motif, C);
+    if (img) ownCover(x, img, b, b, cols - 2 * b, rows - 2 * b);
+    else ownEmpty(x, b, b, cols - 2 * b, rows - 2 * b);
+  });
+}
+
+// The woven border's pattern, in a band `w` knots wide round the edge: a whole number of repeats along every side,
+// and a square corner piece.
+function ownWovenBand(x, cols, rows, w, motif, C) {
+  const m = w / 2, r = w * 0.3;
+  const side = (len, put) => { const { n, d } = evenSteps(len - 2 * w, w * (motif === 'wave' || motif === 'saw' ? 1.2 : 1.5)); for (let i = 0; i < n; i++) put(w + i * d, d, i); };
+  const along = (put) => {                         // put(x0, y0, step, i, horizontal) for each repeat on each side
+    side(cols, (a, d, i) => { put(a, 0, d, i, true); put(a, rows - w, d, i, true); });
+    side(rows, (a, d, i) => { put(0, a, d, i, false); put(cols - w, a, d, i, false); });
+  };
+  const poly = (pts, fill) => { x.fillStyle = fill; x.beginPath(); pts.forEach(([px, py], i) => (i ? x.lineTo(px, py) : x.moveTo(px, py))); x.closePath(); x.fill(); };
+  // a shape drawn in "band space" (u along the side, v across it, both from 0) mapped onto the side
+  const map = (x0, y0, hz) => (u, v) => (hz ? [x0 + u, y0 + v] : [x0 + v, y0 + u]);
+  along((x0, y0, d, i, hz) => {
+    const P = map(x0, y0, hz), c1 = i % 2 ? C.b : C.a;
+    if (motif === 'diamond') poly([P(d / 2, m - r * 1.3), P(d / 2 + r * 1.3, m), P(d / 2, m + r * 1.3), P(d / 2 - r * 1.3, m)], c1);
+    else if (motif === 'saw') { poly([P(0, w - 1), P(d / 2, 1), P(d, w - 1)], C.a); poly([P(d / 2, 1), P(d, w - 1), P(d * 1.5, 1)].map(([px, py]) => [px, py]), C.b); }
+    else if (motif === 'dots') { const [cx, cy] = P(d / 2, m); x.fillStyle = c1; x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.fill(); }
+    else if (motif === 'beads') { const [bx, by] = P(d * 0.18, m - r); const [ex, ey] = P(d * 0.82, m + r); x.fillStyle = c1; x.fillRect(Math.min(bx, ex), Math.min(by, ey), Math.abs(ex - bx), Math.abs(ey - by)); }
+    else if (motif === 'wave') {                   // a two-tone running wave
+      const pts = [P(0, w - 1)]; for (let k = 0; k <= 12; k++) pts.push(P((d * k) / 12, m + Math.sin((k / 12) * Math.PI * 2) * (m - 1.5))); pts.push(P(d, w - 1));
+      poly(pts, C.a);
+      const top = [P(0, 1)]; for (let k = 0; k <= 12; k++) top.push(P((d * k) / 12, m + Math.sin((k / 12) * Math.PI * 2) * (m - 1.5) - 1.2)); top.push(P(d, 1));
+      poly(top, C.b);
+    } else if (motif === 'zigzag') {               // two zigzag stripes crossing into a chain of lozenges
+      const t = Math.max(1, w * 0.14), lo = 1 + t, hi = w - 1 - t;
+      for (const [v0, v1, col] of [[lo, hi, C.a], [hi, lo, C.b]]) poly([P(0, v0 - t), P(d / 2, v1 - t), P(d, v0 - t), P(d, v0 + t), P(d / 2, v1 + t), P(0, v0 + t)], col);
+    }
+  });
+  // corners: a square of line colour with a stepped diamond in the two accents
+  for (const [cx, cy] of [[0, 0], [cols - w, 0], [0, rows - w], [cols - w, rows - w]]) {
+    x.fillStyle = C.ground; x.fillRect(cx, cy, w, w);
+    poly([[cx + m, cy + 0.5], [cx + w - 0.5, cy + m], [cx + m, cy + w - 0.5], [cx + 0.5, cy + m]], C.line);
+    poly([[cx + m, cy + w * 0.22], [cx + w * 0.78, cy + m], [cx + m, cy + w * 0.78], [cx + w * 0.22, cy + m]], C.a);
+    x.fillStyle = C.b; x.fillRect(cx + m - 1, cy + m - 1, 2, 2);
+  }
+}
+
+// The hooked look: the picture in wool loops, framed with the same made-for-the-picture border, loop by loop.
+function ownHookedFrame(ctx, W, H, seed) {
+  const L = ownPicture ? ownLook(ownPicture) : { C: { ground: '#2a201a', line: '#e9dcbc', a: '#a8322f', b: '#c99a3a' }, motif: 'saw' };
+  if (L.motif === 'saw') { hookedFrame(ctx, W, H, seed, null, { dark: L.C.ground, line: L.C.line, a: L.C.a, b: L.C.b }); return; }
+  const rows = HOOK_ROWS, E = HOOK_EDGE, p = H / rows, NC = Math.round(W / p), px = W / NC;
+  const pic = document.createElement('canvas'); pic.width = W; pic.height = H;
+  pic.getContext('2d').drawImage(ctx.canvas, 0, 0);
+  ctx.fillStyle = L.C.ground; ctx.fillRect(0, 0, W, H);
+  ctx.imageSmoothingEnabled = false; ctx.drawImage(pic, E * px, E * p, W - 2 * E * px, H - 2 * E * p); ctx.imageSmoothingEnabled = true;
+  const G = rgbOf(L.C.ground), LN = rgbOf(L.C.line), A = rgbOf(L.C.a), B = rgbOf(L.C.b);
+  const T = 5, BD = 2, LL = BD + T;              // binding, a band of 5 loops, the line round the picture
+  const rep = 8;                                  // loops per repeat along a side
+  const band = (t, u) => {                        // t: 0..4 across the band (outside in), u: loops along it
+    const k = Math.floor(u / rep), f = u - k * rep, c1 = k % 2 ? B : A;
+    if (L.motif === 'dots') return (f - rep / 2 + 0.5) ** 2 + (t - 2) ** 2 <= 3.2 ? c1 : G;
+    if (L.motif === 'diamond') return Math.abs(f - rep / 2 + 0.5) + Math.abs(t - 2) <= 2.2 ? c1 : G;
+    if (L.motif === 'beads') return Math.abs(f - rep / 2 + 0.5) <= 2.2 && Math.abs(t - 2) <= 1 ? c1 : G;
+    if (L.motif === 'wave') { const y = 2 + 1.8 * Math.sin(((u % rep) / rep) * Math.PI * 2); return t > y + 0.5 ? A : t < y - 0.5 ? B : G; }
+    const z = Math.abs(((u % rep) / rep) * 2 - 1) * 4;   // zigzag: two crossing lines
+    return Math.abs(t - z) < 0.7 ? A : Math.abs(t - (4 - z)) < 0.7 ? B : G;
+  };
+  hookify(ctx, W, H, seed, rows, (r, h, rgb) => {
+    const dT = Math.min(r, rows - 1 - r), dS = Math.max(0, Math.min(h / 2, NC - 1 - h / 2));
+    if (dT >= E && dS >= E) return null;
+    if (dT < BD || dS < BD) return G;
+    if (dT < LL && dS < LL) {                     // corner: a small stepped diamond
+      const k = Math.abs(dS - (BD + 2)) + Math.abs(dT - (BD + 2)) / 2;
+      return k === 0 ? B : k <= 2 ? A : G;
+    }
+    if (dT >= LL && dS >= LL) return LN;
+    if (dT < LL) return band(dT - BD, h / 2 - LL);
+    return band(dS - BD, r - LL);
+  });
+}
+
+// No picture yet: a cream field with a framed picture sign (sun and hills) in the middle.
+function ownEmpty(x, bx, by, bw, bh) {
+  x.fillStyle = '#e9dcbc'; x.fillRect(bx, by, bw, bh);
+  const u = bh / 100, cx = bx + bw / 2, cy = by + bh / 2;
+  x.fillStyle = '#c9b48c'; x.fillRect(cx - 26 * u, cy - 19 * u, 52 * u, 38 * u);
+  x.fillStyle = '#efe3c6'; x.fillRect(cx - 21 * u, cy - 14 * u, 42 * u, 28 * u);
+  x.fillStyle = '#d8a33a'; x.beginPath(); x.arc(cx + 9 * u, cy - 5 * u, 4.5 * u, 0, Math.PI * 2); x.fill();
+  x.fillStyle = '#6f8a5a'; x.beginPath(); x.moveTo(cx - 21 * u, cy + 14 * u); x.lineTo(cx - 8 * u, cy - 3 * u); x.lineTo(cx + 2 * u, cy + 8 * u);
+  x.lineTo(cx + 9 * u, cy + 2 * u); x.lineTo(cx + 21 * u, cy + 14 * u); x.closePath(); x.fill();
+}
+
 // ---------- USA pack: woven, pieced and knotted rugs (restored from the earlier drafts) ----------
 // Dashed stitching around a rectangle; each side starts and ends on a stitch, so the corners join up.
 function stitchRect(ctx, x, y, w, h, step, thick, color) {
@@ -33195,11 +33386,13 @@ export function makeRugCanvases(styleKey, aspect = 1.58, seed = 7, { frontOnly =
   else if (P.armenia === 'lavash') armLavash(ctx, W, H);
   else if (P.armenia === 'ropeway') armRopeway(ctx, W, H);
   else if (P.armenia === 'postcard') armPostcard(ctx, W, H);
+  else if (P.own) ownRug(ctx, W, H, P.own);
   else if (P.halloween === 'pumpkin') halloweenPumpkin(ctx, W, H);
   else if (P.halloween === 'web') halloweenWeb(ctx, W, H, seed);
   else if (P.halloween === 'ghost') halloweenGhost(ctx, W, H, seed);
   else if (P.kilim) kilim(ctx, W, H); else persian(ctx, W, H, P, seed);
-  if (P.hooked) hookedFrame(ctx, W, H, seed, inner, P.canada ? CANADA_FRAME : P.mexico ? MEXICO_FRAME : P.turkiye ? TURKIYE_FRAME : P.korea ? KOREA_FRAME : P.japan ? JAPAN_FRAME : P.china ? CHINA_FRAME : P.italy ? ITALY_FRAME : P.greece ? GREECE_FRAME : P.spain ? SPAIN_FRAME : P.france ? FRANCE_FRAME : P.norway ? NORWAY_FRAME : P.sweden ? SWEDEN_FRAME : P.denmark ? DENMARK_FRAME : P.finland ? FINLAND_FRAME : P.iceland ? ICELAND_FRAME : P.croatia ? CROATIA_FRAME : P.bosnia ? BOSNIA_FRAME : P.serbia ? SERBIA_FRAME : P.bulgaria ? BULGARIA_FRAME : P.albania ? ALBANIA_FRAME : P.jordan ? JORDAN_FRAME : P.morocco ? MOROCCO_FRAME : P.yilbasi ? YILBASI_FRAME : P.halloween ? HALLOWEEN_FRAME : P.persia ? PERSIA_FRAME : P.armenia ? ARMENIA_FRAME : undefined); else addWeave(ctx, W, H, seed, P.silk ? 12 : 26);
+  if (P.own === 'hooked') ownHookedFrame(ctx, W, H, seed);
+  else if (P.hooked) hookedFrame(ctx, W, H, seed, inner, P.canada ? CANADA_FRAME : P.mexico ? MEXICO_FRAME : P.turkiye ? TURKIYE_FRAME : P.korea ? KOREA_FRAME : P.japan ? JAPAN_FRAME : P.china ? CHINA_FRAME : P.italy ? ITALY_FRAME : P.greece ? GREECE_FRAME : P.spain ? SPAIN_FRAME : P.france ? FRANCE_FRAME : P.norway ? NORWAY_FRAME : P.sweden ? SWEDEN_FRAME : P.denmark ? DENMARK_FRAME : P.finland ? FINLAND_FRAME : P.iceland ? ICELAND_FRAME : P.croatia ? CROATIA_FRAME : P.bosnia ? BOSNIA_FRAME : P.serbia ? SERBIA_FRAME : P.bulgaria ? BULGARIA_FRAME : P.albania ? ALBANIA_FRAME : P.jordan ? JORDAN_FRAME : P.morocco ? MOROCCO_FRAME : P.yilbasi ? YILBASI_FRAME : P.halloween ? HALLOWEEN_FRAME : P.persia ? PERSIA_FRAME : P.armenia ? ARMENIA_FRAME : undefined); else addWeave(ctx, W, H, seed, P.silk ? 12 : 26);
 
   if (frontOnly) return { front: c };
 

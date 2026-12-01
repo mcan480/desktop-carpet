@@ -188,7 +188,8 @@
       <div class="grid results-grid swatches group" id="resultsGrid" role="radiogroup" aria-labelledby="resultsHead"></div>
     </div>
     <nav class="shelves" role="tablist">
-      <button type="button" role="tab" data-coll="armenia" data-new aria-selected="false"><img src="./thumbs/sevan.webp" alt=""><span data-t="armenia">Armenia</span><i class="badge" data-t="newBadge">NEW</i></button>
+      <button type="button" role="tab" data-coll="kendi" data-new aria-selected="false"><img src="./thumbs/kendih.webp" alt=""><span data-t="ownTab">Your Rug</span><i class="badge" data-t="newBadge">NEW</i></button>
+      <button type="button" role="tab" data-coll="armenia" aria-selected="false"><img src="./thumbs/sevan.webp" alt=""><span data-t="armenia">Armenia</span><i class="badge" data-t="newBadge">NEW</i></button>
       <button type="button" role="tab" data-coll="yilbasi" aria-selected="false"><img src="./thumbs/yilbasiagaci.webp" alt=""><span data-t="yilbasi">New Year</span><i class="badge" data-t="newBadge">NEW</i></button>
       <button type="button" role="tab" data-coll="balkans" aria-selected="false"><img src="./thumbs/starimost.webp" alt=""><span data-t="balkans">Balkans</span></button>
       <button type="button" role="tab" data-coll="jordan" aria-selected="false"><img src="./thumbs/petra.webp" alt=""><span data-t="jordan">Jordan</span></button>
@@ -800,6 +801,23 @@
               <button type="button" role="radio" data-style="arnavutlukkart"><img src="./thumbs/arnavutlukkart.webp" alt=""><span data-t="s_arnavutlukkart">Greetings from Albania</span></button>
           </div>
         </div>
+      </div>
+
+      <!-- Your rug: a picture the user chooses, woven two ways -->
+      <div class="coll" data-coll="kendi" role="tabpanel" hidden>
+        <header class="pack-head"><h3><span data-t="ownTab">Your Rug</span></h3><p class="pack-tag" data-t="ownTag"></p></header>
+        <div class="grid" id="ownGrid" hidden>
+          <button type="button" role="radio" data-style="kendi" data-own><img src="./thumbs/kendi.webp" alt=""><span data-t="s_kendi">Woven</span></button>
+          <button type="button" role="radio" data-style="kendih" data-own><img src="./thumbs/kendih.webp" alt=""><span data-t="s_kendih">Hooked</span></button>
+        </div>
+        <label class="own-drop" id="ownDrop">
+          <input type="file" id="ownFile" accept="image/*">
+          <span class="btn" id="ownPick" data-t="ownPick">Choose a picture…</span>
+          <span class="own-or" data-t="ownDrag">or drop one here</span>
+          <small class="own-note" data-t="ownNote"></small>
+        </label>
+        <p class="msg" id="ownMsg" role="status" hidden></p>
+        <p class="own-actions" id="ownActions" hidden><button type="button" class="linkish" id="ownRemove" data-t="ownRemove">Remove the picture</button></p>
       </div>
 
       <!-- Armenia: the patterns and crafts and the picture rugs on two shelves -->

@@ -1,6 +1,6 @@
 import * as THREE from './vendor/three.module.js';
 import { Cloth } from './cloth.js';
-import { makeRugCanvases, STYLES, loadRugFonts } from './rugTexture.js';
+import { makeRugCanvases, STYLES, loadRugFonts, setOwnPicture } from './rugTexture.js';
 
 const api = window.halim || null; // provided by Electron preload; absent in a plain browser
 if (!api) {
@@ -146,6 +146,27 @@ function drawWallpaper() {
   wallTex.needsUpdate = true;
   invisibleUniforms.uRes.value.set(wallCanvas.width, wallCanvas.height);
   invisibleUniforms.uWall.value = wallTex;
+}
+
+// Your rug: the picture the user chose in the panel. Weave it (if it's the rug in use) and send the panel small
+// previews of both looks, woven and hooked.
+async function setOwn(bytes) {
+  let img = null;
+  if (bytes) { try { img = await createImageBitmap(new Blob([bytes])); } catch (e) { console.error('own picture', e); } }
+  setOwnPicture(img);
+  if (cloth && STYLES[state.style]?.own) buildRug();
+  if (!api) return;
+  if (!img) { api.ownThumbs(null); return; }
+  setTimeout(() => {                             // after the rug is down: it shouldn't wait for the previews
+    const thumbs = {};
+    for (const k of ['kendi', 'kendih']) {
+      const big = makeRugCanvases(k, ASPECT, 7, { frontOnly: true }).front;
+      const c = document.createElement('canvas'); c.width = 360; c.height = 228;
+      const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(big, 0, 0, 360, 228);
+      thumbs[k] = c.toDataURL('image/webp', 0.85);
+    }
+    api.ownThumbs(thumbs);
+  }, 400);
 }
 
 async function setWallpaper(info) {
@@ -594,6 +615,7 @@ function command(cmd, arg) {
     case 'weight': if (WEIGHTS[arg]) { state.weight = arg; cloth.setWeight(W8()); } break;
     case 'layout': layout(); syncGeometry(); if (wallTex) drawWallpaper(); wake(); break;
     case 'wallpaper': setWallpaper(arg); return;
+    case 'own': setOwn(arg); return;
     case 'cursor': onCursor(arg); return;
     // The window moved to another screen while the rug was carried: keep the rug (and the hand) where they are.
     case 'shift':
@@ -620,6 +642,8 @@ if (!api) window.__dcCommand = command; // plain-browser preview: lets a test pa
     try { saved = await api.loadState(); } catch {}
     api.onCommand(command);
   }
+  // the user's own picture, if they chose one, so that rug comes up woven from the start
+  if (api?.loadOwn) { try { const b = await api.loadOwn(); if (b) await setOwn(b); } catch {} }
   if (saved) {
     if (STYLES[saved.style]) state.style = saved.style;
     if (SIZES[saved.size]) state.size = saved.size;
