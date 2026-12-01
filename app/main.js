@@ -316,7 +316,7 @@ function syncGeometry() {
 const raycaster = new THREE.Raycaster();
 const ndc = new THREE.Vector2();
 function hitTest(mx, my) {
-  if (state.hidden) return null;
+  if (state.hidden || !pick) return null;   // no rug yet: still starting up
   ndc.set((mx / W) * 2 - 1, -(my / H) * 2 + 1);
   raycaster.setFromCamera(ndc, camera);
   const hit = raycaster.intersectObject(pick, false)[0];
@@ -640,10 +640,10 @@ if (!api) window.__dcCommand = command; // plain-browser preview: lets a test pa
   let saved = null;
   if (api) {
     try { saved = await api.loadState(); } catch {}
+    // the user's own picture, if they chose one, so that rug comes up woven from the start (before any command)
+    try { const b = await api.loadOwn?.(); if (b) await setOwn(b); } catch {}
     api.onCommand(command);
   }
-  // the user's own picture, if they chose one, so that rug comes up woven from the start
-  if (api?.loadOwn) { try { const b = await api.loadOwn(); if (b) await setOwn(b); } catch {} }
   if (saved) {
     if (STYLES[saved.style]) state.style = saved.style;
     if (SIZES[saved.size]) state.size = saved.size;
