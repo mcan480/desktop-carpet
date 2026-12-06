@@ -472,6 +472,30 @@ export const STYLES = {
   kaindy:       { name: 'Kaindy Gölü',              centralasia: 'kaindy', hooked: true },
   kartalci:     { name: 'Kartalcı',                 centralasia: 'eaglehunter', hooked: true },
   ipekyolukart: { name: 'İpek Yolu’ndan Selamlar',  centralasia: 'postcard', fonts: true, hooked: true },
+  mina:       { name: 'Gürcü Minesi', georgia: 'enamel' },
+  curcela:    { name: 'Çurçhela', georgia: 'churchkhela' },
+  tuseti:     { name: 'Tuşeti Keçesi', georgia: 'tushetifelt' },
+  ormangulu:  { name: 'Kafkas Ormangülleri', georgia: 'rhododendron' },
+  nagazi:     { name: 'Kafkas Çoban Köpekleri', georgia: 'nagazi' },
+  tiflisoyma: { name: 'Tiflis Ahşap Oyması', georgia: 'tbilisiwood' },
+  usguli:        { name: 'Uşguli Kuleleri', georgia: 'ushguli', hooked: true },
+  signagi:       { name: 'Siğnaği Surları', georgia: 'sighnaghi', hooked: true },
+  hacapuri:      { name: 'Haçapuri', georgia: 'khachapuri', hooked: true },
+  vardzia:       { name: 'Vardzia Mağara Şehri', georgia: 'vardzia', hooked: true },
+  tusetisuru:    { name: 'Tuşeti Sürüleri', georgia: 'tushetiflock', hooked: true },
+  gurcistankart: { name: 'Gürcistan’dan Selamlar', georgia: 'postcard', fonts: true, hooked: true },
+  kuba:       { name: 'Kuba Halısı', azerbaijan: 'quba' },
+  sirvan:     { name: 'Şirvan Halısı', azerbaijan: 'shirvan' },
+  gence:      { name: 'Gence Halısı', azerbaijan: 'ganja' },
+  sebeke:     { name: 'Şeki Şebekesi', azerbaijan: 'shebeke' },
+  kelagayi:   { name: 'Kelağayı', azerbaijan: 'kelaghayi' },
+  mersin:     { name: 'Hazar Mersinleri', azerbaijan: 'sturgeon' },
+  yanardag:       { name: 'Yanardağ', azerbaijan: 'yanardag', hooked: true },
+  camurvolkan:    { name: 'Çamur Volkanları', azerbaijan: 'mudvolcano', hooked: true },
+  alevkuleleri:   { name: 'Bakü Alev Kuleleri', azerbaijan: 'flametowers', hooked: true },
+  sekisaray:      { name: 'Şeki Han Sarayı', azerbaijan: 'shekipalace', hooked: true },
+  gobustan:       { name: 'Gobustan Kaya Resimleri', azerbaijan: 'petroglyphs', hooked: true },
+  azerbaycankart: { name: 'Azerbaycan’dan Selamlar', azerbaijan: 'postcard', fonts: true, hooked: true },
   // Shows whatever wallpaper is behind it, so the desktop icons underneath seem to vanish.
   gorunmez:{ name: 'Görünmez',      invisible: true },
 };
@@ -33969,6 +33993,2810 @@ const CAS_POSTCARD_SCENES = [
 // Postcard: "Greetings from the SILK ROAD", every letter a little Silk Road scene, over a desert sky and dunes.
 function casPostcard(ctx, W, H) { americaPostcard(ctx, W, H, 'SILK  ROAD', CAS_POSTCARD_SCENES, 27, 54, { ribbon: 'GREETINGS FROM THE', sky: ['#2a62a8', '#5c9ccc', '#a4cade'], hills: ['#d8a660', '#b87c3e'] }); }
 
+// ---------- Caucasus pack: Georgia and Azerbaijan (Armenia is above) ----------
+const GEORGIA_FRAME = { dark: '#1f1a16', a: '#8e2f3a', b: '#c9a14a', line: '#f1e6d2' };
+const AZERBAIJAN_FRAME = { dark: '#1d1a1c', a: '#b9542f', b: '#5c8a8f', line: '#f2e7d3' };
+
+// Georgian cloisonné enamel (minankari): gold wire cells of blue, turquoise, red, white and green enamel make
+// scrolling vines, flowers and two birds round a white oval medallion with a flower tree, on dark blue enamel,
+// inside a beaded gold rim and a band of enamel cabochons.
+function geoEnamel(ctx, W, H) {
+  const C = { ground: '#172b6e', ground2: '#0f1d50', cobalt: '#3462c4', turq: '#2aa3b2', turq2: '#8ed6d0', red: '#c4262f', red2: '#7c1526',
+    white: '#f5f2ea', green: '#3d8f46', gold: '#d8a83c', gold2: '#8c6221', gold3: '#f6dc86', dark: '#0a0f26' };
+  weavePicture(ctx, W, H, 140, Object.values(C), (x, cols, rows) => {
+    const F = (a, b, w, h, col) => { x.fillStyle = col; x.fillRect(a, b, w, h); };
+    const ID = [1, 0, 0, 1, 0, 0];
+    const ink = (col, f, tfs = [ID]) => sweInk(x, col, (c) => { for (const t of tfs) { c.save(); c.transform(...t); f(c); c.restore(); } });
+    // a cloison: a gold wire round an enamel cell, and a white glint where the light catches the glass
+    const cell = (col, path, tfs, glint) => {
+      ink(C.gold, (c) => { path(c); c.fill(); c.lineWidth = 2.2; c.stroke(); }, tfs);
+      ink(col, (c) => { path(c); c.fill(); }, tfs);
+      if (glint) ink(C.white, (c) => c.fillRect(Math.round(glint[0]), Math.round(glint[1]), 1, 1), tfs);
+    };
+    const oval = (px, py, rx, ry, rot = 0) => (c) => { c.beginPath(); c.ellipse(px, py, rx, ry, rot, 0, Math.PI * 2); };
+    const leafP = (px, py, len, ang, wid = 0.36) => (c) => {
+      const tx = px + Math.cos(ang) * len, ty = py + Math.sin(ang) * len, mx = (px + tx) / 2, my = (py + ty) / 2, nx = -Math.sin(ang) * len * wid, ny = Math.cos(ang) * len * wid;
+      c.beginPath(); c.moveTo(px, py); c.quadraticCurveTo(mx + nx, my + ny, tx, ty); c.quadraticCurveTo(mx - nx, my - ny, px, py); c.closePath();
+    };
+    const wire = (pts, tfs, lw = 1.3, col = C.gold) => ink(col, (c) => { c.lineWidth = lw; c.beginPath(); pts.forEach(([a, b], i) => (i ? c.lineTo(a, b) : c.moveTo(a, b))); c.stroke(); }, tfs);
+    // flowers: five round petals round a gold heart; a tulip of three petals; a leaf with its glint
+    const flower = (px, py, r, col, heart, tfs, rot = -Math.PI / 2) => {
+      for (let k = 0; k < 5; k++) { const a = rot + (k / 5) * Math.PI * 2; cell(col, oval(px + Math.cos(a) * r * 0.62, py + Math.sin(a) * r * 0.62, r * 0.5, r * 0.36, a), tfs); }
+      cell(heart, oval(px, py, r * 0.36, r * 0.36), tfs);
+      ink(C.white, (c) => c.fillRect(Math.round(px - r * 0.62 - 0.5), Math.round(py - r * 0.5), 1, 1), tfs);
+    };
+    const tulip = (px, py, h, r, col, tfs) => {
+      // a cup with three points, a smaller cup of another enamel inside it
+      const cup = (k) => (c) => { c.save(); c.translate(px, py); c.rotate(h); c.scale(k, k); c.beginPath(); c.moveTo(0, 0);
+        c.quadraticCurveTo(0.2 * r, 1.05 * r, 1.45 * r, 0.95 * r); c.lineTo(2.0 * r, 0.95 * r); c.lineTo(1.5 * r, 0.32 * r); c.lineTo(2.15 * r, 0); c.lineTo(1.5 * r, -0.32 * r);
+        c.lineTo(2.0 * r, -0.95 * r); c.lineTo(1.45 * r, -0.95 * r); c.quadraticCurveTo(0.2 * r, -1.05 * r, 0, 0); c.closePath(); c.restore(); };
+      cell(C.green, leafP(px - Math.cos(h) * r * 0.9, py - Math.sin(h) * r * 0.9, r * 1.3, h, 0.5), tfs);
+      cell(col, cup(1), tfs, [px + Math.cos(h) * r * 0.9 - Math.sin(h) * r * 0.45, py + Math.sin(h) * r * 0.9 + Math.cos(h) * r * 0.45]);
+      ink(col === C.red ? C.red2 : C.cobalt, (c) => { c.save(); c.translate(px, py); c.rotate(h); c.beginPath(); c.moveTo(0.5 * r, 0); c.quadraticCurveTo(1.0 * r, 0.5 * r, 1.55 * r, 0.1 * r); c.lineTo(1.55 * r, -0.1 * r); c.quadraticCurveTo(1.0 * r, -0.5 * r, 0.5 * r, 0); c.fill(); c.restore(); }, tfs);
+    };
+    const leafC = (px, py, len, ang, col, tfs) => cell(col, leafP(px, py, len, ang), tfs, [px + Math.cos(ang) * len * 0.35 - 0.5, py + Math.sin(ang) * len * 0.35 - 1]);
+    const spiral = (sx, sy, r0, a0, turns, dir) => { const p = []; for (let k = 0; k <= 60; k++) { const t = k / 60, a = a0 + dir * t * turns * Math.PI * 2, r = r0 * (1 - 0.72 * t); p.push([sx + Math.cos(a) * r, sy + Math.sin(a) * r]); } return p; };
+    const bez = (p0, p1, p2, p3) => { const p = []; for (let k = 0; k <= 40; k++) { const t = k / 40, a = (1 - t) ** 3, b = 3 * (1 - t) ** 2 * t, cc = 3 * (1 - t) * t * t, d = t ** 3; p.push([a * p0[0] + b * p1[0] + cc * p2[0] + d * p3[0], a * p0[1] + b * p1[1] + cc * p2[1] + d * p3[1]]); } return p; };
+
+    // ---- the gold rim: a dark edge, a band of gold with a row of granulated beads
+    F(0, 0, cols, rows, C.dark);
+    F(1, 1, cols - 2, rows - 2, C.gold2);
+    F(2, 2, cols - 4, rows - 4, C.gold);
+    F(6, 6, cols - 12, rows - 12, C.gold2);
+    ringKnots(x, cols, rows, 2, 4, 3, (i, j) => { const t = ((i % 3) + 3) % 3; return t === 0 && (j === 1 || j === 2) ? C.gold3 : t === 1 && (j === 1 || j === 2) ? C.gold2 : null; },
+      (a, b) => { F(a, b, 4, 4, C.gold); F(a + 1, b + 1, 2, 2, C.gold3); });
+    // ---- a band of enamel cabochons in gold settings, side by side in a frame where y runs outer (0) to inner (BD)
+    const B0 = 7, BD = 15, I0 = B0 + BD;
+    F(B0, B0, cols - 2 * B0, rows - 2 * B0, C.ground2);
+    const sides = [[cols - 2 * B0, [1, 0, 0, 1, B0, B0]], [cols - 2 * B0, [-1, 0, 0, -1, cols - B0, rows - B0]], [rows - 2 * B0, [0, 1, -1, 0, cols - B0, B0]], [rows - 2 * B0, [0, -1, 1, 0, B0, rows - B0]]];
+    const cabCols = [C.red, C.turq, C.cobalt, C.turq];
+    for (const [len, m] of sides) {
+      const run = len - 2 * BD, { n, d } = evenSteps(run, 17), mid = BD / 2;
+      const clip = (f) => (c) => { c.beginPath(); c.rect(BD, 0, len - 2 * BD, BD); c.clip(); f(c); };
+      const T = [m];
+      for (let k = 0; k < n; k++) {
+        const px = BD + (k + 0.5) * d;
+        const col = cabCols[k % 4];
+        ink(C.gold, clip((c) => { c.beginPath(); c.ellipse(px, mid, 6.4, 4.6, 0, 0, Math.PI * 2); c.fill(); }), T);
+        ink(col, clip((c) => { c.beginPath(); c.ellipse(px, mid, 5.2, 3.4, 0, 0, Math.PI * 2); c.fill(); }), T);
+        ink(C.white, clip((c) => { c.fillRect(Math.round(px - 3), Math.round(mid - 2), 2, 1); }), T);
+        // between the cabochons: a pair of green leaves and a white pearl
+        const qx = BD + k * d;
+        if (k > 0) {
+          for (const s of [-1, 1]) cell(C.green, (c) => { c.save(); c.beginPath(); c.rect(BD, 0, len - 2 * BD, BD); c.clip(); c.restore(); leafP(qx, mid, 5, s < 0 ? Math.PI / 2 + 0.0 : -Math.PI / 2)(c); }, T);
+          ink(C.gold, (c) => { c.beginPath(); c.arc(qx, mid, 2.2, 0, Math.PI * 2); c.fill(); }, T);
+          ink(C.white, (c) => c.fillRect(Math.round(qx - 1), Math.round(mid - 1), 2, 2), T);
+        }
+      }
+    }
+    for (const [a, b] of [[B0, B0], [cols - B0 - BD, B0], [B0, rows - B0 - BD], [cols - B0 - BD, rows - B0 - BD]]) {
+      const px = a + BD / 2, py = b + BD / 2;
+      ink(C.gold, (c) => { c.beginPath(); c.arc(px, py, 6.6, 0, Math.PI * 2); c.fill(); });
+      ink(C.white, (c) => { for (let k = 0; k < 10; k++) { const t = (k / 10) * Math.PI * 2; c.fillRect(Math.round(px + Math.cos(t) * 5.6 - 0.5), Math.round(py + Math.sin(t) * 5.6 - 0.5), 1, 1); } });
+      ink(C.red, (c) => { c.beginPath(); c.arc(px, py, 4, 0, Math.PI * 2); c.fill(); });
+      ink(C.white, (c) => c.fillRect(Math.round(px - 2), Math.round(py - 2), 2, 1));
+    }
+    // inner gold wire and a guard of tiny turquoise and white cells
+    F(I0, I0, cols - 2 * I0, rows - 2 * I0, C.gold);
+    F(I0 + 1, I0 + 1, cols - 2 * I0 - 2, rows - 2 * I0 - 2, C.ground2);
+    ringKnots(x, cols, rows, I0 + 1, 2, 4, (i, j) => { const t = ((i % 4) + 4) % 4; return t < 2 ? (t === 0 ? C.turq2 : C.turq) : t === 2 ? C.gold : null; },
+      (a, b) => F(a, b, 2, 2, C.gold));
+    F(I0 + 3, I0 + 3, cols - 2 * I0 - 6, rows - 2 * I0 - 6, C.gold);
+
+    // ---- the field: dark blue enamel, a shade lighter towards the middle
+    const fx = I0 + 4, fy = I0 + 4, fw = cols - 2 * fx, fh = rows - 2 * fy, cx = cols / 2, cy = rows / 2;
+    F(fx, fy, fw, fh, C.ground2);
+    x.fillStyle = C.ground; x.beginPath(); x.ellipse(cx, cy, fw * 0.47, fh * 0.44, 0, 0, Math.PI * 2); x.fill();
+    const M4 = [ID, [-1, 0, 0, 1, cols, 0], [1, 0, 0, -1, 0, rows], [-1, 0, 0, -1, cols, rows]], M2 = [ID, [-1, 0, 0, 1, cols, 0]];
+    const mrx = fw * 0.215, mry = fh * 0.34;
+    // corner spandrels: quarter ovals of turquoise enamel with a white flower and leaves
+    const sr = fh * 0.3;
+    cell(C.turq, (c) => { c.beginPath(); c.moveTo(fx, fy); c.lineTo(fx + sr * 1.35, fy); c.ellipse(fx, fy, sr * 1.35, sr, 0, 0, Math.PI / 2); c.closePath(); }, M4);
+    ink(C.gold, (c) => { c.lineWidth = 1.2; c.beginPath(); c.ellipse(fx, fy, sr * 1.35 - 3, sr - 3, 0, 0, Math.PI / 2); c.stroke(); }, M4);
+    leafC(fx + 6, fy + 6, 9, 0.15, C.green, M4); leafC(fx + 6, fy + 6, 9, 1.35, C.green, M4);
+    flower(fx + 7, fy + 7, 5.6, C.white, C.red, M4, Math.PI / 4);
+    // scrolling gold vines in each quarter, mirrored four ways, with leaves along them
+    const leavesOn = (pts, from, to, step, len, cols2, tfs, side = 1) => { for (let k = from, i = 0; k <= to; k += step, i++) { const [qx, qy] = pts[k], [nx, ny] = pts[Math.min(pts.length - 1, k + 1)], h = Math.atan2(ny - qy, nx - qx); leafC(qx, qy, len, h + (i % 2 ? -1 : 1) * side * 0.9, cols2[i % cols2.length], tfs); } };
+    const f1 = [fx + sr * 1.35 + 6, fy + 11], f2 = [cx - 16, fy + 6];
+    const v1 = bez([cx - mrx * 0.62, cy - mry * 0.8], [cx - mrx * 0.9, fy + 8], [f1[0] + 14, fy + 26], f1);
+    wire(v1, M4, 1.4); leavesOn(v1, 8, 30, 11, 9, [C.green, C.turq], M4);
+    const v2 = bez(f1, [f1[0] + 8, fy + 1], [f2[0] - 10, fy + 1], f2);
+    wire(v2, M4, 1.4); leavesOn(v2, 14, 30, 16, 8, [C.green], M4, -1);
+    const v3 = bez(f1, [f1[0] - 4, fy + 30], [fx + 18, cy - 20], [fx + 6, cy - 12]);
+    wire(v3, M4, 1.4); leavesOn(v3, 10, 26, 16, 9, [C.turq, C.green], M4);
+    const sp = spiral(cx - 4, fy + 9, 4.5, Math.PI, 0.8, 1);
+    wire([...bez(f2, [f2[0] + 4, fy + 2], [cx - 8, fy + 2], sp[0]), ...sp], M4, 1.3);
+    flower(f1[0], f1[1], 7, C.red, C.turq2, M4);
+    flower(f2[0], f2[1], 5.6, C.cobalt, C.white, M4);
+    tulip(fx + 6, cy - 12, Math.PI * 0.75, 4.6, C.red, M4);
+    // gold granules scattered on the ground
+    ink(C.gold3, (c) => { for (const [gx, gy] of [[cx - 30, fy + 3], [fx + sr * 1.35 + 2, fy + 25], [fx + 3, fy + sr + 5], [cx - mrx - 5, cy - mry + 6], [cx - 8, fy + 15]]) { c.fillRect(Math.round(gx), Math.round(gy), 1, 1); c.fillRect(Math.round(gx) + 2, Math.round(gy), 1, 1); c.fillRect(Math.round(gx) + 1, Math.round(gy) - 2, 1, 1); } }, M4);
+    // ---- the birds, one each side, perched facing the medallion
+    const bird = (bx, by) => {
+      cell(C.cobalt, leafP(bx - 5, by + 1, 15, Math.PI + 0.6, 0.24), M2);
+      cell(C.green, leafP(bx - 5, by + 1, 14, Math.PI + 0.28, 0.24), M2);
+      cell(C.turq2, leafP(bx - 5, by + 1, 13, Math.PI + 0.92, 0.24), M2);
+      cell(C.turq, oval(bx, by, 9, 6, -0.25), M2, [bx - 3, by - 4]);
+      cell(C.white, oval(bx + 4, by + 2.5, 5.5, 3.6, -0.5), M2);
+      cell(C.red, leafP(bx - 4, by - 2, 13, Math.PI + 0.12, 0.32), M2);
+      cell(C.cobalt, oval(bx + 8.5, by - 6, 4.4, 4.2), M2);
+      ink(C.gold, (c) => { c.beginPath(); c.moveTo(bx + 12, by - 8); c.lineTo(bx + 17, by - 5.5); c.lineTo(bx + 12, by - 4); c.closePath(); c.fill(); }, M2);
+      ink(C.white, (c) => c.fillRect(Math.round(bx + 9), Math.round(by - 8), 2, 2), M2);
+      ink(C.dark, (c) => c.fillRect(Math.round(bx + 10), Math.round(by - 7), 1, 1), M2);
+      ink(C.gold, (c) => { c.lineWidth = 1; c.beginPath(); c.moveTo(bx + 1, by + 5); c.lineTo(bx + 1, by + 9); c.moveTo(bx + 4, by + 5); c.lineTo(bx + 4, by + 9); c.stroke(); }, M2);
+    };
+    const perch = bez([fx + 2, cy + 14], [fx + 20, cy + 8], [cx - mrx - 14, cy + 12], [cx - mrx - 1, cy + 9]);
+    wire(perch, M2, 1.5);
+    leafC(perch[8][0], perch[8][1], 8, 2.3, C.green, M2);
+    bird(cx - mrx - 20, cy);
+
+    // ---- the medallion: gold rims with a ring of pearls on cobalt, white enamel inside, a flower tree
+    const M1 = [ID];
+    ink(C.gold, (c) => { c.beginPath(); c.ellipse(cx, cy, mrx + 1, mry + 1, 0, 0, Math.PI * 2); c.fill(); });
+    ink(C.cobalt, (c) => { c.beginPath(); c.ellipse(cx, cy, mrx - 1, mry - 1, 0, 0, Math.PI * 2); c.fill(); });
+    ink(C.white, (c) => { const n = 40; for (let k = 0; k < n; k++) { const t = (k / n) * Math.PI * 2; c.fillRect(Math.round(cx + Math.cos(t) * (mrx - 2.6) - 0.5), Math.round(cy + Math.sin(t) * (mry - 2.6) - 0.5), 1, 1); } });
+    ink(C.gold, (c) => { c.beginPath(); c.ellipse(cx, cy, mrx - 4.2, mry - 4.2, 0, 0, Math.PI * 2); c.fill(); });
+    ink(C.white, (c) => { c.beginPath(); c.ellipse(cx, cy, mrx - 5.4, mry - 5.4, 0, 0, Math.PI * 2); c.fill(); });
+    // the tree: a stem rising from a mound of leaves, curling branches, a big flower, side flowers and tulips
+    const base = cy + mry - 8;
+    wire([[cx, base], [cx, cy - 4]], M1, 1.6);
+    const b1 = bez([cx, cy + 4], [cx - 6, cy + 2], [cx - 14, cy - 4], [cx - 17, cy - 13]);
+    const b2 = bez([cx, base - 4], [cx - 8, base - 3], [cx - 18, base - 2], [cx - 23, cy + 2]);
+    wire(b1, M2, 1.4); wire(b2, M2, 1.4);
+    leafC(cx, base + 1, 11, Math.PI + 0.32, C.green, M2);
+    leafC(cx, base - 2, 9, -Math.PI + 0.85, C.turq, M2);
+    leafC(b1[20][0], b1[20][1], 8, -2.6, C.green, M2);
+    leafC(b2[22][0], b2[22][1], 8, -1.8, C.green, M2);
+    leafC(cx, cy + 6, 8, 0.55 + Math.PI, C.green, M2);
+    tulip(b1[40][0], b1[40][1], -Math.PI / 2 - 0.5, 4.4, C.red, M2);
+    flower(b2[40][0], b2[40][1], 5.8, C.cobalt, C.white, M2);
+    flower(cx, cy - 6, 10, C.red, C.turq, M1);
+    ink(C.gold, (c) => c.fillRect(Math.round(cx - 1), Math.round(cy - 7), 2, 2));
+    tulip(cx, cy - 15, -Math.PI / 2, 4.4, C.turq, M1);
+  });
+}
+
+// Churchkhela: two rows of knobbly walnut-and-grape-must sweets in purple, wine red and amber hanging on strings
+// from wooden rods across an ivory field, walnut halves and walnut leaves between them, inside a green border of
+// walnuts in their shells, kernels and leaves.
+function geoChurchkhela(ctx, W, H) {
+  const C = { field: '#efe4cb', field2: '#e5d6b4', pur: '#40183a', pur2: '#6d2b5e', pur3: '#a25a8c', wine: '#711a26', wine2: '#a8303a', wine3: '#d56c5c',
+    amb: '#a5661f', amb2: '#d49530', amb3: '#f0c868', rod: '#5c3b22', nut: '#d9b47c', green: '#5a8a3a', green2: '#2c4e27', dark: '#24160f' };
+  weavePicture(ctx, W, H, 130, Object.values(C), (x, cols, rows) => {
+    const F = (a, b, w, h, col) => { x.fillStyle = col; x.fillRect(a, b, w, h); };
+    const ID = [1, 0, 0, 1, 0, 0];
+    const ink = (col, f, tfs = [ID]) => sweInk(x, col, (c) => { for (const t of tfs) { c.save(); c.transform(...t); f(c); c.restore(); } });
+    const R = rng(4471);
+    const leafP = (c, px, py, len, ang, wid = 0.36) => {
+      const tx = px + Math.cos(ang) * len, ty = py + Math.sin(ang) * len, mx = (px + tx) / 2, my = (py + ty) / 2, nx = -Math.sin(ang) * len * wid, ny = Math.cos(ang) * len * wid;
+      c.moveTo(px, py); c.quadraticCurveTo(mx + nx, my + ny, tx, ty); c.quadraticCurveTo(mx - nx, my - ny, px, py); c.closePath();
+    };
+    // a walnut leaf: a stalk with a pair of long leaflets and a bigger one at the tip, each with a dark midrib
+    const walnutLeaf = (px, py, len, ang, tfs) => {
+      const ux = Math.cos(ang), uy = Math.sin(ang), lf = [[0.45, -0.75, 0.5], [0.45, 0.75, 0.5], [0.7, 0, 0.62]];
+      ink(C.green, (c) => { c.beginPath(); for (const [t, da, l] of lf) leafP(c, px + ux * len * t, py + uy * len * t, len * l, ang + da, 0.5); c.fill(); }, tfs);
+      ink(C.green2, (c) => { c.lineWidth = 1; c.beginPath(); c.moveTo(px, py); c.lineTo(px + ux * len * 1.05, py + uy * len * 1.05);
+        c.stroke(); }, tfs);
+    };
+    // half a walnut, cracked open: a brown shell rim round the pale wrinkled kernel and its dark crease
+    const kernel = (px, py, r, ang, tfs) => {
+      ink(C.rod, (c) => { c.beginPath(); c.ellipse(px, py, r * 1.05, r * 1.2, ang, 0, Math.PI * 2); c.fill(); }, tfs);
+      ink(C.amb, (c) => { c.beginPath(); c.ellipse(px - 0.3, py - 0.3, r * 0.95, r * 1.08, ang, 0, Math.PI * 2); c.fill(); }, tfs);
+      ink(C.nut, (c) => { c.beginPath(); c.ellipse(px, py, r * 0.72, r * 0.86, ang, 0, Math.PI * 2); c.fill(); }, tfs);
+      ink(C.rod, (c) => { c.lineWidth = 1; c.save(); c.translate(px, py); c.rotate(ang); c.beginPath(); c.moveTo(0, -r * 0.8); c.lineTo(0, r * 0.8); c.stroke();
+        c.fillRect(-r * 0.55, -0.5, 1, 1); c.fillRect(r * 0.55 - 1, -0.5, 1, 1); c.restore(); }, tfs);
+    };
+    // a walnut in its shell: round, ridged, with a seam
+    const shell = (px, py, r, tfs) => {
+      ink(C.rod, (c) => { c.beginPath(); c.ellipse(px, py, r, r * 1.08, 0, 0, Math.PI * 2); c.fill(); }, tfs);
+      ink(C.amb, (c) => { c.beginPath(); c.ellipse(px - 0.5, py - 0.6, r * 0.82, r * 0.9, 0, 0, Math.PI * 2); c.fill(); }, tfs);
+      ink(C.nut, (c) => { c.fillRect(Math.round(px - r * 0.55), Math.round(py - r * 0.6), 2, 2); }, tfs);
+      ink(C.rod, (c) => { c.lineWidth = 1; c.beginPath(); c.moveTo(px, py - r); c.quadraticCurveTo(px + 1, py, px, py + r); c.stroke(); }, tfs);
+    };
+
+    // ---- border: dark edge, an ivory guard of small wine diamonds, the green walnut border, an amber line
+    F(0, 0, cols, rows, C.dark);
+    F(1, 1, cols - 2, rows - 2, C.field);
+    ringKnots(x, cols, rows, 1, 4, 4, (i, j) => ((((i % 4) + 4) % 4) === 0 && (j === 1 || j === 2) ? C.wine2 : null), (a, b) => F(a + 1, b + 1, 2, 2, C.wine));
+    const B0 = 5, BD = 16, I0 = B0 + BD;
+    F(B0, B0, cols - 2 * B0, rows - 2 * B0, C.amb);
+    F(B0 + 1, B0 + 1, cols - 2 * B0 - 2, rows - 2 * B0 - 2, C.green2);
+    const sides = [[cols - 2 * B0, [1, 0, 0, 1, B0, B0]], [cols - 2 * B0, [-1, 0, 0, -1, cols - B0, rows - B0]], [rows - 2 * B0, [0, 1, -1, 0, cols - B0, B0]], [rows - 2 * B0, [0, -1, 1, 0, B0, rows - B0]]];
+    for (const [len, m] of sides) {
+      // from corner centre to corner centre: shells and kernels by turns, a pair of leaves between each two
+      const run = len - BD, { n, d } = evenSteps(run, 12), mid = BD / 2, o = BD / 2;
+      for (let k = 0; k < n; k++) {
+        const px = o + (k + 0.5) * d;
+        for (const s2 of [-1, 1]) ink(C.green, (c) => { c.beginPath(); leafP(c, px, mid + s2 * 0.5, 6.5, s2 < 0 ? -Math.PI / 2 - 0.5 : Math.PI / 2 + 0.5, 0.45); c.fill(); }, [m]);
+        ink(C.green2, (c) => c.fillRect(Math.round(px) - 1, Math.round(mid) - 1, 2, 2), [m]);
+      }
+      for (let k = 1; k < n; k++) { if (k % 2) shell(o + k * d, mid, 4.4, [m]); else kernel(o + k * d, mid, 3.8, 0, [m]); }
+    }
+    for (const [a, b] of [[B0, B0], [cols - B0 - BD, B0], [B0, rows - B0 - BD], [cols - B0 - BD, rows - B0 - BD]]) shell(a + BD / 2, b + BD / 2, 5.2);
+    F(I0, I0, cols - 2 * I0, rows - 2 * I0, C.amb);
+    F(I0 + 1, I0 + 1, cols - 2 * I0 - 2, rows - 2 * I0 - 2, C.wine);
+    F(I0 + 2, I0 + 2, cols - 2 * I0 - 4, rows - 2 * I0 - 4, C.field);
+
+    // ---- field: ivory with abrash
+    const fx = I0 + 2, fy = I0 + 2, fw = cols - 2 * fx, fh = rows - 2 * fy;
+    for (const j of [9, 10, 37, 61]) if (j < fh) F(fx, fy + j, fw, 1, C.field2);
+    // one churchkhela: a knobbly string of walnuts dipped in grape must, dark rim, body and a shine down its left
+    const fam = [[C.pur, C.pur2, C.pur3], [C.wine, C.wine2, C.wine3], [C.amb, C.amb2, C.amb3]];
+    const sweet = (sx, y0, y1, f) => {
+      const [d0, d1, d2] = fam[f], bumps = [];
+      for (let y = y0 + 3; y < y1 - 2; y += 3.8 + R() * 0.7) bumps.push([sx + (R() - 0.5) * 1.1, y, 3.1 + R() * 0.6]);
+      ink(C.rod, (c) => { c.lineWidth = 1; c.beginPath(); c.moveTo(sx, y0 - 3); c.lineTo(sx, y0 + 1); c.stroke(); c.fillRect(Math.round(sx) - 1, y0 - 2, 3, 1); c.fillRect(Math.round(sx), y1, 1, 2); });
+      ink(d0, (c) => { c.beginPath(); for (const [bx, by, r] of bumps) { c.moveTo(bx + r, by); c.ellipse(bx, by, r, r * 0.78, 0, 0, Math.PI * 2); } c.rect(sx - 2, y0, 4, y1 - y0 - 2); c.moveTo(sx - 2, y1 - 2.5); c.lineTo(sx + 2, y1 - 2.5); c.lineTo(sx, y1 + 0.5); c.fill(); });
+      ink(d1, (c) => { c.beginPath(); for (const [bx, by, r] of bumps) { c.moveTo(bx + r - 1, by - 0.4); c.ellipse(bx - 0.4, by - 0.4, r - 1.1, r * 0.78 - 1, 0, 0, Math.PI * 2); } c.fill(); });
+      ink(d2, (c) => { for (const [bx, by] of bumps) c.fillRect(Math.round(bx - 2), Math.round(by - 1.5), 1, 2); });
+    };
+    // two rods, each with a row of sweets of varied length; walnuts and a leaf under the short ones
+    // a rod: a pole with a light top and dark underside, rounded ends, hung on ropes tied round both ends
+    const rod = (ry, top) => {
+      F(fx + 2, ry, fw - 4, 3, C.rod); F(fx + 2, ry, fw - 4, 1, C.amb); F(fx + 2, ry + 2, fw - 4, 1, C.dark);
+      for (const ex of [fx + 4, fx + fw - 5]) { F(ex, top, 1, ry - top + 1, C.rod); F(ex - 1, ry - 1, 3, 5, C.rod); F(ex - 1, ry, 1, 3, C.amb); }
+    };
+    const n = Math.round((fw - 10) / 9.2), d = (fw - 10) / n;
+    const order = [0, 1, 2, 0, 1, 0, 2, 1];
+    for (const [ry, ybot, o, top] of [[fy + 4, fy + 42, 0, fy], [fy + 45, fy + fh - 1, 3, fy + 42]]) {
+      for (let k = 0; k < n; k++) {
+        const sx = Math.round(fx + 5 + (k + 0.5) * d), long = k % 3 !== 1, y1 = long ? ybot - 3 - Math.round(R() * 4) : ybot - 15 - Math.round(R() * 2);
+        sweet(sx, ry + 5, y1, order[(k + o) % order.length]);
+        if (!long) { walnutLeaf(sx - 1, ybot - 1, 14, -Math.PI / 2 - 1.0 + (k % 2) * 2.0); if ((k + o) % 2) kernel(sx + 1, ybot - 6, 3.8, 0.3); else shell(sx + 1, ybot - 6, 3.6); }
+      }
+      rod(ry, top);
+    }
+  });
+}
+
+// Tushetian felt: pressed sheep's wool in cream, grey, brown and near-black with a little madder, indigo and
+// saffron; a central lozenge in soft concentric bands holding two pairs of ram's-horn spirals that face each other,
+// rows of rounded S-hooks and dots either side, soft quarter-round bands in the corners and a dark border with a
+// cream wave, all with the blurred edges and mottled surface of felt.
+function geoTushetiFelt(ctx, W, H) {
+  const C = { cream: '#e8decb', oat: '#d0c3a8', greyL: '#a9a193', grey: '#7d766b', brown: '#6d4c35', black: '#2e2723', madder: '#a5493d',
+    rose: '#c98a73', indigo: '#3f5379', saffron: '#cfa04a' };
+  weavePicture(ctx, W, H, 116, Object.values(C), (x, cols, rows) => {
+    const R = rng(9137);
+    const F = (a, b, w, h, col) => { x.fillStyle = col; x.fillRect(a, b, w, h); };
+    x.lineCap = 'round'; x.lineJoin = 'round';
+    // a spiral from radius r0 (at angle a0) winding inwards `turns` times; dir 1 clockwise, -1 counter-clockwise
+    const spiralPts = (sx, sy, r0, a0, turns, dir, inner = 0.18) => { const p = []; for (let k = 0; k <= 90; k++) { const t = k / 90, a = a0 + dir * t * turns * Math.PI * 2, r = r0 * (1 - (1 - inner) * t); p.push([sx + Math.cos(a) * r, sy + Math.sin(a) * r]); } return p; };
+    const stroke = (pts, col, lw) => { x.strokeStyle = col; x.lineWidth = lw; x.beginPath(); pts.forEach(([a, b], i) => (i ? x.lineTo(a, b) : x.moveTo(a, b))); x.stroke(); };
+    const disc = (px, py, r, col) => { x.fillStyle = col; x.beginPath(); x.arc(px, py, r, 0, Math.PI * 2); x.fill(); };
+    // a pair of ram's horns facing each other: two spirals, mirror images, rolling outwards from a soft V where they
+    // meet; `up` sets which way the horns open
+    const hornPair = (px, py, s, up, col, lw, tip) => {
+      const v = up ? -1 : 1, half = [];
+      const sc = [px - s * 0.48, py + v * s * 0.12], r0 = s * 0.4;
+      // from the V at the middle out to the inner side of the left spiral, then round it and inwards
+      half.push([px, py - v * s * 0.2]);
+      for (const pt of spiralPts(sc[0], sc[1], r0, 0, 1.15, up ? -1 : 1, 0.18)) half.push(pt);
+      const left = [...half].reverse();
+      stroke([...left, ...half.map(([a, b]) => [2 * px - a, b])], col, lw);
+      for (const sd of [-1, 1]) { const [a, b] = half[half.length - 1]; disc(sd < 0 ? a : 2 * px - a, b, lw * 0.6, tip); }
+    };
+    // an S: two spirals joined, turning opposite ways
+    const sSpiral = (px, py, s, col, ang, lw = 3.6, turns = 1.1) => {
+      const ux = Math.cos(ang), uy = Math.sin(ang), a1 = [px - ux * s * 0.5, py - uy * s * 0.5], a2 = [px + ux * s * 0.5, py + uy * s * 0.5];
+      const p1 = spiralPts(a1[0], a1[1], s * 0.5, ang, turns, 1, 0.16).reverse(), p2 = spiralPts(a2[0], a2[1], s * 0.5, ang + Math.PI, turns, 1, 0.16);
+      stroke([...p1, ...p2], col, lw);
+    };
+
+    // ---- border: a near-black band with a running chain of cream S-hooks, an oat line and a grey one
+    F(0, 0, cols, rows, C.black);
+    const B = 12;
+    const chain = (len, put) => { const { n, d } = evenSteps(len, 13); for (let i = 0; i < n; i++) put((i + 0.5) * d, i); };
+    // a soft cream wave with a curl in every bay, alternating sides
+    const wave = (len, map) => {
+      const { n, d } = evenSteps(len, 14), pts = [];
+      for (let t = 0; t <= len; t += 0.5) pts.push(map(t, B / 2 + 2.6 * Math.sin((t / d) * Math.PI * 2)));
+      stroke(pts, C.cream, 2.2);
+      for (let i = 0; i < 2 * n; i++) { const t = (i + 0.5) * d / 2, up = Math.sin((t / d) * Math.PI * 2) > 0; const [px, py] = map(t, B / 2 + (up ? -2.6 : 2.6)); if (i % 2) disc(px, py, 2.3, i % 4 === 1 ? C.madder : C.greyL); }
+    };
+    wave(cols - 2 * B, (t, v) => [B + t, v]); wave(cols - 2 * B, (t, v) => [B + t, rows - v]);
+    wave(rows - 2 * B, (t, v) => [v, B + t]); wave(rows - 2 * B, (t, v) => [cols - v, B + t]);
+    for (const [a, b] of [[B / 2, B / 2], [cols - B / 2, B / 2], [B / 2, rows - B / 2], [cols - B / 2, rows - B / 2]]) { disc(a, b, 4.2, C.madder); disc(a, b, 1.8, C.saffron); }
+    F(B, B, cols - 2 * B, rows - 2 * B, C.oat);
+    F(B + 2, B + 2, cols - 2 * B - 4, rows - 2 * B - 4, C.grey);
+    F(B + 4, B + 4, cols - 2 * B - 8, rows - 2 * B - 8, C.cream);
+
+    // ---- field: soft corner bands, a central lozenge of concentric bands with two pairs of ram's horns facing each
+    // other, rows of S-hooks and dots either side
+    const fx = B + 4, fy = B + 4, fw = cols - 2 * fx, fh = rows - 2 * fy, cx = cols / 2, cy = rows / 2;
+    x.save(); x.beginPath(); x.rect(fx, fy, fw, fh); x.clip();
+    for (const [qx, qy] of [[fx, fy], [fx + fw, fy], [fx, fy + fh], [fx + fw, fy + fh]]) for (const [r, col] of [[14, C.grey], [10, C.oat], [6, C.brown]]) disc(qx, qy, r, col);
+    x.restore();
+    const loz = (rx, ry, col) => { x.fillStyle = col; x.strokeStyle = col; x.lineWidth = 4; x.beginPath(); x.moveTo(cx, cy - ry); x.lineTo(cx + rx, cy); x.lineTo(cx, cy + ry); x.lineTo(cx - rx, cy); x.closePath(); x.fill(); x.stroke(); };
+    const LX = fw * 0.3, LY = fh * 0.45;
+    loz(LX, LY, C.brown); loz(LX - 6, LY - 5.5, C.greyL); loz(LX - 11, LY - 10, C.oat); loz(LX - 15, LY - 13.6, C.cream);
+    hornPair(cx, cy - 12, 20, false, C.madder, 4, C.indigo);
+    hornPair(cx, cy + 12, 20, true, C.indigo, 4, C.madder);
+    disc(cx, cy, 2.8, C.saffron);
+    for (const sd of [-1, 1]) disc(cx + sd * (LX - 21), cy, 2.5, C.brown);
+    // either side: rounded S-hooks (mirror images left and right) with dots above, between and below them
+    for (const sd of [-1, 1]) {
+      const colX = cx + sd * (LX + (fw / 2 - LX) / 2 + 1);
+      for (const [k, col] of [[-1, C.brown], [1, C.black]]) {
+        x.save(); x.translate(colX, cy + k * 12); x.scale(sd * k, 1); sSpiral(0, 0, 16, col, 0, 3.6, 0.95); x.restore();
+      }
+      disc(colX, cy, 2.6, C.madder);
+      for (const k of [-1, 1]) disc(colX, cy + k * 26, 2.6, C.indigo);
+      // and a smaller grey S-hook with a dot above and below the lozenge's shoulders
+      for (const k of [-1, 1]) {
+        x.save(); x.translate(cx + sd * fw * 0.2, cy + k * (fh / 2 - 9)); x.scale(sd * k, 1); sSpiral(0, 0, 12, C.grey, 0, 3, 0.9); x.restore();
+        disc(cx + sd * fw * 0.095, cy + k * (fh / 2 - 7), 2.2, C.saffron);
+      }
+    }
+
+    // ---- felting: every edge frays a little into its neighbours, and the wool is mottled
+    const img = x.getImageData(0, 0, cols, rows), d = img.data, src = new Uint8ClampedArray(d);
+    for (let yy = 0; yy < rows; yy++) for (let xx = 0; xx < cols; xx++) {
+      if (R() > 0.34) continue;
+      const sx = Math.min(cols - 1, Math.max(0, xx + Math.round((R() - 0.5) * 2.4))), sy = Math.min(rows - 1, Math.max(0, yy + Math.round((R() - 0.5) * 2.4)));
+      const i = (yy * cols + xx) * 4, j = (sy * cols + sx) * 4;
+      d[i] = src[j]; d[i + 1] = src[j + 1]; d[i + 2] = src[j + 2];
+    }
+    const mot = [[C.cream, C.oat, 0.035], [C.oat, C.cream, 0.04], [C.grey, C.greyL, 0.06], [C.black, C.brown, 0.04], [C.brown, C.black, 0.04]].map(([a, b, p]) => [rgbOf(a), rgbOf(b), p]);
+    for (let i = 0; i < d.length; i += 4) for (const [a, b, p] of mot) {
+      if (Math.abs(d[i] - a[0]) + Math.abs(d[i + 1] - a[1]) + Math.abs(d[i + 2] - a[2]) < 30) { if (R() < p) { d[i] = b[0]; d[i + 1] = b[1]; d[i + 2] = b[2]; } break; }
+    }
+    x.putImageData(img, 0, 0);
+  });
+}
+
+// Caucasian rhododendrons: a lattice of branches on deep moss green with a big truss of pink, cream or lemon
+// azalea blossoms in a whorl of glossy dark leaves at every crossing and buds in between, inside a dark border of
+// small blossoms and leaves on a wavy branch.
+function geoRhododendron(ctx, W, H) {
+  const C = { moss: '#2c4724', moss2: '#36562c', leafD: '#14301d', leaf: '#2c6a3c', leafL: '#86b064', branch: '#5e3d27', pink: '#e2809c', pinkD: '#a63f66',
+    pinkL: '#f8c9d5', cream: '#f4ebd2', creamD: '#cbb787', lemon: '#f0cf48', lemonD: '#c08a1e', dark: '#101a0e' };
+  weavePicture(ctx, W, H, 140, Object.values(C), (x, cols, rows) => {
+    const F = (a, b, w, h, col) => { x.fillStyle = col; x.fillRect(a, b, w, h); };
+    const ID = [1, 0, 0, 1, 0, 0];
+    let clipR = null;
+    const ink = (col, f, tfs = [ID]) => sweInk(x, col, (c) => { for (const t of tfs) { c.save(); c.transform(...t); if (clipR) { c.beginPath(); c.rect(...clipR); c.clip(); } f(c); c.restore(); } });
+    const leafP = (c, px, py, len, ang, wid = 0.34, half) => {
+      const tx = px + Math.cos(ang) * len, ty = py + Math.sin(ang) * len, mx = (px + tx) / 2, my = (py + ty) / 2, nx = -Math.sin(ang) * len * wid, ny = Math.cos(ang) * len * wid;
+      c.moveTo(px, py); c.quadraticCurveTo(mx + nx, my + ny, tx, ty); c.quadraticCurveTo(half ? mx : mx - nx, half ? my : my - ny, px, py); c.closePath();
+    };
+    // a glossy leaf: dark, a lighter half, and a pale shine along the midrib
+    const gleaf = (list, tfs) => {
+      ink(C.leafD, (c) => { c.beginPath(); for (const [px, py, len, ang] of list) leafP(c, px, py, len, ang, 0.4); c.fill(); }, tfs);
+      ink(C.leaf, (c) => { c.beginPath(); for (const [px, py, len, ang] of list) leafP(c, px, py, len, ang, 0.34, true); c.fill(); }, tfs);
+      ink(C.leafL, (c) => { c.lineWidth = 1; c.beginPath(); for (const [px, py, len, ang] of list) { c.moveTo(px + Math.cos(ang) * len * 0.3, py + Math.sin(ang) * len * 0.3); c.lineTo(px + Math.cos(ang) * len * 0.7, py + Math.sin(ang) * len * 0.7); } c.stroke(); }, tfs);
+    };
+    const fam = { pink: [C.pinkD, C.pink, C.pinkL], cream: [C.creamD, C.cream, C.cream], lemon: [C.lemonD, C.lemon, C.cream] };
+    // a floret: five round lobes, a dark rim between florets, a pale shine and a dark throat
+    const lobes = (c, px, py, r, grow = 0) => { for (let k = 0; k < 5; k++) { const a = -Math.PI / 2 + (k / 5) * Math.PI * 2; c.moveTo(px + Math.cos(a) * r * 0.56 + r * 0.46 + grow, py + Math.sin(a) * r * 0.56); c.arc(px + Math.cos(a) * r * 0.56, py + Math.sin(a) * r * 0.56, r * 0.46 + grow, 0, Math.PI * 2); } };
+    // florets: [x, y, r, stamen angle or null]; long curved stamens with dark tips stick out of the open ones
+    const florets = (list, kind, tfs) => {
+      const [d0, d1, d2] = fam[kind];
+      for (const [px, py, r, sa] of list) {
+        ink(d0, (c) => { c.beginPath(); lobes(c, px, py, r, 0.8); c.fill(); }, tfs);
+        ink(d1, (c) => { c.beginPath(); lobes(c, px, py, r); c.fill(); }, tfs);
+        ink(d2, (c) => { c.fillRect(Math.round(px - r * 0.75), Math.round(py - r * 0.75), 2, 1); }, tfs);
+        ink(kind === 'pink' ? C.pinkD : C.lemonD, (c) => { c.fillRect(Math.round(px - 0.5), Math.round(py - 1), 1, 2);
+          if (sa != null) { c.lineWidth = 1; c.beginPath(); c.moveTo(px, py); c.quadraticCurveTo(px + Math.cos(sa) * r * 1.2, py + Math.sin(sa) * r * 1.2, px + Math.cos(sa + 0.5) * r * 1.9, py + Math.sin(sa + 0.5) * r * 1.9); c.stroke(); } }, tfs);
+        if (sa != null) ink(C.dark, (c) => c.fillRect(Math.round(px + Math.cos(sa + 0.5) * r * 1.9 - 0.5), Math.round(py + Math.sin(sa + 0.5) * r * 1.9 - 0.5), 1, 1), tfs);
+      }
+    };
+    // a truss: a whorl of big glossy leaves, then a dome of florets, the back ones first, stamens on the front ones
+    const truss = (px, py, kind, s = 1) => {
+      const lv = []; for (let k = 0; k < 6; k++) { const a = (k / 6) * Math.PI * 2 + 0.5; lv.push([px + Math.cos(a) * 6 * s, py + Math.sin(a) * 6 * s, 13 * s, a]); }
+      gleaf(lv);
+      const fl = []; for (let k = 0; k < 6; k++) { const a = -Math.PI / 2 + (k / 6) * Math.PI * 2 + 0.3; fl.push([px + Math.cos(a) * 6.6 * s, py + Math.sin(a) * 6 * s, 3.5 * s, s > 0.8 && Math.sin(a) > 0.3 ? a : null]); }
+      fl.sort((a, b) => a[1] - b[1]); fl.push([px, py, 3.7 * s, s > 0.8 ? 0.9 : null]);
+      florets(fl, kind);
+    };
+    // a bud: a pointed cone of folded petals on two leaves
+    const bud = (px, py, kind) => {
+      gleaf([[px, py + 1, 7, Math.PI * 0.8], [px, py + 1, 7, Math.PI * 0.2]]);
+      const [d0, d1] = fam[kind];
+      ink(d0, (c) => { c.beginPath(); c.moveTo(px - 2.6, py + 1.5); c.quadraticCurveTo(px - 2.6, py - 3, px, py - 5.5); c.quadraticCurveTo(px + 2.6, py - 3, px + 2.6, py + 1.5); c.closePath(); c.fill(); });
+      ink(d1, (c) => { c.beginPath(); c.moveTo(px - 1.6, py + 0.5); c.quadraticCurveTo(px - 1.6, py - 2.5, px, py - 4.4); c.quadraticCurveTo(px + 0.2, py - 2, px + 0.2, py + 0.5); c.closePath(); c.fill(); });
+    };
+
+    // ---- border: dark edge, a cream guard of pink dots, the dark green main border, an inner guard
+    F(0, 0, cols, rows, C.dark);
+    F(1, 1, cols - 2, rows - 2, C.leafD);
+    ringKnots(x, cols, rows, 1, 3, 4, (i, j) => { const t = ((i % 4) + 4) % 4; return j === 1 && t === 0 ? C.pink : j === 1 && t === 2 ? C.lemon : null; }, (a, b) => F(a + 1, b + 1, 1, 1, C.pinkL));
+    const B0 = 4, BD = 18, I0 = B0 + BD;
+    F(B0, B0, cols - 2 * B0, rows - 2 * B0, C.pinkD);
+    F(B0 + 1, B0 + 1, cols - 2 * B0 - 2, rows - 2 * B0 - 2, C.cream);
+    const sides = [[cols - 2 * B0, [1, 0, 0, 1, B0, B0]], [cols - 2 * B0, [-1, 0, 0, -1, cols - B0, rows - B0]], [rows - 2 * B0, [0, 1, -1, 0, cols - B0, B0]], [rows - 2 * B0, [0, -1, 1, 0, B0, rows - B0]]];
+    const kinds = ['pink', 'cream', 'lemon'];
+    for (const [len, m] of sides) {
+      const run = len - BD, { n, d } = evenSteps(run, 26), mid = BD / 2, amp = 3.2, o = BD / 2;
+      const wy = (t) => mid + amp * Math.sin((t / d) * Math.PI * 2);
+      clipR = [BD, 0, len - 2 * BD, BD];
+      const stem = []; for (let t = 0; t <= run; t += 0.5) stem.push([o + t, wy(t)]);
+      ink(C.branch, (c) => { c.lineWidth = 1.8; c.beginPath(); stem.forEach(([a, b], i) => (i ? c.lineTo(a, b) : c.moveTo(a, b))); c.stroke(); }, [m]);
+      for (let k = 0; k < 2 * n; k++) {
+        const t = (k + 0.5) * d / 2, px = o + t, py = wy(t), up = py > mid ? -1 : 1;
+        gleaf([[px, py, 9.5, up < 0 ? -Math.PI / 2 - 0.75 : Math.PI / 2 + 0.75], [px, py, 9.5, up < 0 ? -Math.PI / 2 + 0.75 : Math.PI / 2 - 0.75], [px, py, 7.5, up < 0 ? Math.PI / 2 : -Math.PI / 2]], [m]);
+      }
+      for (let k = 1; k < 2 * n; k++) {
+        const t = k * d / 2, px = o + t, py = wy(t), kind = k % 2 ? 'pink' : 'lemon';
+        florets([[px, py, k % 2 ? 4 : 3.4, null]], kind, [m]);
+      }
+      clipR = null;
+    }
+    for (const [a, b] of [[B0, B0], [cols - B0 - BD, B0], [B0, rows - B0 - BD], [cols - B0 - BD, rows - B0 - BD]]) truss(a + BD / 2, b + BD / 2, 'pink', 0.68);
+    F(I0, I0, cols - 2 * I0, rows - 2 * I0, C.pinkD);
+    F(I0 + 1, I0 + 1, cols - 2 * I0 - 2, rows - 2 * I0 - 2, C.leafD);
+    ringKnots(x, cols, rows, I0 + 1, 2, 3, (i, j) => { const t = ((i % 3) + 3) % 3; return t === 0 ? C.pinkL : null; }, (a, b) => F(a, b, 2, 2, C.pink));
+    F(I0 + 3, I0 + 3, cols - 2 * I0 - 6, rows - 2 * I0 - 6, C.pinkD);
+
+    // ---- field: deep moss green, a diamond lattice of branches, a truss at every crossing, buds in the cells
+    const fx = I0 + 4, fy = I0 + 4, fw = cols - 2 * fx, fh = rows - 2 * fy;
+    F(fx, fy, fw, fh, C.moss);
+    for (const j of [7, 8, 30, 55, 56, 80]) if (j < fh) F(fx, fy + j, fw, 1, C.moss2);
+    clipR = [fx, fy, fw, fh];
+    const nx = 8, ny = 4, dx = fw / nx, dy = fh / ny, P = (i, j) => [fx + i * dx, fy + j * dy];
+    ink(C.branch, (c) => { c.lineWidth = 1.6; c.beginPath();
+      for (let i = -1; i <= nx; i++) for (let j = -1; j <= ny; j++) if ((i + j) % 2 === 0) { const [a, b] = P(i, j); for (const s2 of [-1, 1]) { const [e, f] = P(i + 1, j + s2); c.moveTo(a, b); c.lineTo(e, f); } }
+      c.stroke(); });
+    for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) if ((i + j) % 2 === 1) { const [a, b] = P(i + 0.5, j + 0.5); bud(a, b + 2, kinds[(i + j * 2 + 1) % 3]); }
+    for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) if ((i + j) % 2 === 0) { const [a, b] = P(i, j); truss(a, b, kinds[((i + 3 * j) / 2 | 0) % 3]); }
+    clipR = null;
+  });
+}
+
+// Caucasian shepherd dogs (nagazi), as on an old animal carpet: two pairs of huge shaggy dogs, cream and grey, with
+// tails curled over their backs, face each other across a flock of sheep round a fir tree on a madder field, with
+// small firs, rocks and scattered motifs, inside an indigo border of stepped diamonds between striped guards.
+function geoNagazi(ctx, W, H) {
+  const C = { madder: '#a5332b', madder2: '#8d2b26', ivory: '#efe2c6', ivory2: '#d6c39c', walnut: '#553220', fawn: '#94603a', ochre: '#d39c3d',
+    indigo: '#23345c', blue: '#5b78a6', green: '#3f6a44', grey: '#8e8983', greyD: '#5b5753', dark: '#1d130e' };
+  weavePicture(ctx, W, H, 130, Object.values(C), (x, cols, rows) => {
+    const F = (a, b, w, h, col) => { x.fillStyle = col; x.fillRect(a, b, w, h); };
+    const ID = [1, 0, 0, 1, 0, 0];
+    const ink = (col, f, tfs = [ID]) => sweInk(x, col, (c) => { for (const t of tfs) { c.save(); c.transform(...t); f(c); c.restore(); } });
+    const flipAt = (x0, w) => [-1, 0, 0, 1, 2 * x0 + w, 0];
+
+    // ---- a nagazi, facing right, standing in a box about 41 x 28 knots from (x0, y0): a heavy body, a ruff of fur
+    // round the neck, a round head with a broad blunt muzzle, a dark nose and a small drooping ear, short thick legs
+    // with shaggy breeches, and a bushy tail curled up over the back
+    const dog = (x0, y0, flip, coat, shade, mask, chest) => {
+      const T = [flip ? flipAt(x0, 41) : ID], X = (v) => x0 + v, Y = (v) => y0 + v;
+      const zig = (c, pts, g, out) => { for (let k = 0; k < pts.length; k++) { const [a, b, dx, dy] = pts[k]; c.moveTo(X(a - dy * 1.8) - g, Y(b + dx * 1.8) - g); c.lineTo(X(a + dx * out) + Math.sign(dx) * g, Y(b + dy * out) + Math.sign(dy) * g); c.lineTo(X(a + dy * 1.8) + g, Y(b - dx * 1.8) + g); } };
+      const body = (c, g = 0) => {
+        c.beginPath();
+        c.moveTo(X(30.5) + g, Y(15)); c.ellipse(X(18), Y(15), 12.5 + g, 7 + g, 0, 0, Math.PI * 2);           // body
+        c.moveTo(X(33) + g, Y(12)); c.ellipse(X(27), Y(12), 6 + g, 7.5 + g, 0.15, 0, Math.PI * 2);           // ruff
+        c.moveTo(X(36.1) + g, Y(6.5)); c.arc(X(31.5), Y(6.5), 4.6 + g, 0, Math.PI * 2);                      // skull
+        c.roundRect(X(33.5) - g, Y(5.2) - g, 7 + 2 * g, 5.3 + 2 * g, 1.6);                                    // broad muzzle
+        for (const [lx, w] of [[23.5, 4.6], [28.5, 4.6], [6.5, 5], [12.5, 4.6]]) { c.rect(X(lx) - g, Y(19) - g, w + 2 * g, 7 + 2 * g); c.rect(X(lx) - 0.6 - g, Y(25) - g, w + 1.6 + 2 * g, 2 + 2 * g); } // legs, paws
+        c.moveTo(X(15.5) + g, Y(17)); c.ellipse(X(10), Y(17), 5.5 + g, 5 + g, 0, 0, Math.PI * 2);           // breeches
+        zig(c, [[15, 21, 0, 1], [18.5, 21.2, 0, 1], [22, 21, 0, 1]], g, 2.6);                                  // belly fringe
+        zig(c, [[32.5, 13, 1, 0.4], [31.5, 16.5, 0.8, 0.8], [29, 19, 0.3, 1]], g, 2.6);                       // ruff fringe on the chest
+        zig(c, [[4.6, 15.5, -1, 0], [5, 19, -0.8, 0.6]], g, 2.4);                                              // breeches fringe
+      };
+      // the tail rises from the rump, arches forwards and lies curled on the back
+      const tailPath = (c) => { c.beginPath(); c.moveTo(X(6.5), Y(11)); c.bezierCurveTo(X(1), Y(8), X(1), Y(0.5), X(7), Y(0.8)); c.quadraticCurveTo(X(12.5), Y(1), X(11.5), Y(7)); };
+      const plume = (c, g) => { c.beginPath(); zig(c, [[2.2, 5, -1, 0], [3.6, 1.6, -0.7, -0.7], [7, 0, 0, -1], [10.5, 0.8, 0.7, -0.7]], g, 2.2); };
+      ink(C.dark, (c) => { body(c, 1); c.fill(); tailPath(c); c.lineWidth = 7; c.stroke(); plume(c, 1); c.fill(); }, T);
+      ink(coat, (c) => { body(c); c.fill(); tailPath(c); c.lineWidth = 5; c.stroke(); plume(c, 0); c.fill(); }, T);
+      // a darker saddle over the back, the far legs in shade, a shaded line along the tail
+      ink(shade, (c) => { c.save(); body(c); c.clip(); c.beginPath(); c.ellipse(X(17), Y(10.5), 10.5, 4.2, -0.05, 0, Math.PI * 2); c.rect(X(12.5), Y(19), 4.6, 9); c.rect(X(28.5), Y(19), 4.6, 9); c.fill(); c.restore();
+        c.beginPath(); c.moveTo(X(5.5), Y(9)); c.bezierCurveTo(X(2.5), Y(6.5), X(3), Y(2.5), X(7), Y(2.6)); c.lineWidth = 1.4; c.stroke(); }, T);
+      // a pale chest and paws on the grey dogs
+      if (chest) ink(chest, (c) => { c.save(); body(c); c.clip(); c.beginPath(); c.ellipse(X(30.5), Y(14.5), 3.6, 6, 0.2, 0, Math.PI * 2); c.rect(X(33.5), Y(8.4), 7, 3); c.rect(X(22), Y(25), 13, 4); c.rect(X(5), Y(25), 13, 4); c.fill(); c.restore(); }, T);
+      // the gaps between the legs
+      ink(C.dark, (c) => { c.lineWidth = 1; c.beginPath(); for (const lx of [12.3, 28.3]) { c.moveTo(X(lx), Y(20)); c.lineTo(X(lx), Y(27)); } c.stroke(); }, T);
+      // the small drooping ear, eye, dark nose at the tip of the muzzle, mouth
+      ink(mask, (c) => { c.beginPath(); c.moveTo(X(28.8), Y(2.6)); c.lineTo(X(32.2), Y(2.4)); c.lineTo(X(30.6), Y(7.6)); c.lineTo(X(28.6), Y(6)); c.closePath(); c.fill(); }, T);
+      ink(C.dark, (c) => { c.fillRect(Math.round(X(33)), Math.round(Y(4.4)), 1, 1); c.fillRect(Math.round(X(38.6)), Math.round(Y(4.8)), 3, 2); c.fillRect(Math.round(X(35)), Math.round(Y(10)), 5, 1); }, T);
+    };
+    // ---- a sheep, facing right, in a box about 13 x 10: a woolly cloud body, a dark head with a drooping ear, thin legs
+    const sheep = (x0, y0, flip, wool, head) => {
+      const T = [flip ? flipAt(x0, 13) : ID], X = (v) => x0 + v, Y = (v) => y0 + v;
+      const cloud = (c, g) => { c.beginPath(); for (const [a, b, r] of [[3, 4, 2.6], [6, 3, 3], [9, 4, 2.6], [4, 6, 2.6], [8, 6, 2.6], [1.5, 5, 1.8]]) { c.moveTo(X(a) + r + g, Y(b)); c.arc(X(a), Y(b), r + g, 0, Math.PI * 2); } };
+      ink(C.dark, (c) => { c.fillRect(X(3), Y(7), 1, 3.5); c.fillRect(X(5), Y(7), 1, 3.5); c.fillRect(X(8), Y(7), 1, 3.5); c.fillRect(X(10), Y(7), 1, 3.5); }, T);
+      ink(C.dark, (c) => { cloud(c, 0.9); c.fill(); }, T);
+      ink(wool, (c) => { cloud(c, 0); c.fill(); }, T);
+      ink(head, (c) => { c.beginPath(); c.ellipse(X(12), Y(3.5), 2, 2.6, 0.5, 0, Math.PI * 2); c.fill(); c.fillRect(X(10), Y(2), 1.5, 3); }, T);
+    };
+    // ---- a fir: tiers of drooping branches in two greens on a walnut trunk
+    const fir = (cx, base, h, w) => {
+      ink(C.walnut, (c) => c.fillRect(Math.round(cx - 1), Math.round(base - h * 0.18), 2, Math.round(h * 0.18)));
+      const tiers = Math.max(3, Math.round(h / 7));
+      for (let k = 0; k < tiers; k++) {
+        const t0 = base - h * 0.15 - (k * (h * 0.85)) / tiers, ww = w * (1 - k / (tiers + 0.6)) / 2, hh = (h * 0.85) / tiers * 1.5;
+        ink(C.dark, (c) => { c.beginPath(); c.moveTo(cx, t0 - hh - 1); c.lineTo(cx + ww + 1, t0 + 0.5); c.lineTo(cx - ww - 1, t0 + 0.5); c.closePath(); c.fill(); });
+        ink(C.green, (c) => { c.beginPath(); c.moveTo(cx, t0 - hh); c.lineTo(cx + ww, t0 - 0.5); c.lineTo(cx - ww, t0 - 0.5); c.closePath(); c.fill(); });
+      }
+    };
+    // ---- rocks: a pile of rounded stones, pale on top and brown underneath
+    const rock = (cx, by, w, h) => {
+      const st = [[cx - w * 0.22, by - h * 0.45, w * 0.3, h * 0.48], [cx + w * 0.24, by - h * 0.38, w * 0.26, h * 0.4], [cx, by - h * 0.85, w * 0.24, h * 0.42]];
+      ink(C.dark, (c) => { c.beginPath(); for (const [a, b, rx, ry] of st) { c.moveTo(a + rx + 1, b); c.ellipse(a, b, rx + 1, ry + 1, 0, 0, Math.PI * 2); } c.fill(); });
+      for (const [a, b, rx, ry] of st) {
+        ink(C.ivory2, (c) => { c.beginPath(); c.ellipse(a, b, rx, ry, 0, 0, Math.PI * 2); c.fill(); });
+        ink(C.fawn, (c) => { c.beginPath(); c.ellipse(a + rx * 0.3, b + ry * 0.35, rx * 0.6, ry * 0.45, 0, 0, Math.PI * 2); c.fill(); });
+        ink(C.ivory, (c) => c.fillRect(Math.round(a - rx * 0.5), Math.round(b - ry * 0.6), 2, 1));
+      }
+    };
+    // ---- border: dark edge, striped guards, indigo main border with a chain of stepped diamonds
+    F(0, 0, cols, rows, C.dark);
+    const stripes = (o) => { for (let yy = o; yy < rows - o; yy++) for (let xx = o; xx < cols - o; xx++) { const dd = Math.min(xx - o, yy - o, cols - o - 1 - xx, rows - o - 1 - yy); if (dd < 3) { x.fillStyle = ((xx + yy) % 4 < 2) ? C.ochre : C.walnut; x.fillRect(xx, yy, 1, 1); } } };
+    stripes(1);
+    const B0 = 4, BD = 15, I0 = B0 + BD;
+    F(B0, B0, cols - 2 * B0, rows - 2 * B0, C.ivory);
+    F(B0 + 1, B0 + 1, cols - 2 * B0 - 2, rows - 2 * B0 - 2, C.indigo);
+    const diamond = (px, py, r) => {
+      ink(C.ivory, (c) => { c.beginPath(); c.moveTo(px, py - r); c.lineTo(px + r, py); c.lineTo(px, py + r); c.lineTo(px - r, py); c.closePath(); c.fill(); });
+      ink(C.madder, (c) => { c.beginPath(); c.moveTo(px, py - r + 1.6); c.lineTo(px + r - 1.6, py); c.lineTo(px, py + r - 1.6); c.lineTo(px - r + 1.6, py); c.closePath(); c.fill(); });
+      ink(C.ochre, (c) => { c.beginPath(); c.moveTo(px, py - r + 3.4); c.lineTo(px + r - 3.4, py); c.lineTo(px, py + r - 3.4); c.lineTo(px - r + 3.4, py); c.closePath(); c.fill(); });
+      ink(C.dark, (c) => c.fillRect(Math.round(px) - 1, Math.round(py) - 1, 2, 2));
+    };
+    for (const [len, horiz] of [[cols - 2 * B0 - BD, true], [rows - 2 * B0 - BD, false]]) {
+      const { n, d } = evenSteps(len, 15);
+      for (let k = 0; k <= n; k++) for (const side of [0, 1]) {
+        const a = B0 + BD / 2 + k * d, b = side ? (horiz ? rows : cols) - B0 - BD / 2 : B0 + BD / 2;
+        const [px, py] = horiz ? [a, b] : [b, a];
+        diamond(px, py, 5.6);
+        if (k < n) { const a2 = a + d / 2, [qx, qy] = horiz ? [a2, b] : [b, a2]; ink(C.blue, (c) => { c.beginPath(); c.moveTo(qx, qy - 2.6); c.lineTo(qx + 2.6, qy); c.lineTo(qx, qy + 2.6); c.lineTo(qx - 2.6, qy); c.fill(); }); ink(C.ivory, (c) => c.fillRect(Math.round(qx) - 1, Math.round(qy) - 1, 2, 2)); }
+      }
+    }
+    F(I0, I0, cols - 2 * I0, rows - 2 * I0, C.ivory);
+    stripes(I0 + 1);
+    F(I0 + 4, I0 + 4, cols - 2 * I0 - 8, rows - 2 * I0 - 8, C.ivory);
+
+    // ---- field: madder with abrash bands
+    const fx = I0 + 5, fy = I0 + 5, fw = cols - 2 * fx, fh = rows - 2 * fy, cx = cols / 2;
+    F(fx, fy, fw, fh, C.madder);
+    for (const j of [6, 7, 19, 41, 42, 66]) if (j < fh) F(fx, fy + j, fw, 1, C.madder2);
+    // the central fir with the flock round it
+    fir(cx, fy + fh - 2, fh * 0.8, 15);
+    const flock = [[-21, 2, 1, C.ivory], [-30, 14, 0, C.ivory], [-21, 26, 1, C.walnut], [-30, 38, 0, C.ivory], [-21, 50, 1, C.ivory], [-30, 63, 0, C.walnut]];
+    for (const [dx, dy, fl, wool] of flock) for (const s2 of [-1, 1]) {
+      const sx = s2 < 0 ? cx + dx : cx - dx - 13, flipS = s2 < 0 ? !fl : fl;
+      if (fy + dy + 11 < fy + fh) sheep(sx, fy + dy, flipS, wool, wool === C.walnut ? C.dark : C.walnut);
+    }
+    // the dogs, two pairs facing the flock
+    for (const [dy, coat, shade, mask, chest] of [[3, C.ivory, C.ivory2, C.fawn], [fh - 29, C.grey, C.greyD, C.greyD, C.ivory]]) {
+      dog(fx + 5, fy + dy, false, coat, shade, mask, chest);
+      dog(fx + fw - 46, fy + dy, true, coat, shade, mask, chest);
+    }
+    // small firs and rocks along the ends, motifs scattered
+    for (const s2 of [-1, 1]) {
+      const ex = s2 < 0 ? fx + 4 : fx + fw - 4;
+      fir(ex, fy + fh / 2 + 9, 17, 8);
+      rock(ex + s2 * -15, fy + fh / 2 + 7, 13, 7);
+      rock(cx + s2 * 48, fy + fh / 2 + 6, 10, 6);
+    }
+    // little round ochre dots with dark hearts scattered in the gaps
+    ink(C.ochre, (c) => { for (const [a, b] of [[-38, 36], [-60, 34], [-4, 2]]) for (const s2 of [-1, 1]) { const px = Math.round(cx + s2 * -a), py = Math.round(fy + b); for (const [dy, w] of [[-2, 2], [-1, 4], [0, 4], [1, 2]]) c.fillRect(px - (w >> 1), py + dy, w, 1); } });
+      });
+}
+
+// Carved wooden balconies of old Tbilisi: five panels of pale turquoise and white fretwork against the shadowy
+// room behind: boards cut into a lattice of diamonds round a petal rosette above rows of turned spindles, by turns
+// with gently rounded openings under scalloped bands above carved leaf scrolls, under a dentilled beam, inside a
+// carved valance border with petal rosettes in the corners.
+function geoTbilisiWood(ctx, W, H) {
+  const C = { back: '#22343b', deep: '#0d161b', turq: '#7fc5bf', turqL: '#c0e6df', turqD: '#47898c', white: '#f2efe6', whiteS: '#c4c9c2',
+    wood: '#7b5a41', dark: '#0a0f12' };
+  weavePicture(ctx, W, H, 140, Object.values(C), (x, cols, rows) => {
+    const F = (a, b, w, h, col) => { x.fillStyle = col; x.fillRect(a, b, w, h); };
+    const ink = (col, f) => sweInk(x, col, f);
+    // carved members are collected as { mat, draw(c), rule | lw } and painted together: a cast shadow down and to the
+    // right, a dark bevel on the lower right, a light one on the upper left, then the face
+    let parts = [], holes = [];
+    const part = (mat, draw, rule = 'nonzero') => parts.push({ mat, draw, rule });
+    const bar = (mat, pts, lw) => parts.push({ mat, draw: (c) => { pts.forEach(([a, b], i) => (i ? c.lineTo(a, b) : c.moveTo(a, b))); }, lw });
+    const hole = (draw) => holes.push(draw);
+    const paint = () => {
+      const each = (mat, f) => (c) => { for (const p of parts) if (!mat || p.mat === mat) { c.save(); f(c, p); c.restore(); } };
+      const shape = (c, p) => { c.beginPath(); p.draw(c); };
+      const solid = (c, p, grow = 0) => { shape(c, p); if (p.lw) { c.lineWidth = p.lw + grow; c.stroke(); } else c.fill(p.rule); };
+      ink(C.deep, each(null, (c, p) => { c.translate(1.5, 1.5); solid(c, p); }));
+      for (const [mat, d, l, f] of [['t', C.turqD, C.turqL, C.turq], ['w', C.whiteS, C.white, C.white]]) {
+        // light all over, the face shifted down-right inside it (a light rim stays on the upper left), and a dark rim
+        // where the shape shifted up-left no longer covers it (the lower right)
+        ink(l, each(mat, (c, p) => solid(c, p)));
+        ink(f, each(mat, (c, p) => { if (p.lw) { c.translate(0.6, 0.6); solid(c, p, -0.6); return; } shape(c, p); c.clip(p.rule); c.translate(1, 1); solid(c, p); }));
+        ink(d, each(mat, (c, p) => { if (p.lw) { c.translate(0.9, 0.9); shape(c, p); c.lineWidth = Math.max(1, p.lw - 1.4); c.stroke(); return; }
+          shape(c, p); c.clip(p.rule); c.beginPath(); c.rect(-5, -5, cols + 10, rows + 10); c.translate(-1, -1); p.draw(c); c.fill('evenodd'); }));
+      }
+      ink(C.deep, (c) => { for (const h of holes) { c.beginPath(); h(c); c.fill(); } });
+      parts = []; holes = [];
+    };
+    const circ = (c, px, py, r) => { c.moveTo(px + r, py); c.arc(px, py, r, 0, Math.PI * 2); };
+    // a small drilled hole: a 2 x 2 square (a tiny disc would come out as a plus)
+    const dot = (c, px, py) => c.rect(Math.round(px) - 1, Math.round(py) - 1, 2, 2);
+    const diamondP = (c, px, py, rx, ry) => { c.moveTo(px, py - ry); c.lineTo(px + rx, py); c.lineTo(px, py + ry); c.lineTo(px - rx, py); c.closePath(); };
+    const leafP = (c, px, py, len, ang, wid) => {
+      const tx = px + Math.cos(ang) * len, ty = py + Math.sin(ang) * len, mx = (px + tx) / 2, my = (py + ty) / 2, nx = -Math.sin(ang) * len * wid, ny = Math.cos(ang) * len * wid;
+      c.moveTo(px, py); c.quadraticCurveTo(mx + nx, my + ny, tx, ty); c.quadraticCurveTo(mx - nx, my - ny, px, py); c.closePath();
+    };
+    // a carved rosette: a flower of six white petals with a drilled heart
+    const rosette = (px, py, r) => {
+      part('w', (c) => { for (let k = 0; k < 6; k++) { const a = (k / 6) * Math.PI * 2 - Math.PI / 2, ex = px + Math.cos(a) * r * 0.56, ey = py + Math.sin(a) * r * 0.56; c.moveTo(ex + r * 0.46, ey); c.ellipse(ex, ey, r * 0.46, r * 0.3, a, 0, Math.PI * 2); } circ(c, px, py, r * 0.4); });
+      hole((c) => dot(c, px + 0.5, py + 0.5));
+    };
+    // a turned spindle between y0 and y1: blocks at the ends, a vase, rings and a bead
+    const spindle = (px, y0, y1, w) => {
+      const prof = (t) => t < 0.08 || t > 0.92 ? w * 0.5 : t < 0.14 || t > 0.86 ? w * 0.28 : t < 0.2 ? w * 0.42 : t < 0.55 ? w * (0.26 + 0.24 * Math.sin(((t - 0.2) / 0.35) * Math.PI)) : t < 0.62 ? w * 0.42 : t < 0.7 ? w * 0.22 : w * (0.22 + 0.16 * Math.sin(((t - 0.7) / 0.16) * Math.PI));
+      part('t', (c) => { const n = 40; for (let k = 0; k <= n; k++) { const t = k / n; c.lineTo(px + prof(t), y0 + t * (y1 - y0)); } for (let k = n; k >= 0; k--) { const t = k / n; c.lineTo(px - prof(t), y0 + t * (y1 - y0)); } c.closePath(); });
+    };
+
+    // ---- border: dark edge, a white board, a frieze of little turquoise arches with drilled holes, a white board
+    F(0, 0, cols, rows, C.dark);
+    const B0 = 4, BD = 14, I0 = B0 + BD;
+    part('w', (c) => { c.rect(1, 1, cols - 2, rows - 2); c.rect(B0, B0, cols - 2 * B0, rows - 2 * B0); }, 'evenodd');
+    F(B0, B0, cols - 2 * B0, rows - 2 * B0, C.back);
+    // the frieze: a carved valance on each side, a solid band with a row of drilled holes and pointed drops
+    // hanging from it into the rug, a whole number of drops per side
+    const valance = (len, map) => {
+      const { n, d } = evenSteps(len, 9);
+      part('t', (c) => { const q = [map(0, 0.5), map(len, 0.5), map(len, 5), map(0, 5)]; c.moveTo(...q[0]); q.slice(1).forEach((p) => c.lineTo(...p)); c.closePath();
+        for (let k = 0; k < n; k++) { const a = (k + 0.5) * d; c.moveTo(...map(a - d * 0.3, 4.5)); c.quadraticCurveTo(...map(a - d * 0.34, 9), ...map(a, 11.5)); c.quadraticCurveTo(...map(a + d * 0.34, 9), ...map(a + d * 0.3, 4.5)); c.closePath(); } });
+      hole((c) => { for (let k = 0; k < n; k++) { const [p, q] = map(k * d, 2.6); if (k) dot(c, p, q); const [p2, q2] = map((k + 0.5) * d, 7.4); dot(c, p2, q2); } });
+    };
+    valance(cols - 2 * I0, (a, v) => [I0 + a, B0 + v]);
+    valance(cols - 2 * I0, (a, v) => [cols - I0 - a, rows - B0 - v]);
+    valance(rows - 2 * I0, (a, v) => [B0 + v, rows - I0 - a]);
+    valance(rows - 2 * I0, (a, v) => [cols - B0 - v, I0 + a]);
+    paint();
+    for (const [a, b] of [[B0, B0], [cols - B0 - BD, B0], [B0, rows - B0 - BD], [cols - B0 - BD, rows - B0 - BD]]) rosette(a + BD / 2, b + BD / 2, 5.6);
+    paint();
+
+    // ---- field: the dim room behind, five panels of fretwork between white posts
+    const fx = I0 + 1, fy = I0 + 1, fw = cols - 2 * fx, fh = rows - 2 * fy;
+    part('w', (c) => { c.rect(I0 - 1, I0 - 1, cols - 2 * I0 + 2, rows - 2 * I0 + 2); c.rect(fx, fy, fw, fh); }, 'evenodd');
+    paint();
+    F(fx, fy, fw, fh, C.back);
+    const np = 5, pw = fw / np, yBeam = fy + 8, yRail = fy + 54, yRail2 = yRail + 6, yBot = fy + fh - 7;
+    // the beam along the top with its dentils, the middle rail and the bottom rail
+    part('t', (c) => c.rect(fx, fy, fw, 8));
+    part('w', (c) => c.rect(fx, yRail, fw, 6));
+    part('t', (c) => c.rect(fx, yBot, fw, 7));
+    hole((c) => { const { n, d } = evenSteps(fw, 4); for (let k = 0; k < n; k++) c.rect(Math.round(fx + k * d + 1), fy + 4, 2, 2); });
+    hole((c) => { const { n, d } = evenSteps(fw, 6); for (let k = 0; k < n; k++) dot(c, fx + (k + 0.5) * d, yRail + 3); });
+    hole((c) => { const { n, d } = evenSteps(fw, 6); for (let k = 0; k < n; k++) dot(c, fx + (k + 0.5) * d, yBot + 3.5); });
+    for (let p = 0; p < np; p++) {
+      const x0 = fx + p * pw, cxp = x0 + pw / 2, inW = pw - 4;
+      if (p % 2 === 0) {
+        // a board cut into a lattice of diamonds, a petal rosette in the middle of it
+        part('t', (c) => { c.rect(x0 + 2, yBeam, inW, yRail - yBeam);
+          for (const [dy, xs] of [[7, [-9, 0, 9]], [18, [-10.5, 10.5]], [29, [-10.5, 10.5]], [40, [-9, 0, 9]]]) for (const dx of xs) diamondP(c, cxp + dx, yBeam + dy, 3.6, 4.8); }, 'evenodd');
+        rosette(cxp, yBeam + 23.5, 7.5);
+        // turned spindles below
+        for (const k of [-1, 0, 1]) spindle(cxp + k * inW / 3, yRail2, yBot, 5.6);
+      } else {
+        // a gently rounded opening under a scalloped band, with a row of short spindles
+        const ox0 = x0 + 5.5, ox1 = x0 + pw - 5.5, top = yBeam + 9;
+        part('t', (c) => { c.rect(x0 + 2, yBeam, inW, yRail - yBeam); c.moveTo(ox0, yRail); c.lineTo(ox0, top); c.quadraticCurveTo(cxp, top - 8, ox1, top); c.lineTo(ox1, yRail); c.closePath(); }, 'evenodd');
+        part('w', (c) => { c.rect(ox0, top - 1, ox1 - ox0, 3); const { n, d } = evenSteps(ox1 - ox0, 5); for (let k = 0; k < n; k++) { const a = ox0 + (k + 0.5) * d; c.moveTo(a - d / 2, top + 1); c.quadraticCurveTo(a, top + 6.5, a + d / 2, top + 1); c.closePath(); } });
+        for (const k of [-1, 0, 1]) spindle(cxp + k * (ox1 - ox0) / 3.3, top + 6, yRail, 4.2);
+        hole((c) => { dot(c, x0 + 6, yBeam + 3); dot(c, x0 + pw - 6, yBeam + 3); });
+        // carved leaf scrolls: a pair of broad volutes rising from the foot and rolling outwards, a leaf on the outside
+        // of each, a petal rosette between their tops and two small ones in the upper corners
+        const by = yBot - 1;
+        for (const sd of [-1, 1]) {
+          const vol = [[cxp + sd * 2, by]]; for (let k = 0; k <= 12; k++) { const t = k / 12; vol.push([cxp + sd * (2 + 3 * t), by - 18 * t]); }
+          const cxv = cxp + sd * 10.5, cyv = by - 18, r0 = 5.5;
+          for (let k = 1; k <= 30; k++) { const t = k / 30, a = Math.PI + t * 1.7 * Math.PI, r = r0 * (1 - 0.55 * t); vol.push([cxv + sd * Math.cos(a) * r, cyv + Math.sin(a) * r]); }
+          bar('t', vol, 3.2);
+          part('t', (c) => leafP(c, cxp + sd * 4, by - 3, 12, sd < 0 ? Math.PI + 0.45 : -0.45, 0.34));
+          rosette(cxp + sd * (inW / 2 - 5), yRail2 + 6, 4.4);
+        }
+        rosette(cxp, by - 26, 5);
+      }
+    }
+    paint();
+    // the white posts between the panels, with their capitals
+    for (let p = 0; p <= np; p++) {
+      const px = fx + p * pw;
+      part('w', (c) => { c.rect(px - 2, fy + 6, 4, fh - 12); c.rect(px - 3, yBeam - 1, 6, 3); c.rect(px - 3, yRail - 1, 6, 8); c.rect(px - 3, yBot - 2, 6, 3); });
+    }
+    paint();
+  });
+}
+
+// Ushguli: Svan stone towers among stone houses, haystacks and cows in a green valley under a long snowy ridge.
+function geoUshguli(ctx, W, H) {
+  const u = H / 100, X = (v) => v * u, TAU = Math.PI * 2, rnd = rng(9031);
+  const poly = (pts, col) => { ctx.fillStyle = col; ctx.beginPath(); pts.forEach(([a, b], i) => (i ? ctx.lineTo(X(a), X(b)) : ctx.moveTo(X(a), X(b)))); ctx.closePath(); ctx.fill(); };
+  const rect = (a, b, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(X(a), X(b), X(w), X(h)); };
+  const disc = (a, b, r, col) => { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(X(a), X(b), X(r), 0, TAU); ctx.fill(); };
+  const ell = (a, b, rx, ry, col, rot = 0) => { ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(X(a), X(b), X(rx), X(ry), rot, 0, TAU); ctx.fill(); };
+  const ridge = (pts, floor, col) => {
+    ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(X(pts[0][0]), X(floor)); ctx.lineTo(X(pts[0][0]), X(pts[0][1]));
+    for (let k = 1; k < pts.length; k++) { const [a0, b0] = pts[k - 1], [a1, b1] = pts[k]; ctx.bezierCurveTo(X((a0 + a1) / 2), X(b0), X((a0 + a1) / 2), X(b1), X(a1), X(b1)); }
+    ctx.lineTo(X(pts[pts.length - 1][0]), X(floor)); ctx.closePath(); ctx.fill();
+  };
+  // ---- sky: clear mountain blue, paler down at the snow
+  const sky = ctx.createLinearGradient(0, 0, 0, X(36));
+  sky.addColorStop(0, '#2a68b8'); sky.addColorStop(0.5, '#4f8ed2'); sky.addColorStop(1, '#a8cdea');
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+  const cloud = (a, b, s) => {
+    for (const [dx, dy, r] of [[-5, 1, 2.6], [-1.6, -1, 3.4], [2.4, -1.6, 3.6], [6, 0.6, 2.6]]) disc(a + dx * s, b + dy * s, r * s, '#f4f8fc');
+    rect(a - 5 * s, b + 0.6 * s, 11 * s, 2.6 * s, '#f4f8fc'); rect(a - 5.6 * s, b + 3 * s, 12.4 * s, 1.2 * s, '#cfe0f0');
+  };
+  cloud(20, 6, 1); cloud(112, 4.4, 0.8); cloud(146, 8, 0.6);
+  // ---- the long snow wall: a whole ridge of white summits from edge to edge
+  const top = [[-2, 22], [6, 18.6], [12, 20.4], [20, 15.4], [27, 18], [34, 14.2], [41, 16.6], [48, 12.6], [55, 15.4], [62, 11.4], [69, 13.8], [76, 10.4],
+    [83, 13.2], [90, 11], [97, 14.4], [104, 12], [111, 15.6], [118, 13], [125, 16.6], [132, 14], [139, 17.4], [146, 15], [153, 18.6], [160, 17]];
+  poly([...top, [160, 44], [-2, 44]], '#f6f8fc');
+  // shaded faces: each summit throws a blue face down to the right, with a deeper gully inside it
+  for (let k = 1; k < top.length - 1; k++) {
+    const [a, b] = top[k], [a1, b1] = top[k + 1], low = 33 + (k % 3) * 1.6;
+    if (b > top[k - 1][1] && b > b1) continue;                                   // a saddle, not a summit
+    poly([[a, b], [a1 - 0.6, b1 + 0.6], [a1 + 2, low], [a + 1.6, low + 1]], '#c4d4ea');
+    poly([[a, b + 0.4], [a + 3.6, b + 6], [a + 4.4, low - 1], [a + 1.6, low + 1], [a + 0.4, b + 8]], '#9db4d8');
+  }
+  // dark rock ribs breaking through the snow, each with snow lying on its upper side
+  for (const [a, b, l, s] of [[9, 24, 9, 1], [23, 21, 10, -1], [37, 21, 11, 1], [51, 19, 12, 1], [66, 19, 11, -1], [79, 17, 13, 1], [93, 18, 12, 1],
+    [107, 20, 11, -1], [121, 19, 12, 1], [135, 22, 10, 1], [149, 23, 9, -1]]) {
+    poly([[a, b], [a + 1.6, b + 0.4], [a + 1.6 + s * 1.4, b + l], [a + s * 1.4 - 1.4, b + l + 0.6]], '#5d6880');
+    poly([[a, b], [a + 0.7, b + 0.2], [a + 0.6 + s * 0.6, b + l * 0.5], [a - 0.6 + s * 0.6, b + l * 0.5]], '#8390a8');
+  }
+  // the foot of the snow: grey moraine and rock, then the first dark green slopes
+  ridge([[-2, 34], [14, 33], [30, 35.4], [48, 33.2], [64, 35.6], [84, 33.4], [104, 35.2], [124, 33], [144, 35], [160, 33.6]], 46, '#8f97a6');
+  ridge([[-2, 36.6], [18, 35.4], [36, 37.4], [56, 35.6], [76, 37.4], [98, 35.6], [118, 37.6], [140, 35.4], [160, 37]], 46, '#6d7787');
+  ridge([[-2, 39], [20, 37.6], [42, 39.6], [66, 37.8], [92, 39.4], [116, 37.6], [140, 39.4], [160, 38.2]], 52, '#4e7a5a');
+  // ---- the high valley: rolling green slopes in layers, lighter as they come closer
+  ridge([[-2, 41], [24, 40.4], [48, 42.6], [72, 41], [100, 42.8], [128, 40.6], [160, 42]], 60, '#5f8e52');
+  ridge([[-2, 45.6], [22, 43.6], [46, 46.4], [70, 44.6], [94, 47], [120, 44.4], [146, 46.6], [160, 45.4]], 66, '#74a254');
+  // dark fir woods on the lower slopes
+  for (const [a, b, rx, ry] of [[12, 42, 10, 2.4], [40, 43.6, 8, 2], [74, 42.4, 12, 2.4], [116, 42.6, 9, 2.2], [148, 43.4, 10, 2.4]]) {
+    ell(a, b, rx, ry, '#2f5e3a'); for (let k = -2; k <= 2; k++) poly([[a + k * rx * 0.36, b - ry - 1.6], [a + k * rx * 0.36 + 1.4, b - ry + 0.6], [a + k * rx * 0.36 - 1.4, b - ry + 0.6]], '#2f5e3a');
+  }
+  ridge([[-2, 49], [20, 48], [44, 49.6], [70, 47.6], [96, 48.6], [124, 47], [160, 47.8]], 70, '#86b05a');
+  // hay meadows on the far slopes, mown in paler strips, with stone walls between
+  for (const [a, b, w, h, col] of [[96, 50, 16, 3, '#a4c466'], [114, 52.6, 20, 3.4, '#c2c870'], [138, 49.6, 18, 3, '#9cc060'], [130, 56, 24, 3.6, '#aac868'], [150, 54, 12, 3, '#c8c472']]) {
+    poly([[a, b], [a + w, b - 0.8], [a + w + 1.4, b + h - 0.8], [a + 1.4, b + h]], col);
+    ctx.strokeStyle = '#8a8676'; ctx.lineWidth = X(0.9); ctx.beginPath(); ctx.moveTo(X(a + 1.4), X(b + h)); ctx.lineTo(X(a + w + 1.4), X(b + h - 0.8)); ctx.stroke();
+  }
+  // the river coming down the valley in its gravel bed
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  const trace = () => { ctx.beginPath(); ctx.moveTo(X(88), X(47.6)); ctx.bezierCurveTo(X(110), X(50), X(100), X(54), X(122), X(57)); ctx.bezierCurveTo(X(140), X(59.4), X(148), X(60), X(162), X(64)); };
+  trace(); ctx.strokeStyle = '#cfc8b2'; ctx.lineWidth = X(4.4); ctx.stroke();
+  trace(); ctx.strokeStyle = '#5ea2d0'; ctx.lineWidth = X(2.2); ctx.stroke();
+  // ---- stone towers and houses
+  const tower = (a, base, w, h, s = 1) => {
+    // a tall square shaft, barely tapering: the lit face, a narrow shaded side, a low gabled slate cap
+    const t = w * 0.03, side = w * 0.34, topY = base - h, rise = side * 0.32;
+    poly([[a + w - t, topY], [a + w - t + side, topY - rise], [a + w + side, base - rise], [a + w, base]], '#8a7b64');
+    poly([[a + t, topY], [a + w - t, topY], [a + w, base], [a, base]], '#cbbd9f');
+    ctx.save(); ctx.beginPath(); ctx.moveTo(X(a + t), X(topY)); ctx.lineTo(X(a + w - t), X(topY)); ctx.lineTo(X(a + w), X(base)); ctx.lineTo(X(a), X(base)); ctx.closePath(); ctx.clip();
+    for (let b = topY + 3; b < base; b += 3) for (let c = a - 2 + ((b * 7) % 3); c < a + w; c += 3 + rnd() * 3) if (rnd() < 0.4) rect(c, b, 2.6 + rnd(), 1.4, rnd() < 0.6 ? '#c0b294' : '#d6cab0');
+    ctx.restore();
+    // the top storey sticks out a little, with one arched opening; slit windows lower down
+    rect(a - 0.5 * s, topY, w + 1 * s, 1.4 * s, '#b0a286');
+    const ow = Math.max(1.6, w * 0.2);
+    rect(a + w / 2 - ow / 2, topY + 2.8 * s, ow, 2.6 * s, '#2e2620'); disc(a + w / 2, topY + 2.8 * s, ow / 2, '#2e2620');
+    if (h > 30) rect(a + w * 0.42, topY + h * 0.42, 1.3, 2.8, '#3e342a');
+    rect(a + w * 0.7, topY - rise * 0.2, side + w * 0.3, 1.6, 'rgba(60,50,40,.25)');
+    // the cap: a low slate gable on the front, its slope running back
+    const ph = w * 0.42 * s + 1.8;
+    poly([[a + w / 2, topY - ph], [a + w / 2 + side, topY - ph - rise], [a + w + side + 0.9, topY - rise + 0.4], [a + w + 0.9, topY + 0.6]], '#3e4048');
+    poly([[a - 0.9, topY + 0.6], [a + w / 2, topY - ph], [a + w + 0.9, topY + 0.6]], '#6a6e7c');
+    poly([[a - 0.9, topY + 0.6], [a + w / 2, topY - ph], [a + w / 2, topY - ph + 1.2], [a + 0.4, topY + 0.8]], '#9096a4');
+  };
+  const house = (a, base, w, h, roof, opts = {}) => {
+    const side = Math.min(5, w * 0.3), rise = side * 0.32, rh = Math.min(5, w * 0.32);
+    poly([[a + w, base - h], [a + w + side, base - h - rise], [a + w + side, base - rise], [a + w, base]], '#8c7c62');
+    rect(a, base - h, w, h, opts.wall || '#bdad8e');
+    for (let k = 0; k < w / 3; k++) rect(a + rnd() * (w - 2.6), base - h + 1 + rnd() * (h - 2.4), 2.6, 1.4, rnd() < 0.5 ? '#ab9b7c' : '#d0c2a4');
+    poly([[a - 1, base - h + 0.6], [a + w / 2, base - h - rh], [a + w + 1, base - h + 0.6]], roof);
+    poly([[a + w / 2, base - h - rh], [a + w / 2 + side, base - h - rh - rise], [a + w + side + 1, base - h - rise + 0.6], [a + w + 1, base - h + 0.6]], mixHex(roof, '#000000', 0.3));
+    if (opts.balcony) { rect(a + 1, base - h * 0.62, w - 2, 1.4, '#6a4426'); for (let c = a + 1.6; c < a + w - 1.6; c += 2.2) rect(c, base - h * 0.62 + 1.4, 0.9, 2.2, '#7e5432'); rect(a + 1, base - h * 0.62 + 3.4, w - 2, 0.9, '#6a4426'); }
+    if (opts.door !== false) rect(a + (opts.flip ? w - 4 : 1.8), base - 3.8, 2.2, 3.8, '#3a2a20');
+    rect(a + (opts.flip ? 2 : w - 3.8), base - h + 2, 1.8, 1.8, '#3a3028');
+  };
+  // a far hamlet up the valley on the right: two small towers and houses, hazy
+  ell(136, 51.4, 16, 3, '#7cac52');
+  for (const [a, b, w, h] of [[128, 50.6, 3.6, 16], [139, 51, 3.4, 13], [120, 51.4, 5, 3.4], [132, 51.6, 5, 3.4], [143, 51.4, 5, 3]]) {
+    if (h > 5) { rect(a, b - h, w, h, '#bab2a0'); rect(a + w, b - h, 1.2, h, '#8a8478'); poly([[a - 0.6, b - h + 0.2], [a + w / 2, b - h - 2], [a + w + 1.6, b - h + 0.2]], '#5c5e6c'); rect(a + w * 0.3, b - h + 1.8, 1.2, 1.6, '#4a4440'); }
+    else { rect(a, b - h, w, h, '#b0a898'); poly([[a - 0.4, b - h], [a + w / 2, b - h - 1.6], [a + w + 0.4, b - h]], '#5e5a66'); }
+  }
+  // the village hill, rising from the right to the left
+  ridge([[-2, 54], [20, 53], [44, 54.4], [70, 56], [94, 58], [114, 62], [136, 64], [160, 63]], 100, '#8fbb5c');
+  ridge([[100, 61], [120, 63.4], [140, 65], [160, 64.4]], 100, '#82b052');
+  // back row: towers first, then the houses at their feet
+  tower(18, 62, 6.4, 34, 0.9); tower(52, 60, 6, 32, 0.9); tower(82, 63, 6, 28, 0.85);
+  house(6, 62, 10, 6, '#5a5862'); house(26, 61, 11, 6.4, '#6c5a48', { flip: 1 }); house(40, 61, 9, 6, '#5a5862'); house(62, 62, 12, 6.4, '#6c5a48', { balcony: 1 }); house(90, 64, 10, 6, '#5a5862');
+  // middle row
+  tower(32, 71, 7.4, 44, 1); tower(66, 72, 7.6, 40, 1);
+  house(-2, 71, 13, 7.4, '#6c5a48', { balcony: 1 }); house(16, 71, 12, 7, '#5a5862', { flip: 1 }); house(44, 72, 14, 7.6, '#5a5862', { balcony: 1 });
+  house(78, 72, 11, 7, '#6c5a48'); house(96, 71, 11, 6.4, '#5a5862', { flip: 1 });
+  // front row with the tallest tower
+  tower(48, 79, 8.6, 54, 1.1);
+  house(4, 80, 14, 8, '#5a5862', { flip: 1 }); house(24, 81, 14, 8.4, '#6c5a48', { balcony: 1 }); house(60, 81, 13, 8, '#5a5862', { flip: 1 }); house(80, 80, 12, 7.4, '#6c5a48', { balcony: 1 });
+  // ---- the meadow in front: bright grass, a dry-stone wall, a dirt track, haystacks and grazing cows
+  ridge([[-2, 80], [30, 79.4], [60, 81], [96, 78], [120, 72], [140, 70.6], [160, 71]], 101, '#7cb24a');
+  ridge([[-2, 86], [30, 85], [60, 87], [96, 85], [130, 83.4], [160, 82]], 101, '#6aa440');
+  for (const [a, b, rx, ry] of [[26, 92, 14, 2], [118, 78, 14, 1.8], [126, 92, 18, 2.2], [150, 86, 10, 1.6], [60, 97, 12, 1.8]]) ell(a, b, rx, ry, '#5c9636');
+  // the track climbs from the bottom into the village
+  ctx.lineCap = 'round'; ctx.strokeStyle = '#b8966a'; ctx.lineWidth = X(6);
+  ctx.beginPath(); ctx.moveTo(X(84), X(104)); ctx.bezierCurveTo(X(88), X(92), X(108), X(88), X(100), X(74)); ctx.stroke();
+  ctx.strokeStyle = '#d6b888'; ctx.lineWidth = X(3); ctx.stroke();
+  // a dry-stone wall along the foot of the village
+  for (let a = -2; a < 98; a += 3.2) { const b = 83.4 + Math.sin(a * 0.07) * 0.8; ell(a + 1.6, b, 1.9, 1.5, '#7e7666'); ell(a + 1.3, b - 0.5, 1.4, 1, '#aaa290'); }
+  for (let a = -0.4; a < 96; a += 3.2) { const b = 81 + Math.sin(a * 0.07) * 0.8; ell(a + 1.6, b, 1.8, 1.3, '#8a8272'); ell(a + 1.3, b - 0.5, 1.3, 0.8, '#bab29e'); }
+  // wildflowers
+  for (let k = 0; k < 150; k++) { const a = rnd() * 158, b = 74 + rnd() * 26; if (b < 86 && a < 98) continue; disc(a, b, 0.8, ['#f8f0a0', '#ffffff', '#d870a8', '#9a7ad8', '#f0c040'][k % 5]); }
+  // Svan haystacks: tall golden cones round a pole, the pole sticking out of the top
+  const stack = (a, b, s) => {
+    ell(a + 1.4 * s, b + 0.2, 4.4 * s, 1 * s, '#4e8a2e');
+    rect(a - 0.45 * s, b - 13.4 * s, 0.9 * s, 3.4 * s, '#4a3424');
+    poly([[a, b - 11 * s], [a + 2 * s, b - 7 * s], [a + 3.6 * s, b - 1.6 * s], [a + 3 * s, b], [a - 3 * s, b], [a - 3.6 * s, b - 1.6 * s], [a - 2 * s, b - 7 * s]], '#d8ac4c');
+    poly([[a, b - 11 * s], [a + 2 * s, b - 7 * s], [a + 3.6 * s, b - 1.6 * s], [a + 3 * s, b], [a + 0.8 * s, b]], '#a67a30');
+    poly([[a - 0.4 * s, b - 10 * s], [a - 1.4 * s, b - 7 * s], [a - 2.4 * s, b - 3 * s], [a - 1.2 * s, b - 3 * s]], '#f0cc70');
+  };
+  stack(116, 74, 0.7); stack(126, 75, 0.8); stack(150, 76, 0.85); stack(138, 82, 1.05); stack(10, 96, 1.4); stack(152, 97, 1.45);
+  // cows seen from the side: straight legs, a square body, the head held up or down to the grass, horns and a tail
+  const cow = (a, b, s, body, patch, d, graze) => {
+    const dark = mixHex(body, '#000000', 0.3), L = (v) => a + v * s * d;
+    ell(a, b + 5.4 * s, 6.4 * s, 0.8 * s, '#4e8a2e');
+    for (const lx of [-4, -2.4, 2.6, 4]) rect(L(lx) - 0.65 * s, b + 1.4 * s, 1.3 * s, 4 * s, lx === -2.4 || lx === 2.6 ? dark : body);
+    roundRect(ctx, X(a - 5.6 * s), X(b - 2.8 * s), X(11.2 * s), X(5.4 * s), X(1.8 * s)); ctx.fillStyle = body; ctx.fill();
+    if (patch) { ctx.save(); ctx.clip(); ell(L(-1.6), b - 1.4, 2.6 * s, 2 * s, patch); ell(L(3), b + 1.4 * s, 1.8 * s, 1.6 * s, patch); ctx.restore(); }
+    // tail
+    ctx.strokeStyle = dark; ctx.lineWidth = X(0.8 * s); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(X(L(-5.4)), X(b - 2 * s)); ctx.lineTo(X(L(-6.2)), X(b + 2.8 * s)); ctx.stroke();
+    ell(L(-6.2), b + 3.2 * s, 0.6 * s, 0.9 * s, dark);
+    // neck and head
+    const hx = L(7.4), hy = graze ? b + 3.4 * s : b - 2.6 * s;
+    poly([[L(4.2), b - 2.6 * s], [L(6.6), hy - 1.4 * s], [L(7.8), hy + 0.6 * s], [L(5), b + 1.6 * s]], body);
+    roundRect(ctx, X(hx - 1.6 * s), X(hy - 1.4 * s), X(3.2 * s), X(3.4 * s), X(1 * s)); ctx.fillStyle = body; ctx.fill();
+    ell(hx + 0.6 * s * d, hy + 1.6 * s, 1.3 * s, 0.9 * s, '#d8a090');
+    ell(hx - 1.8 * s * d, hy - 0.8 * s, 1.1 * s, 0.6 * s, dark);
+    rect(hx - 0.2 * s, hy - 2.6 * s, 0.8 * s, 1.4 * s, '#f0e6cc');
+  };
+  cow(30, 89, 1.1, '#7a4426', '#f2ead8', 1, true); cow(66, 91, 1.25, '#2e2a28', '#f4efe4', -1, false); cow(134, 86, 1.1, '#b06a30', '#f4ead6', 1, false);
+  cow(112, 93, 1.2, '#8a5430', '#f2e6cc', -1, true); cow(146, 79, 0.8, '#3a302a', null, -1, true);
+}
+
+// Sighnaghi: the town wall with round towers, red-roofed balconied houses, the Alazani valley and blue mountains.
+function geoSighnaghi(ctx, W, H) {
+  const u = H / 100, X = (v) => v * u, TAU = Math.PI * 2, rnd = rng(5527);
+  const poly = (pts, col) => { ctx.fillStyle = col; ctx.beginPath(); pts.forEach(([a, b], i) => (i ? ctx.lineTo(X(a), X(b)) : ctx.moveTo(X(a), X(b)))); ctx.closePath(); ctx.fill(); };
+  const rect = (a, b, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(X(a), X(b), X(w), X(h)); };
+  const disc = (a, b, r, col) => { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(X(a), X(b), X(r), 0, TAU); ctx.fill(); };
+  const ell = (a, b, rx, ry, col, rot = 0) => { ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(X(a), X(b), X(rx), X(ry), rot, 0, TAU); ctx.fill(); };
+  const ridge = (pts, floor, col) => {
+    ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(X(pts[0][0]), X(floor)); ctx.lineTo(X(pts[0][0]), X(pts[0][1]));
+    for (let k = 1; k < pts.length; k++) { const [a0, b0] = pts[k - 1], [a1, b1] = pts[k]; ctx.bezierCurveTo(X((a0 + a1) / 2), X(b0), X((a0 + a1) / 2), X(b1), X(a1), X(b1)); }
+    ctx.lineTo(X(pts[pts.length - 1][0]), X(floor)); ctx.closePath(); ctx.fill();
+  };
+  // ---- sky: a warm late afternoon, blue overhead and gold at the horizon
+  const sky = ctx.createLinearGradient(0, 0, 0, X(30));
+  sky.addColorStop(0, '#3a76c0'); sky.addColorStop(0.6, '#7cb0dc'); sky.addColorStop(1, '#e8dcc0');
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+  const cloud = (a, b, s) => {
+    for (const [dx, dy, r] of [[-5, 1, 2.4], [-1.6, -0.8, 3.2], [2.4, -1.2, 3.4], [6, 0.8, 2.4]]) disc(a + dx * s, b + dy * s, r * s, '#fbf4e6');
+    rect(a - 5 * s, b + 0.8 * s, 11 * s, 2.4 * s, '#fbf4e6'); rect(a - 5.4 * s, b + 3 * s, 12 * s, 1.2 * s, '#e8d4bc');
+  };
+  cloud(30, 6, 1); cloud(104, 5, 0.9); cloud(140, 9, 0.7);
+  // ---- the Greater Caucasus across the valley: a long blue range, snow along its crest, a darker range in front
+  const far = [[-2, 21], [8, 18.6], [18, 20], [28, 16.4], [38, 18.6], [48, 14.6], [58, 17.4], [68, 13.8], [78, 16.4], [88, 13], [98, 15.8], [108, 13.4], [118, 16.6],
+    [128, 14.2], [138, 17], [148, 15], [160, 18]];
+  poly([...far, [160, 42], [-2, 42]], '#8ea2cc');
+  for (let k = 1; k < far.length; k++) {
+    const [a, b] = far[k], [a0, b0] = far[k - 1];
+    poly([[a, b + 2], [a + 4, b + 8], [a + 1.4, b + 12], [a - 0.4, b + 6]], '#7c90c0');
+    if (b < 16) { poly([[a, b], [a + 5.4, b + 4.4], [a + 2.4, b + 3.6], [a + 0.6, b + 5.6], [a - 2, b + 3.6], [a - 5, b + 4.2]], '#eef2f8'); poly([[a, b], [a + 5.4, b + 4.4], [a + 2.4, b + 3.6], [a + 0.6, b + 5.6]], '#c4d0e6'); }
+  }
+  ridge([[-2, 28], [16, 25.6], [34, 28], [54, 24.8], [74, 27.6], [96, 24.6], [118, 27.4], [140, 25], [160, 27]], 44, '#6a80b4');
+  ridge([[-2, 33], [26, 31.4], [56, 33.4], [86, 31.2], [116, 33.2], [146, 31.4], [160, 32.4]], 44, '#5f7c9e');
+  // ---- the Alazani valley: a wide flat plain of fields, tree lines and villages, getting bigger towards us
+  ctx.fillStyle = '#9cb466'; ctx.fillRect(0, X(35.6), W, X(70));
+  const fieldC = ['#c8c06a', '#8cb058', '#b0c070', '#d8c47a', '#7aa650', '#c4a870', '#a2bc62', '#e0cc84'];
+  let fy = 35.8, fh = 1;
+  for (let row = 0; fy < 80; row++) {
+    for (let a = -rnd() * 10; a < 160;) { const w = (6 + rnd() * 10) * (1 + row * 0.3); poly([[a, fy], [a + w, fy], [a + w + fh * 0.8, fy + fh], [a + fh * 0.8, fy + fh]], fieldC[Math.floor(rnd() * fieldC.length)]); a += w + 0.3; }
+    if (row % 2) for (let a = rnd() * 6; a < 160; a += 1.8 + row * 0.6) disc(a, fy, 0.5 + row * 0.18, '#4e7a3e');
+    fy += fh + 0.3; fh *= 1.36;
+  }
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.strokeStyle = '#a8cce0'; ctx.lineWidth = X(1.2); ctx.beginPath(); ctx.moveTo(X(-2), X(37.6)); ctx.bezierCurveTo(X(40), X(39.6), X(80), X(36.6), X(120), X(39)); ctx.bezierCurveTo(X(140), X(40.4), X(150), X(39), X(162), X(39.6)); ctx.stroke();
+  for (const [a, b, n] of [[22, 38.4, 5], [70, 37.6, 4], [118, 40.4, 6], [146, 38, 4], [134, 45, 6]]) for (let k = 0; k < n; k++) rect(a + k * 1.6, b - 0.6, 1.4, 1.2, k % 2 ? '#ece0c8' : '#d0806a');
+  // ---- the hill: the slope falling away to the right towards the plain, with orchards, trees and a lane
+  ridge([[-2, 34], [30, 35], [60, 40], [86, 48], [110, 56], [134, 59], [162, 60]], 101, '#7eaa4c');
+  ridge([[-2, 29], [18, 29.4], [40, 31.6], [62, 37], [82, 46], [100, 56], [112, 66]], 101, '#8cae58');
+  ridge([[100, 64], [124, 68], [144, 70], [162, 70]], 101, '#6c9c42');
+  ridge([[118, 82], [140, 84], [162, 82]], 101, '#5e9038');
+  ctx.strokeStyle = '#d8c09a'; ctx.lineWidth = X(2.4);
+  ctx.beginPath(); ctx.moveTo(X(118), X(64)); ctx.bezierCurveTo(X(146), X(66), X(152), X(72), X(130), X(77)); ctx.bezierCurveTo(X(116), X(81), X(136), X(90), X(162), X(92)); ctx.stroke();
+  const tree = (a, b, r, c1 = '#2f5e2e', c2 = '#4f8a3a') => { rect(a - 0.5, b - 1, 1, 2, '#4a3424'); disc(a, b - r, r, c1); disc(a - r * 0.35, b - r * 1.3, r * 0.6, c2); };
+  const cypress = (a, b, h) => { ell(a, b - h / 2, 1.6, h / 2, '#244a2c'); ell(a - 0.5, b - h * 0.56, 0.7, h * 0.32, '#3e7438'); };
+  for (const [a, b, r] of [[112, 57, 2], [124, 59, 2.2], [138, 60, 2], [150, 62, 2.2], [158, 66, 2.4], [120, 69, 2.6], [140, 72, 2.6], [154, 78, 3], [128, 84, 3], [146, 92, 3.6], [126, 97, 3.6], [156, 99, 4]]) tree(a, b, r);
+  cypress(116, 66, 9); cypress(136, 82, 11);
+  // ---- the town on the hilltop: rows of houses with red tile roofs and wooden balconies, climbing up and back
+  const wallC = ['#f2e6cc', '#ecc8a0', '#f4dcbc', '#e2d6bc', '#eebca0', '#f6eedc', '#d6dccc'];
+  const house = (a, base, w, h, k, bal) => {
+    const roofH = Math.max(2.4, w * 0.3), col = wallC[k % wallC.length];
+    rect(a, base - h, w, h, col);
+    rect(a + w * 0.86, base - h, w * 0.14, h, mixHex(col, '#5a4030', 0.25));
+    // the wooden balcony along the upper floor: posts, a railing of little balusters, its shadow on the wall
+    if (bal) {
+      const top = base - h + 0.8, by = base - h * 0.42;
+      rect(a + 0.4, top, w - 0.8, by - top, mixHex(col, '#3a2418', 0.32));
+      for (let i = 0; i < 3; i++) { const wx = a + w * (0.18 + i * 0.28); rect(wx, top + 1, 2, by - top - 3.4, '#2e3040'); }
+      for (let c = a; c <= a + w + 0.1; c += w / 4) rect(c - 0.5, top, 1, by - top + 0.6, bal);
+      rect(a - 0.6, by - 2.6, w + 1.2, 0.9, bal);
+      for (let c = a + 0.6; c < a + w; c += 1.5) rect(c, by - 1.8, 0.6, 1.8, mixHex(bal, '#f4ead8', 0.35));
+      rect(a - 0.8, by, w + 1.6, 1.2, mixHex(bal, '#000000', 0.3));
+    } else {
+      const n = Math.max(1, Math.round(w / 5.4)), sh = ['#3e7a6a', '#4a6a9a', '#7a4a2a'][k % 3];
+      for (let i = 0; i < n; i++) { const wx = a + (w * (i + 0.5)) / n - 1; rect(wx - 1, base - h + 2, 4, 3.6, sh); rect(wx, base - h + 2, 2, 3.6, '#3a3a48'); }
+    }
+    // a hipped roof of red tiles, courses of tiles in darker red
+    poly([[a - 1.2, base - h + 0.8], [a + w * 0.2, base - h - roofH], [a + w * 0.8, base - h - roofH], [a + w + 1.2, base - h + 0.8]], '#c84a2e');
+    for (let r = 1.4; r < roofH; r += 1.6) rect(a - 1.2 + r * 0.28, base - h - roofH + r, w + 2.4 - r * 0.56, 0.6, '#a03826');
+    poly([[a + w * 0.8, base - h - roofH], [a + w + 1.2, base - h + 0.8], [a + w * 0.66, base - h + 0.8]], '#9c3424');
+    rect(a - 1.2, base - h + 0.4, w + 2.4, 0.9, '#6e2618');
+  };
+  let k = 0;
+  const rows = [
+    [[-2, 35, 9, 5], [8, 35.4, 9, 5.4], [18, 36.2, 9, 5], [28, 37.4, 8, 5], [37, 39, 9, 5.4], [47, 41, 8, 5], [56, 43.4, 8, 5]],
+    [[-4, 46, 13, 8, 1], [10, 46.6, 12, 7.6, 0], [23, 47.6, 13, 8, 1], [37, 49.4, 12, 7.6, 0], [50, 51.4, 12, 8, 1], [63, 54, 11, 7.6, 0], [75, 57, 9, 7, 1]],
+    [[-4, 63, 17, 12, 1], [14, 63.6, 16, 11.4, 1], [31, 64.6, 16, 12, 0], [48, 66, 17, 12, 1], [66, 68.4, 15, 11.4, 1], [82, 71.4, 12, 10, 0]],
+  ];
+  const bal = ['#6e4426', '#3e6a74', '#7a4a2a', '#5a3a22'];
+  for (const row of rows) for (const [a, base, w, h, b] of row) { house(a, base, w, h, k, b ? bal[k % bal.length] : 0); k++; }
+  for (const [a, b, r] of [[7, 42, 1.8], [32, 44, 2], [52, 56, 2.2], [24, 53, 2], [64, 50, 1.8]]) tree(a, b, r, '#3a6a32', '#5e9a44');
+  // ---- the town wall in front: its sunlit outer face, square battlements, round towers, curving towards us on the right
+  const path = [[-4, 76], [16, 76.6], [36, 77.8], [56, 79.6], [74, 82], [90, 85.6], [102, 90.4], [110, 97], [114, 104]];
+  const N = path.length - 1, pt = (t) => { const f = t * N, k = Math.min(N - 1, Math.floor(f)), r = f - k, [a0, b0] = path[k], [a1, b1] = path[k + 1]; return [a0 + (a1 - a0) * r, b0 + (b1 - b0) * r]; };
+  const hAt = (t) => 9 + 9 * t * t;
+  const M = 160;
+  for (let i = 0; i < M; i++) {
+    const t0 = i / M, t1 = (i + 1) / M, [a0, b0] = pt(t0), [a1, b1] = pt(t1), h0 = hAt(t0), h1 = hAt(t1);
+    poly([[a0, b0 - h0], [a1 + 0.1, b1 - h1], [a1 + 0.1, b1], [a0, b0]], '#dcc69c');
+    poly([[a0, b0 - h0 * 0.42], [a1 + 0.1, b1 - h1 * 0.42], [a1 + 0.1, b1], [a0, b0]], '#c8ae82');
+    poly([[a0, b0 - h0], [a1 + 0.1, b1 - h1], [a1 + 0.1, b1 - h1 * 0.88], [a0, b0 - h0 * 0.88]], '#a68a62');
+  }
+  // stone courses: rows of lighter and darker blocks
+  for (let i = 0; i < M; i += 2) for (let r = 0.18; r < 0.85; r += 0.17) if (rnd() < 0.5) { const t = i / M, [a0, b0] = pt(t), h = hAt(t); rect(a0, b0 - h * r, 2.6, 1, rnd() < 0.5 ? '#bca276' : '#ead8b2'); }
+  // battlements standing up from the top, and a few loopholes
+  for (let t = 0; t < 1;) {
+    const [a, b] = pt(t), h = hAt(t), mw = 2 + t * 1.4, mh = 2.2 + t * 1.2;
+    rect(a - mw / 2, b - h - mh, mw, mh + 0.6, '#e4d0a8'); rect(a + mw * 0.16, b - h - mh, mw * 0.34, mh + 0.6, '#ae9268');
+    t += 0.022 + 0.01 * t;
+  }
+  for (let t = 0.06; t < 0.9; t += 0.11) { const [a, b] = pt(t), h = hAt(t); rect(a, b - h * 0.62, 1.2, h * 0.26, '#4a3826'); }
+  // round towers: shaded like a cylinder, slit windows, a cone of red tiles on most
+  const roundTower = (t, r, h, roof) => {
+    const [a, b0] = pt(t), b = b0 + r * 0.2, top = b - h;
+    const g = ctx.createLinearGradient(X(a - r), 0, X(a + r), 0);
+    g.addColorStop(0, '#c2aa80'); g.addColorStop(0.3, '#ecdab4'); g.addColorStop(0.65, '#d0b88e'); g.addColorStop(1, '#94795a');
+    ctx.fillStyle = g; ctx.fillRect(X(a - r), X(top), X(2 * r), X(h)); ctx.beginPath(); ctx.ellipse(X(a), X(b), X(r), X(r * 0.3), 0, 0, Math.PI); ctx.fill();
+    for (let y = top + 3; y < b - 1; y += 3.4) { ctx.strokeStyle = 'rgba(120,96,66,.5)'; ctx.lineWidth = X(0.5); ctx.beginPath(); ctx.ellipse(X(a), X(y), X(r), X(r * 0.22), 0, 0, Math.PI); ctx.stroke(); }
+    rect(a - 0.6, top + h * 0.3, Math.max(1.1, r * 0.2), h * 0.14, '#3a2a1e'); rect(a - r * 0.62, top + h * 0.58, Math.max(1.1, r * 0.18), h * 0.12, '#3a2a1e');
+    if (roof) {
+      poly([[a - r - 1, top + 0.6], [a, top - r * 1.5 - 1], [a + r + 1, top + 0.6]], '#c84a2e');
+      poly([[a + 0.2, top - r * 1.5 - 1], [a + r + 1, top + 0.6], [a + r * 0.25, top + 0.6]], '#9a3424');
+      poly([[a - 0.2, top - r * 1.5 - 1], [a - r * 0.5, top + 0.6], [a - r - 1, top + 0.6]], '#de6a44');
+      ell(a, top + 0.6, r + 1, 0.7, '#6e2618');
+    } else {
+      rect(a - r - 0.5, top - 1.4, 2 * r + 1, 1.8, '#a88e68');
+      for (let c = -r - 0.5; c < r; c += r * 0.7) rect(a + c, top - 1.4 - r * 0.5, r * 0.42, r * 0.5, c > 0 ? '#a88e68' : '#ecdab4');
+    }
+  };
+  // ---- the grass slope below the wall, with a footpath and flowers
+  ctx.fillStyle = '#82ae4e'; ctx.beginPath(); ctx.moveTo(X(-4), X(102)); for (let t = 0; t <= 1.001; t += 0.02) { const [a, b] = pt(t); ctx.lineTo(X(a), X(b)); } ctx.lineTo(X(-4), X(104)); ctx.closePath(); ctx.fill();
+  ridge([[-4, 88], [20, 87], [44, 89], [70, 92], [96, 101]], 104, '#74a246');
+  ctx.strokeStyle = '#d8c09a'; ctx.lineWidth = X(2.6); ctx.beginPath(); ctx.moveTo(X(-4), X(84)); ctx.bezierCurveTo(X(30), X(82), X(60), X(86), X(84), X(92)); ctx.stroke();
+  for (let k2 = 0; k2 < 60; k2++) { const a = rnd() * 96, b = 86 + rnd() * 14; disc(a, b, 0.8, ['#f8f0a0', '#ffffff', '#e86a8a', '#f0c040'][k2 % 4]); }
+  for (const [a, b, r] of [[10, 96, 3.6], [40, 99, 3.2], [70, 98, 3.4], [26, 91, 2.4]]) tree(a, b, r);
+  roundTower(0.06, 3.4, 15, 1); roundTower(0.3, 3.8, 16.6, 0); roundTower(0.56, 4.4, 19, 1); roundTower(0.78, 5.2, 22, 0); roundTower(0.99, 8, 34, 1);
+}
+
+// Adjarian khachapuri with yolk and butter on a board, a bowl of khinkali, herbs and tomatoes on a blue-grey table.
+function geoKhachapuri(ctx, W, H) {
+  const u = H / 100, X = (v) => v * u, TAU = Math.PI * 2, rnd = rng(7713);
+  const poly = (pts, col) => { ctx.fillStyle = col; ctx.beginPath(); pts.forEach(([a, b], i) => (i ? ctx.lineTo(X(a), X(b)) : ctx.moveTo(X(a), X(b)))); ctx.closePath(); ctx.fill(); };
+  const rect = (a, b, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(X(a), X(b), X(w), X(h)); };
+  const disc = (a, b, r, col) => { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(X(a), X(b), X(r), 0, TAU); ctx.fill(); };
+  const ell = (a, b, rx, ry, col, rot = 0) => { ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(X(a), X(b), X(rx), X(ry), rot, 0, TAU); ctx.fill(); };
+  // a boat: a lens pointed at both ends (centre, half length, half width at the middle)
+  const boat = (cx, cy, L, Wd, col, p = 0.8) => {
+    ctx.fillStyle = col; ctx.beginPath();
+    for (let k = 0; k <= 80; k++) { const t = k / 40 - 1, x = cx + L * t, w = Wd * Math.pow(1 - t * t, p); k ? ctx.lineTo(X(x), X(cy - w)) : ctx.moveTo(X(x), X(cy - w)); }
+    for (let k = 80; k >= 0; k--) { const t = k / 40 - 1, x = cx + L * t, w = Wd * Math.pow(1 - t * t, p); ctx.lineTo(X(x), X(cy + w)); }
+    ctx.closePath(); ctx.fill();
+  };
+  // ---- the table: wide planks painted a deep blue-grey, worn paler along the grain
+  for (let b = 0; b < 100; b += 20) {
+    rect(0, b, 160, 20, ['#3e4c5e', '#44526a', '#3a4858', '#465670', '#3e4e62'][b / 20]);
+    rect(0, b + 19, 160, 1.2, '#232c38');
+    for (let k = 0; k < 7; k++) { const y = b + 2 + rnd() * 15, x0 = rnd() * 150; rect(x0, y, 10 + rnd() * 26, 0.7, rnd() < 0.5 ? '#33404e' : '#55657c'); }
+  }
+  // ---- a cream linen cloth under the bowl, folded over, with madder stripes
+  poly([[98, 0], [160, 0], [160, 64], [104, 68]], '#ece2cc');
+  poly([[98, 0], [104, 68], [100.4, 68.4], [95, 0]], '#cfc2a6');
+  for (const [y, c] of [[5, '#2f6a74'], [8.4, '#c88e2a'], [55, '#2f6a74'], [58.4, '#c88e2a']]) poly([[98 + y * 0.09, y], [160, y - 2], [160, y - 0.6], [98.2 + y * 0.09, y + 1.4]], c);
+  // ---- the board: a thick oval of dark cherry wood with a handle on the left
+  ell(64, 61, 58, 33, 'rgba(10,14,22,.5)');
+  rect(-2, 51, 14, 9, '#6e3a1e'); rect(-2, 51, 14, 2.4, '#8e5230');
+  ell(62, 57, 56, 32, '#6e3a1e');
+  ell(62, 55, 56, 32, '#9a5a32');
+  for (let k = 0; k < 15; k++) { const y = 26 + k * 3.8 + rnd() * 1.4, hw = 56 * Math.sqrt(Math.max(0, 1 - Math.pow((y - 55) / 32, 2))) * 0.8; rect(62 - hw + rnd() * 8, y, hw * 1.4 * rnd() + 6, 0.7, rnd() < 0.5 ? '#86492a' : '#ae6c40'); }
+  ell(62, 55, 52, 29, 'rgba(255,220,170,.08)');
+  // ---- khachapuri: the crust with its rolled rim and twisted tips, then the cheese with the yolk and butter
+  const cx = 61, cy = 53;
+  boat(cx + 1, cy + 5, 52, 20, 'rgba(40,16,6,.5)');
+  boat(cx, cy + 1.4, 51, 19.6, '#a45e22');
+  boat(cx, cy, 50, 19, '#d8963e');
+  boat(cx - 0.6, cy - 1, 48, 17.4, '#eab258');
+  // twisted tips: the dough pinched and rolled into a point at each end
+  for (const s of [-1, 1]) {
+    ell(cx + s * 48, cy - 0.6, 6.4, 3.4, '#b8722c', s * -0.35); ell(cx + s * 47.4, cy - 1.4, 5, 2.4, '#e2a44a', s * -0.35);
+    ell(cx + s * 53, cy - 2.6, 3.4, 2.2, '#a45e22', s * -0.5); ell(cx + s * 52.6, cy - 3.2, 2.4, 1.4, '#e8ae52', s * -0.5);
+  }
+  // browned blisters on the crust
+  for (let k = 0; k < 34; k++) { const t = rnd() * 2 - 1, side = rnd() < 0.5 ? -1 : 1, w = 18 * Math.pow(1 - t * t, 0.8), r = 0.58 + rnd() * 0.3; ell(cx + 47 * t, cy + side * w * r, 1.6 + rnd() * 1.6, 0.9 + rnd() * 0.7, rnd() < 0.55 ? '#c77c32' : '#f6cc78'); }
+  // the inner rim, the cheese bed
+  boat(cx, cy + 1, 38.4, 13, '#9a5420', 0.7);
+  boat(cx, cy, 36, 11, '#f0d080', 0.7);
+  boat(cx, cy - 0.6, 34.4, 9.6, '#fae6a2', 0.7);
+  for (let k = 0; k < 34; k++) { const t = rnd() * 1.8 - 0.9, w = 9 * Math.pow(1 - t * t, 0.7), b = cy + (rnd() * 2 - 1) * w * 0.8; ell(cx + 34 * t, b, 1.3 + rnd(), 0.8 + rnd() * 0.5, k % 3 ? '#fff6d6' : '#e8c060'); }
+  // the egg: a ragged ring of white round a big glossy yolk
+  for (let k = 0; k < 10; k++) { const t = (k / 10) * TAU; ell(cx - 2 + Math.cos(t) * 5.4, cy + Math.sin(t) * 3.4, 4.2, 3, '#fffbf2'); }
+  ell(cx - 2, cy + 0.4, 7, 5.6, '#e07c16'); ell(cx - 2.4, cy - 0.2, 6.2, 4.8, '#f69c1e'); ell(cx - 4, cy - 1.8, 2.6, 1.6, '#ffcc5a'); disc(cx - 4.6, cy - 2.2, 1, '#fff2c8');
+  // a pat of butter, starting to melt into the cheese
+  ell(cx + 12.6, cy + 1.6, 7.6, 3.6, '#e8b850'); ell(cx + 12, cy + 0.8, 6.6, 2.8, '#f6d66a');
+  poly([[cx + 7, cy - 4], [cx + 15, cy - 5], [cx + 16.6, cy - 0.2], [cx + 8.6, cy + 1]], '#c8902a');
+  poly([[cx + 6.6, cy - 5.6], [cx + 14.6, cy - 6.6], [cx + 16, cy - 2.2], [cx + 8, cy - 1.2]], '#ffdc5a');
+  poly([[cx + 6.6, cy - 5.6], [cx + 14.6, cy - 6.6], [cx + 14.8, cy - 5.4], [cx + 7, cy - 4.4]], '#fff4c0');
+  // two green chillies by the salt
+  ctx.lineCap = 'round'; ctx.strokeStyle = '#3e8a2a'; ctx.lineWidth = X(2.6);
+  ctx.beginPath(); ctx.moveTo(X(48), X(10)); ctx.quadraticCurveTo(X(60), X(8), X(70), X(14)); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(X(50), X(16)); ctx.quadraticCurveTo(X(62), X(14), X(68), X(20)); ctx.stroke();
+  ctx.strokeStyle = '#6cb446'; ctx.lineWidth = X(0.9); ctx.beginPath(); ctx.moveTo(X(52), X(9)); ctx.quadraticCurveTo(X(60), X(7.6), X(66), X(10.6)); ctx.stroke();
+  rect(45.6, 9, 2.6, 1.6, '#2a5a1a'); rect(47.6, 15, 2.6, 1.6, '#2a5a1a');
+  // ---- the khinkali, heaped in a brown-glazed clay bowl
+  const bx = 129, by = 31;
+  ell(bx + 2, by + 6, 29, 22, 'rgba(10,14,22,.45)');
+  ell(bx, by, 28, 21, '#6a3a1c'); ell(bx, by - 0.8, 26.4, 19.6, '#b8743a'); ell(bx, by + 0.4, 23.6, 17.2, '#7a4422'); ell(bx, by + 3, 20, 13, '#8e5228');
+  for (let k = 0; k < 18; k++) { const t = (k / 18) * TAU; ell(bx + Math.cos(t) * 25, by - 0.8 + Math.sin(t) * 18.6, 1.4, 0.7, '#d89a4e', t + Math.PI / 2); }
+  const khinkali = (a, b, r) => {
+    ell(a + 0.8, b + r * 0.6, r * 1.04, r * 0.55, 'rgba(40,18,6,.55)');
+    // a plump purse: wide at the bottom, gathered up into a little knob
+    ctx.fillStyle = '#dcc69a'; ctx.beginPath(); ctx.moveTo(X(a - r), X(b + r * 0.2));
+    ctx.bezierCurveTo(X(a - r), X(b + r * 0.9), X(a + r), X(b + r * 0.9), X(a + r), X(b + r * 0.2));
+    ctx.bezierCurveTo(X(a + r), X(b - r * 0.5), X(a + r * 0.3), X(b - r * 0.7), X(a), X(b - r * 0.8));
+    ctx.bezierCurveTo(X(a - r * 0.3), X(b - r * 0.7), X(a - r), X(b - r * 0.5), X(a - r), X(b + r * 0.2)); ctx.fill();
+    ell(a - r * 0.18, b + r * 0.05, r * 0.74, r * 0.6, '#f2e6c8');
+    ctx.strokeStyle = '#c4aa7a'; ctx.lineWidth = X(0.9); ctx.lineCap = 'round';
+    for (const k of [-2, -0.7, 0.7, 2]) { ctx.beginPath(); ctx.moveTo(X(a + k * 0.3), X(b - r * 0.66)); ctx.quadraticCurveTo(X(a + k * r * 0.3), X(b - r * 0.1), X(a + k * r * 0.42), X(b + r * 0.58)); ctx.stroke(); }
+    ell(a - r * 0.5, b, r * 0.16, r * 0.26, '#fffaea');
+    rect(a - r * 0.2, b - r * 1.16, r * 0.4, r * 0.5, '#c8ae7c'); ell(a, b - r * 1.16, r * 0.24, r * 0.13, '#efdcb0');
+  };
+  for (const [a, b, r] of [[117, 23, 7.6], [131, 20.4, 7.6], [145, 25, 7.4], [114, 37, 8], [129, 35.6, 8.4], [144, 39, 7.8]]) khinkali(a, b, r);
+  // ---- tomatoes: two whole ones with green calyxes, one cut open
+  const tomato = (a, b, r) => {
+    ell(a + 1.4, b + r * 0.7, r * 1.05, r * 0.45, 'rgba(10,14,22,.5)');
+    disc(a, b, r, '#b8221a'); disc(a - r * 0.1, b - r * 0.08, r * 0.9, '#de3c28'); ell(a - r * 0.4, b - r * 0.42, r * 0.32, r * 0.2, '#f6a088');
+    ell(a + r * 0.2, b - r * 0.72, r * 0.3, r * 0.12, '#3e7a2a', -0.5); ell(a - r * 0.12, b - r * 0.66, r * 0.22, r * 0.1, '#4e8a32', 0.6);
+    rect(a - 0.4, b - r * 1.02, 0.9, r * 0.36, '#2e5a1e');
+  };
+  tomato(122, 72, 8.6); tomato(148, 76, 7.2);
+  ell(135, 94.6, 8.4, 4.4, 'rgba(10,14,22,.5)'); ell(133, 92, 8.4, 6.6, '#b8221a'); ell(133, 91.4, 7.6, 5.8, '#ec5440');
+  for (let k = 0; k < 3; k++) { const t = (k / 3) * TAU + 0.5; ell(133 + Math.cos(t) * 3.6, 91.4 + Math.sin(t) * 2.8, 2.4, 1.7, '#f8a882'); disc(133 + Math.cos(t) * 4, 91.4 + Math.sin(t) * 3, 0.6, '#f8e2a4'); }
+  disc(133, 91.4, 1.4, '#f6c4a4');
+  // ---- herbs: a bunch of green onions and tarragon lying across the bottom left, sprigs of coriander
+  const stalk = (x0, y0, x1, y1, w, col) => { ctx.strokeStyle = col; ctx.lineWidth = X(w); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(X(x0), X(y0)); ctx.lineTo(X(x1), X(y1)); ctx.stroke(); };
+  for (let k = 0; k < 4; k++) stalk(8 + k * 0.6, 86 + k * 2, 50, 94 + k * 0.8, 1.8, k % 2 ? '#4e9a3a' : '#6cb84a');
+  for (let k = 0; k < 4; k++) stalk(4, 87 + k * 1.6, 10, 87.4 + k * 1.8, 2, '#f4f2e6');
+  ell(12, 89.6, 2.2, 3.6, '#e8e0c8');
+  for (let k = 0; k < 6; k++) { const a = 54 + k * 5.6, b = 93 - k * 0.8; leaf(ctx, X(a), X(b), X(7.4), -0.4 - (k % 3) * 0.25, k % 2 ? '#3e8a32' : '#2e7428'); leaf(ctx, X(a + 1), X(b + 1), X(6.4), 0.4 + (k % 2) * 0.3, '#4e9e3a'); }
+  stalk(52, 94, 88, 89, 1, '#2e6a26');
+  const sprig = (a, b, s) => { for (const [dx, dy] of [[0, 0], [2.4, -1.4], [-2.2, -1.2], [1, -3.2], [-1, 2.2], [3, 1.4]]) { disc(a + dx * s, b + dy * s, 1.5 * s, '#3e8a32'); disc(a + dx * s - 0.4, b + dy * s - 0.4, 0.8 * s, '#66b04a'); } };
+  sprig(12, 14, 1.2); sprig(96, 80, 1.1); sprig(150, 94, 1.2); sprig(84, 12, 1); sprig(132, 60, 0.9);
+  // ---- a little dish of pink Svan salt and a knife beside the board
+  ell(34, 16, 11, 8, 'rgba(10,14,22,.5)'); ell(32, 13.6, 10.6, 7.8, '#e8e0d0'); ell(32, 13.8, 8.2, 5.8, '#c8bcac'); ell(32, 14.4, 7.6, 5.2, '#d88c8c');
+  for (let k = 0; k < 18; k++) disc(27 + rnd() * 10, 12 + rnd() * 5, 0.6, ['#a04a4a', '#f4d8c8', '#6a8a3a'][k % 3]);
+  poly([[90, 97], [120, 93], [120.4, 95.4], [91, 99]], '#c8ccd4'); poly([[90, 97], [120, 93], [120.2, 94], [90.2, 97.8]], '#eef0f4');
+  poly([[76, 99], [91, 96.6], [91.6, 99.6], [76.6, 102]], '#4a2c18');
+}
+
+// Vardzia: a tuff cliff honeycombed with cave rooms, stairs and terraces above a river valley with poplars.
+function geoVardzia(ctx, W, H) {
+  const u = H / 100, X = (v) => v * u, TAU = Math.PI * 2, rnd = rng(3371);
+  const poly = (pts, col) => { ctx.fillStyle = col; ctx.beginPath(); pts.forEach(([a, b], i) => (i ? ctx.lineTo(X(a), X(b)) : ctx.moveTo(X(a), X(b)))); ctx.closePath(); ctx.fill(); };
+  const rect = (a, b, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(X(a), X(b), X(w), X(h)); };
+  const disc = (a, b, r, col) => { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(X(a), X(b), X(r), 0, TAU); ctx.fill(); };
+  const ell = (a, b, rx, ry, col, rot = 0) => { ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(X(a), X(b), X(rx), X(ry), rot, 0, TAU); ctx.fill(); };
+  const ridge = (pts, floor, col) => {
+    ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(X(pts[0][0]), X(floor)); ctx.lineTo(X(pts[0][0]), X(pts[0][1]));
+    for (let k = 1; k < pts.length; k++) { const [a0, b0] = pts[k - 1], [a1, b1] = pts[k]; ctx.bezierCurveTo(X((a0 + a1) / 2), X(b0), X((a0 + a1) / 2), X(b1), X(a1), X(b1)); }
+    ctx.lineTo(X(pts[pts.length - 1][0]), X(floor)); ctx.closePath(); ctx.fill();
+  };
+  // ---- sky over the mountain, the cliff top higher on the left than on the right
+  const sky = ctx.createLinearGradient(0, 0, 0, X(24));
+  sky.addColorStop(0, '#3e7cc4'); sky.addColorStop(1, '#a8cce6');
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+  for (const [a, b, s] of [[92, 4, 0.8], [140, 6, 0.7]]) { for (const [dx, dy, r] of [[-4, 1, 2], [-1, -0.6, 2.8], [2.6, -0.8, 2.6], [5.4, 0.8, 1.8]]) disc(a + dx * s, b + dy * s, r * s, '#f4f8fc'); rect(a - 4 * s, b + 0.6 * s, 10 * s, 2 * s, '#f4f8fc'); }
+  // the mountain above the cliff: scrubby olive slopes with dark bushes
+  ridge([[-2, -4], [40, 0], [80, 4], [120, 7], [162, 9]], 40, '#8c9a5a');
+  ridge([[-2, -1], [50, 3], [100, 7.6], [162, 12]], 40, '#7c8e4c');
+  for (let k = 0; k < 40; k++) { const a = rnd() * 160, b = 2 + a * 0.08 + rnd() * 10; disc(a, b, 1 + rnd() * 1.2, rnd() < 0.5 ? '#4e6a32' : '#5e7a3a'); }
+  // ---- the cliff: tall on the left, lower to the right, its face in strata of ochre, pink tuff and grey
+  const topE = (a) => 4 + a * 0.085 + 1.4 * Math.sin(a * 0.21) + 0.7 * Math.sin(a * 0.57 + 1);
+  const botE = (a) => 68 - 1.4 * Math.sin(a * 0.05 + 0.4);
+  rect(-2, 50, 164, 30, '#b8956c');
+  ctx.beginPath(); ctx.moveTo(X(-2), X(topE(-2))); for (let a = 0; a <= 162; a += 2) ctx.lineTo(X(a), X(topE(a))); for (let a = 162; a >= -2; a -= 2) ctx.lineTo(X(a), X(botE(a))); ctx.closePath();
+  ctx.save(); ctx.clip();
+  const strata = [[0, '#dcae72'], [13, '#d69a84'], [20.6, '#e4bc84'], [27.4, '#a8a096'], [31.4, '#d8a46e'], [39, '#cf9482'], [46, '#e0b47c'], [52.6, '#9e978c'], [56.6, '#d4a070']];
+  const sy = (y0, a) => y0 + a * 0.035 + Math.sin(a * 0.07 + y0) * 0.9;
+  for (const [y0, col] of strata) { ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(0, X(sy(y0, 0))); for (let a = 0; a <= 162; a += 3) ctx.lineTo(X(a), X(sy(y0, a))); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.fill(); }
+  // each layer juts out a little: a sunlit lip on top, a dark shadow under the overhang
+  for (const [y0] of strata.slice(1)) {
+    ctx.lineCap = 'butt';
+    ctx.strokeStyle = 'rgba(70,36,24,.5)'; ctx.lineWidth = X(1.4); ctx.beginPath(); for (let a = 0; a <= 162; a += 3) a ? ctx.lineTo(X(a), X(sy(y0, a) + 0.7)) : ctx.moveTo(X(a), X(sy(y0, a) + 0.7)); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,236,200,.45)'; ctx.lineWidth = X(0.9); ctx.beginPath(); for (let a = 0; a <= 162; a += 3) a ? ctx.lineTo(X(a), X(sy(y0, a) - 0.5)) : ctx.moveTo(X(a), X(sy(y0, a) - 0.5)); ctx.stroke();
+  }
+  // buttresses and bays, lit from the left: each bay bright on its left, deep in shadow on its right, a dark crack between
+  for (let a0 = -6; a0 < 160; a0 += 26 + (a0 % 7)) {
+    const w = 26, g = ctx.createLinearGradient(X(a0), 0, X(a0 + w), 0);
+    g.addColorStop(0, 'rgba(255,232,190,.3)'); g.addColorStop(0.35, 'rgba(255,232,190,0)'); g.addColorStop(0.75, 'rgba(80,40,30,.28)'); g.addColorStop(1, 'rgba(60,28,20,.55)');
+    ctx.fillStyle = g; ctx.fillRect(X(a0), 0, X(w), H);
+    ctx.strokeStyle = 'rgba(50,24,16,.6)'; ctx.lineWidth = X(1.1); ctx.beginPath(); ctx.moveTo(X(a0 + w), X(topE(a0 + w))); for (let y = topE(a0 + w); y < 66; y += 4) ctx.lineTo(X(a0 + w + Math.sin(y * 0.6) * 0.8), X(y)); ctx.stroke();
+  }
+  // shadow under the lip at the top and the foot of the cliff in shade
+  ctx.strokeStyle = 'rgba(60,30,20,.55)'; ctx.lineWidth = X(2.4); ctx.beginPath(); for (let a = -2; a <= 162; a += 2) a > -2 ? ctx.lineTo(X(a), X(topE(a) + 1.4)) : ctx.moveTo(X(a), X(topE(a) + 1.4)); ctx.stroke();
+  const foot = ctx.createLinearGradient(0, X(60), 0, X(69)); foot.addColorStop(0, 'rgba(60,34,24,0)'); foot.addColorStop(1, 'rgba(60,34,24,.45)'); ctx.fillStyle = foot; ctx.fillRect(0, X(60), W, X(12));
+  // ---- the cave city: openings of many sizes in loose rows, lit rims, dark rooms behind
+  const rounded = (a, b, w, h, r) => { ctx.beginPath(); ctx.moveTo(X(a), X(b)); ctx.lineTo(X(a), X(b - h + r)); ctx.quadraticCurveTo(X(a), X(b - h), X(a + r), X(b - h)); ctx.lineTo(X(a + w - r), X(b - h)); ctx.quadraticCurveTo(X(a + w), X(b - h), X(a + w), X(b - h + r)); ctx.lineTo(X(a + w), X(b)); ctx.closePath(); };
+  const cave = (a, b, w, h) => {
+    rounded(a + 0.8, b - 0.4, w + 0.6, h + 1.2, Math.min(w, h) * 0.5); ctx.fillStyle = 'rgba(70,36,24,.45)'; ctx.fill();   // shadow round the mouth
+    rounded(a, b, w, h, Math.min(w, h) * 0.45); ctx.fillStyle = '#22120a'; ctx.fill();
+    // the far inner wall catches a little light on the right
+    ctx.save(); ctx.clip(); rect(a + w * 0.74, b - h * 0.7, w * 0.26, h * 0.7, '#6a3e2c');
+    if (w > 6.4) { const dw = Math.min(3, w * 0.28); rect(a + w * 0.24, b - h * 0.5, dw, h * 0.5, '#0e0604'); } ctx.restore();
+    rect(a - 0.4, b, w + 1, 1.2, '#f0d4a4'); rect(a - 0.8, b + 1.2, w + 1.6, 0.6, 'rgba(70,36,24,.4)');
+  };
+  const doorway = (a, b, w, h) => {                                    // a small arched doorway cut straight into the rock
+    ctx.fillStyle = 'rgba(70,36,24,.45)'; ctx.beginPath(); ctx.moveTo(X(a - 0.7), X(b)); ctx.lineTo(X(a - 0.7), X(b - h + w / 2)); ctx.arc(X(a + w / 2), X(b - h + w / 2), X(w / 2 + 0.7), Math.PI, 0); ctx.lineTo(X(a + w + 0.7), X(b)); ctx.fill();
+    ctx.fillStyle = '#1e100a'; ctx.beginPath(); ctx.moveTo(X(a), X(b)); ctx.lineTo(X(a), X(b - h + w / 2)); ctx.arc(X(a + w / 2), X(b - h + w / 2), X(w / 2), Math.PI, 0); ctx.lineTo(X(a + w), X(b)); ctx.fill();
+  };
+  const hall = (a, b, w, h) => {                                       // the outer wall gone: the room's inside open to view
+    rounded(a - 1, b + 0.6, w + 2, h + 1.6, 3); ctx.fillStyle = 'rgba(70,36,24,.5)'; ctx.fill();
+    rounded(a, b, w, h, 2.6); ctx.fillStyle = '#b07a56'; ctx.fill();                         // back wall, in warm light
+    ctx.save(); ctx.clip();
+    poly([[a, b - h], [a + w * 0.2, b - h + 2.4], [a + w * 0.2, b - 1.4], [a, b]], '#4a2a1c');  // side wall in shadow
+    rect(a, b - h, w, 2.4, '#3a2014');                                                         // ceiling
+    rect(a, b - 1.4, w, 1.4, '#e2be92');                                                       // floor
+    ctx.restore();
+    const n = w > 15 ? 2 : 1;
+    for (let i = 0; i < n; i++) doorway(a + w * (n === 2 ? 0.34 + i * 0.34 : 0.5) - 1.6, b - 1.4, 3.2, h * 0.55);
+    rect(a + w * 0.82, b - h * 0.72, 1.8, 2.2, '#24140c');
+  };
+  const rows = [[21.4, 10], [34.4, 13], [47.6, 14], [61, 12]];
+  rows.forEach(([b, n], r) => {
+    let a = 2 + rnd() * 6;
+    while (a < 154) {
+      const bb = b + a * 0.035 + (rnd() - 0.5) * 1.6, k = rnd();
+      if (bb - 9 < topE(a) + 3) { a += 6; continue; }
+      if (k < 0.14 && r > 0) { const w = 15 + rnd() * 4; hall(a, bb, w, 9); a += w + 8 + rnd() * 6; }
+      else if (k < 0.3) { doorway(a, bb, 3.4, 6); a += 3.4 + 6 + rnd() * 6; }
+      else { const w = 5.4 + rnd() * 5, h = 5.4 + rnd() * 3; cave(a, bb, w, h); a += w + 6 + rnd() * 8; }
+    }
+  });
+  // ledges and stairways zigzagging between the levels, with shrubs growing on them
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  const path = (pts) => {
+    ctx.strokeStyle = '#5a3424'; ctx.lineWidth = X(2.4); ctx.beginPath(); pts.forEach(([a, b], i) => (i ? ctx.lineTo(X(a), X(b + 0.9)) : ctx.moveTo(X(a), X(b + 0.9)))); ctx.stroke();
+    ctx.strokeStyle = '#f2dcb2'; ctx.lineWidth = X(1.6); ctx.beginPath(); pts.forEach(([a, b], i) => (i ? ctx.lineTo(X(a), X(b)) : ctx.moveTo(X(a), X(b)))); ctx.stroke();
+  };
+  path([[22, 66], [30, 61.6], [20, 55], [30, 48], [22, 41.6], [32, 34.6]]);
+  path([[96, 67], [104, 61.4], [94, 55], [106, 48], [98, 41.6], [108, 35], [100, 28.4]]);
+  path([[40, 49], [76, 50.2]]); path([[122, 35.8], [150, 36.8]]); path([[50, 62.4], [84, 63.6]]);
+  const shrub = (a, b, r) => { disc(a, b - r * 0.6, r, '#3e6a2c'); disc(a - r * 0.5, b - r * 0.9, r * 0.6, '#5e8e3a'); disc(a + r * 0.6, b - r * 0.4, r * 0.7, '#355e26'); };
+  for (const [a, b, r] of [[34, 34.4, 1.8], [44, 49, 2], [74, 50, 1.6], [110, 47.8, 1.8], [126, 35.8, 2], [148, 36.6, 1.6], [56, 62.6, 1.8], [82, 63.4, 2], [18, 55, 1.6], [92, 41.4, 1.6], [64, 24, 1.4], [140, 24, 1.4]]) shrub(a, b, r);
+  ctx.restore();
+  // rough rock and scrub along the top of the cliff
+  for (let a = -2; a < 162; a += 3 + rnd() * 3) { ell(a, topE(a) + 0.2, 2.2 + rnd() * 1.4, 1.2, '#c49c6a'); if (rnd() < 0.55) disc(a + 1, topE(a) - 1, 1.6 + rnd(), '#4e6a30'); }
+  // ---- below the cliff: fans of scree with shrubs, then green farm terraces stepping down to the valley
+  ridge([[-2, 66.6], [30, 65.6], [60, 67.4], [96, 66], [130, 67.4], [160, 65.6]], 82, '#c4a47a');
+  for (const [a, w] of [[20, 12], [64, 15], [104, 10], [146, 13]]) poly([[a, 64], [a + w, 72], [a - w, 72]], '#d2b48a');
+  for (let k = 0; k < 40; k++) { const a = rnd() * 160, b = 67 + rnd() * 4; if (k % 3) ell(a, b, 1.2 + rnd(), 0.8, rnd() < 0.5 ? '#a88a64' : '#e2cca8'); else disc(a, b, 1.4, '#6e8a3a'); }
+  const terr = ['#94ae56', '#86a64c', '#a2b862', '#7c9e46', '#9ab45a'];
+  for (let k = 0; k < 4; k++) {
+    const b = 71 + k * 2.4, tilt = k * 0.4;
+    ridge([[-2, b + tilt], [40, b - 0.6], [80, b + 0.8 - tilt * 0.3], [120, b + 0.2], [160, b - 1 + tilt]], 92, terr[k]);
+    ctx.strokeStyle = '#c8b088'; ctx.lineWidth = X(1); ctx.beginPath(); for (let a = -2; a <= 162; a += 4) { const y = b + 0.3 + (a < 40 ? tilt * (1 - a / 40) : 0); a > -2 ? ctx.lineTo(X(a), X(y)) : ctx.moveTo(X(a), X(y)); } ctx.stroke();
+  }
+  for (let k = 0; k < 18; k++) { const a = 4 + rnd() * 150, b = 73 + rnd() * 7; disc(a, b - 1.4, 1.6, '#4e7a34'); disc(a - 0.5, b - 2, 0.8, '#7aa448'); }
+  // ---- the river curving across the valley floor, gravel banks on both sides
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  const rv = () => { ctx.beginPath(); ctx.moveTo(X(164), X(80)); ctx.bezierCurveTo(X(120), X(82), X(110), X(90), X(70), X(89)); ctx.bezierCurveTo(X(40), X(88), X(20), X(94), X(-4), X(96)); };
+  ridge([[-2, 82], [40, 81], [80, 83], [120, 80.4], [160, 80.4]], 101, '#88ac50');
+  rv(); ctx.strokeStyle = '#d8cdb0'; ctx.lineWidth = X(10); ctx.stroke();
+  rv(); ctx.strokeStyle = '#4c94b0'; ctx.lineWidth = X(6.4); ctx.stroke();
+  rv(); ctx.strokeStyle = '#6cb4c8'; ctx.lineWidth = X(2.6); ctx.stroke();
+  for (const [a, b] of [[130, 82.4], [96, 88.4], [60, 88.4], [30, 92.2]]) { rect(a, b, 5, 0.8, '#c8eef0'); }
+  // ---- poplars: rows along the river, tall narrow trees, green and autumn gold, big ones close by
+  const poplar = (a, b, h, c1, c2) => { ell(a + 1.2, b, h * 0.12, 0.9, 'rgba(40,60,20,.35)'); rect(a - 0.5, b - 2, 1, 2.6, '#4a3424'); ell(a, b - h / 2 - 1, Math.max(1.8, h * 0.11), h / 2, c1); ell(a - 0.6, b - h * 0.6, Math.max(0.8, h * 0.05), h * 0.32, c2); };
+  const G = [['#2f6a34', '#4e8e44'], ['#d8a83a', '#f2cc5a'], ['#7a9a34', '#a4bc4e']];
+  for (const [a, b, h, g] of [[150, 79, 12, 0], [144, 79.4, 10, 1], [136, 79.6, 13, 0], [118, 81, 14, 2], [112, 81.6, 11, 0], [88, 84, 15, 1], [82, 84.4, 12, 0], [74, 84.2, 16, 0],
+    [50, 85.6, 15, 2], [44, 86, 18, 0], [16, 89.4, 17, 1]]) poplar(a, b, h, G[g][0], G[g][1]);
+  for (const [a, b, h, g] of [[100, 96, 20, 0], [108, 97, 24, 1], [116, 96.4, 18, 0], [140, 98, 28, 1], [149, 99, 32, 0], [157, 98.4, 26, 1], [60, 99, 18, 2], [6, 101, 30, 0]]) poplar(a, b, h, G[g][0], G[g][1]);
+  for (let k = 0; k < 30; k++) disc(rnd() * 160, 93 + rnd() * 7, 0.7, ['#f4e8a0', '#ffffff', '#d890c0'][k % 3]);
+}
+
+// Tusheti morning: a flock pouring down a winding road, a mounted shepherd, a shaggy dog, slate towers far off.
+function geoTushetiFlock(ctx, W, H) {
+  const u = H / 100, X = (v) => v * u, TAU = Math.PI * 2, rnd = rng(6151);
+  const poly = (pts, col) => { ctx.fillStyle = col; ctx.beginPath(); pts.forEach(([a, b], i) => (i ? ctx.lineTo(X(a), X(b)) : ctx.moveTo(X(a), X(b)))); ctx.closePath(); ctx.fill(); };
+  const rect = (a, b, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(X(a), X(b), X(w), X(h)); };
+  const disc = (a, b, r, col) => { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(X(a), X(b), X(r), 0, TAU); ctx.fill(); };
+  const ell = (a, b, rx, ry, col, rot = 0) => { ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(X(a), X(b), X(rx), X(ry), rot, 0, TAU); ctx.fill(); };
+  const ridge = (pts, floor, col) => {
+    ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(X(pts[0][0]), X(floor)); ctx.lineTo(X(pts[0][0]), X(pts[0][1]));
+    for (let k = 1; k < pts.length; k++) { const [a0, b0] = pts[k - 1], [a1, b1] = pts[k]; ctx.bezierCurveTo(X((a0 + a1) / 2), X(b0), X((a0 + a1) / 2), X(b1), X(a1), X(b1)); }
+    ctx.lineTo(X(pts[pts.length - 1][0]), X(floor)); ctx.closePath(); ctx.fill();
+  };
+  // ---- morning sky: pale gold low down, soft blue above, the sun just over the left ridge
+  const sky = ctx.createLinearGradient(0, 0, 0, X(36));
+  sky.addColorStop(0, '#6a9ccc'); sky.addColorStop(0.5, '#a8c6dc'); sky.addColorStop(0.85, '#f0dcb0'); sky.addColorStop(1, '#f8d898');
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+  disc(30, 17, 9, 'rgba(255,240,200,.35)'); disc(30, 17, 6, 'rgba(255,244,210,.6)'); disc(30, 17, 4.2, '#fff6d8');
+  for (const [a, b, l] of [[84, 8, 22], [104, 12, 14], [126, 6, 18]]) { rect(a, b, l, 1.6, '#f8ecd4'); rect(a + 3, b - 1.2, l * 0.5, 1.2, '#fbf2e2'); rect(a + 2, b + 1.6, l - 3, 0.8, '#e8c8a4'); }
+  // ---- the far range: blue, snow lying in its gullies
+  const far = [[-2, 26], [14, 22], [26, 24.6], [40, 19.4], [54, 23], [68, 18], [82, 21.4], [96, 16.6], [110, 20.6], [124, 17.4], [140, 21], [160, 18.4]];
+  poly([...far, [160, 44], [-2, 44]], '#8e9cc0');
+  for (let k = 1; k < far.length - 1; k++) {
+    const [a, b] = far[k], [a0, b0] = far[k - 1], [a1, b1] = far[k + 1];
+    if (b > b0 || b > b1) continue;
+    const L = (t) => [a + (a0 - a) * t, b + (b0 - b) * t], R = (t) => [a + (a1 - a) * t, b + (b1 - b) * t];
+    poly([[a, b], R(0.5), [R(0.42)[0] - 1, R(0.42)[1] + 2.4], [a + 0.6, b + 4.6], [a - 1.4, b + 3], L(0.55)], '#f2f4f8');
+    poly([[a, b], R(0.5), [R(0.42)[0] - 1, R(0.42)[1] + 2.4], [a + 0.6, b + 4.6]], '#c8d0e4');
+  }
+  // ---- the ridge with the towers on the right: green-grey, in the low sun
+  ridge([[60, 34], [80, 30], [100, 28.6], [116, 26], [132, 25], [148, 27], [162, 29]], 60, '#7e9a7a');
+  ridge([[60, 38], [84, 35], [106, 34.6], [130, 33], [162, 34]], 60, '#6e8e6c');
+  // Tushetian towers: slender, dark slate stone, each with a stepped pyramid roof of slate slabs
+  const ttower = (a, b, w, h) => {
+    rect(a, b - h, w, h, '#a4a2a0'); rect(a + w * 0.6, b - h, w * 0.4, h, '#7a7878');
+    for (let y = b - h + 2; y < b; y += 2.2) rect(a, y, w, 0.5, 'rgba(70,70,76,.35)');
+    // the roof: slabs of slate stepping in to a point
+    for (let k = 0; k < 5; k++) { const sw = w + 1.2 - k * (w + 1.2) / 5; rect(a + w / 2 - sw / 2, b - h - 1.1 - k * 1.1, sw, 1.2, k % 2 ? '#4a4a54' : '#5e5e68'); }
+    rect(a + w / 2 - 0.4, b - h - 7.6, 0.8, 1.4, '#4a4a54');
+    rect(a + w * 0.3, b - h + 2.4, 1, 1.6, '#2a2a30'); rect(a + w * 0.3, b - h + h * 0.55, 1, 1.6, '#2a2a30');
+  };
+  ell(126, 31.6, 18, 3.4, '#86a27c');
+  for (const [a, b, w] of [[110, 32, 5], [117, 31.6, 4.6], [134, 31.4, 5], [141, 32, 4.4]]) { rect(a, b - 3, w, 3.2, '#a09e98'); rect(a + w * 0.7, b - 3, w * 0.3, 3.2, '#7e7c78'); rect(a - 0.4, b - 3.6, w + 0.8, 0.8, '#55555e'); }
+  ttower(113, 31, 3, 9); ttower(120, 30, 3.4, 12.4); ttower(127, 30.4, 3.2, 10.4); ttower(134, 31, 3, 8.4); ttower(141, 31.6, 2.8, 7);
+  // morning mist lying in the valley
+  for (const [a, b, rx] of [[40, 40, 40], [110, 39, 36], [150, 41, 20]]) ell(a, b, rx, 2.6, 'rgba(250,240,224,.7)');
+  // ---- the steep slope on the left, lit gold-green by the sun, and the shaded one on the right
+  ridge([[-2, 22], [10, 26], [24, 32], [40, 40], [56, 46], [70, 50]], 101, '#9aae52');
+  ridge([[-2, 32], [14, 36], [30, 42], [46, 48], [62, 54]], 101, '#88a44a');
+  ridge([[100, 42], [118, 40], [136, 38], [162, 36]], 101, '#5f8a52');
+  ridge([[84, 48], [108, 46], [130, 44.4], [162, 43]], 101, '#6a944e');
+  const pine = (a, b, h, c1, c2) => { poly([[a, b - h], [a + h * 0.3, b], [a - h * 0.3, b]], c1); poly([[a, b - h], [a - h * 0.1, b - h * 0.2], [a - h * 0.3, b]], c2); };
+  for (let k = 0; k < 30; k++) { const a = 90 + rnd() * 70, b = 41 + rnd() * 5 + (a - 90) * -0.05; pine(a, b + 3, 4 + rnd() * 2.4, '#2e5a3a', '#3e7046'); }
+  for (let k = 0; k < 10; k++) { const a = 2 + rnd() * 30, b = 30 + a * 0.3 + rnd() * 6; pine(a, b + 4, 3.4 + rnd() * 1.6, '#3e6a34', '#5a8a3e'); }
+  // ---- the big hillside in front, where the road winds down
+  ridge([[-2, 46], [30, 48], [60, 50.6], [90, 50], [120, 51.4], [162, 50.4]], 101, '#82aa4c');
+  for (const [a, b, rx, ry, c] of [[24, 56, 22, 3, '#90b456'], [120, 58, 26, 3.4, '#74a046'], [40, 74, 26, 4, '#8cb252'], [136, 76, 24, 4, '#76a248'], [20, 92, 24, 4, '#7aa648'], [140, 94, 22, 4, '#88ae50']]) ell(a, b, rx, ry, c);
+  // ---- the road: a dirt track in switchbacks, wider as it comes towards us
+  const road = [[70, 41.4], [90, 43.4], [106, 46.4], [100, 50], [76, 53], [52, 57], [44, 61.6], [56, 67], [86, 72], [102, 78], [98, 86], [86, 94], [80, 106]];
+  const wAt = (b) => 1.2 + (b - 40) * 0.3 + Math.max(0, b - 74) * 0.8;
+  const curve = [];
+  for (let k = 0; k < road.length - 1; k++) for (let i = 0; i < 8; i++) {
+    const t = i / 8, p0 = road[Math.max(0, k - 1)], p1 = road[k], p2 = road[k + 1], p3 = road[Math.min(road.length - 1, k + 2)];
+    const cr = (a, b, c, d) => 0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (-a + 3 * b - 3 * c + d) * t * t * t);
+    curve.push([cr(p0[0], p1[0], p2[0], p3[0]), cr(p0[1], p1[1], p2[1], p3[1])]);
+  }
+  curve.push(road[road.length - 1]);
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  for (let i = 0; i < curve.length - 1; i++) { const [a0, b0] = curve[i], [a1, b1] = curve[i + 1]; ctx.strokeStyle = '#a88a62'; ctx.lineWidth = X(wAt(b0) + 1.2); ctx.beginPath(); ctx.moveTo(X(a0), X(b0 + 0.4)); ctx.lineTo(X(a1), X(b1 + 0.4)); ctx.stroke(); }
+  for (let i = 0; i < curve.length - 1; i++) { const [a0, b0] = curve[i], [a1, b1] = curve[i + 1]; ctx.strokeStyle = '#d4b88c'; ctx.lineWidth = X(wAt(b0)); ctx.beginPath(); ctx.moveTo(X(a0), X(b0)); ctx.lineTo(X(a1), X(b1)); ctx.stroke(); }
+  // ---- wildflowers and rocks on the grass
+  for (let k = 0; k < 90; k++) { const a = rnd() * 160, b = 50 + rnd() * 50; disc(a, b, 0.5 + (b - 50) * 0.012, ['#f6e27a', '#ffffff', '#c890d8', '#f0a040'][k % 4]); }
+  for (const [a, b, r] of [[14, 70, 2.4], [130, 66, 2], [150, 86, 3.4], [8, 98, 4], [120, 98, 3]]) { ell(a, b, r * 1.4, r, '#8a8478'); ell(a - r * 0.3, b - r * 0.3, r * 0.9, r * 0.55, '#b4ae9e'); }
+  // ---- the flock: single sheep spread down the road with the dirt showing between them, big ones close to us
+  const size = (b) => 0.32 + Math.pow(Math.max(0, b - 40) / 60, 1.6) * 2;
+  const sheep = [];
+  let run = 0;
+  for (let i = 4; i < curve.length - 1; i++) {
+    const [a, b] = curve[i], [a1, b1] = curve[i + 1], sz = size(b), w = wAt(b);
+    if (b > 78) break;
+    run += Math.hypot(a1 - a, (b1 - b) * 1.6);
+    if (run < 5.2 * sz) continue;
+    run = 0;
+    const n = Math.max(1, Math.floor((w * 0.95) / (8.6 * sz)));
+    for (let k = 0; k < n; k++) if (rnd() < 0.85) sheep.push([a + ((k + 0.5) / n - 0.5) * w * 0.9 + (rnd() - 0.5) * 2 * sz, b + (rnd() - 0.5) * 1.4 * sz, rnd()]);
+  }
+  // a few strays grazing on the grass beside the road
+  for (const [a, b] of [[36, 66], [70, 63], [118, 76], [50, 74]]) sheep.push([a, b, rnd()]);
+  // the front of the flock, coming down at us
+  for (const [a, b, r] of [[64, 82, 0.3], [88, 80.6, 0.7], [110, 83, 0.88], [76, 86.6, 0.12], [52, 91, 0.6], [99, 91.6, 0.2], [124, 90, 0.97], [146, 93, 0.45]]) sheep.push([a, b, r]);
+  sheep.sort((p, q) => p[1] - q[1]);
+  const tones = ['#f4ecdc', '#ece2cc', '#ddd2bc', '#c8c2b6', '#b2aca2', '#d8c4a2', '#f6f0e4', '#e4d6bc'];
+  for (const [a, b, r] of sheep) {
+    const s = size(b), d = r < 0.5 ? -1 : 1, wool = r > 0.94 ? '#4a3e36' : tones[Math.floor(r * 97) % tones.length];
+    const shade = mixHex(wool, '#5a4a3a', 0.35), lite = mixHex(wool, '#ffffff', 0.45), face = r > 0.86 && r <= 0.94 ? '#e6dac4' : '#2e2622';
+    ell(a + 0.6 * s, b + 3.6 * s, 4.6 * s, 1.1 * s, 'rgba(60,70,30,.45)');
+    // legs: dark and thin, the far pair a step back
+    for (const [lx, dk] of [[-2.6, 1], [1.6, 1], [-1.8, 0], [2.6, 0]]) rect(a + lx * s * d - 0.5 * s, b + 1 * s, 1 * s, 2.8 * s, dk ? '#1e1814' : '#3a302a');
+    // a fluffy body: an oval of wool with a lumpy outline, darker underneath
+    ell(a, b, 4 * s, 2.6 * s, shade);
+    if (s > 0.5) for (let k = 0; k < 9; k++) { const t = Math.PI + (k / 8) * Math.PI; disc(a + Math.cos(t) * 3.4 * s, b - 0.3 * s + Math.sin(t) * 2.1 * s, 1.15 * s, wool); }
+    ell(a - 0.2 * s, b - 0.5 * s, 3.5 * s, 2 * s, wool);
+    if (s > 0.5) { disc(a - 1.4 * s, b - 1.6 * s, 0.9 * s, lite); disc(a + 0.6 * s, b - 1.9 * s, 0.8 * s, lite); disc(a - 2.6 * s, b - 0.8 * s, 0.6 * s, lite); }
+    // the head: a dark face held forward, ears sticking out, a tuft of wool on top
+    const hx = a + 4 * s * d, hy = b - 0.8 * s;
+    ell(hx, hy, 1.3 * s, 1.7 * s, face, d * -0.35);
+    if (s > 0.5) { ell(hx - 0.9 * s * d, hy - 1.2 * s, 1 * s, 0.4 * s, face, d * 0.5); disc(hx - 0.4 * s * d, hy - 1.4 * s, 0.75 * s, wool); disc(hx + 0.3 * s * d, hy - 0.2 * s, 0.22 * s, '#0e0a08'); }
+  }
+  // ---- the big shaggy dog trotting beside the flock: a thick ruff, a curled bushy tail, a dark muzzle
+  const dog = (a, b, s) => {
+    const fur = '#cbb08a', lite = '#e6d4b2', dark = '#8e7254';
+    ell(a, b + 7.4 * s, 9 * s, 1.2 * s, 'rgba(40,60,20,.4)');
+    // thick legs with big paws
+    for (const [lx, col] of [[-5, dark], [3.4, dark], [-3, fur], [5.4, fur]]) { rect(a + lx * s - 1.1 * s, b + 1 * s, 2.2 * s, 6 * s, col); ell(a + lx * s + 0.3 * s, b + 7 * s, 1.5 * s, 0.8 * s, col); }
+    // a long, deep, shaggy body
+    roundRect(ctx, X(a - 7 * s), X(b - 4.4 * s), X(13 * s), X(7.4 * s), X(3.4 * s)); ctx.fillStyle = fur; ctx.fill();
+    for (let k = 0; k < 6; k++) rect(a - 6 * s + k * 2.2 * s, b + 2.4 * s, 1.2 * s, 1.4 * s, fur);
+    ell(a - 1 * s, b - 2.6 * s, 5.4 * s, 1.6 * s, lite);
+    // a plumed tail curling up over the back
+    ctx.strokeStyle = fur; ctx.lineWidth = X(2.6 * s); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(X(a - 6.4 * s), X(b - 2 * s)); ctx.quadraticCurveTo(X(a - 10 * s), X(b - 6 * s), X(a - 6.4 * s), X(b - 7.4 * s)); ctx.stroke();
+    disc(a - 6.2 * s, b - 7.2 * s, 1.6 * s, lite);
+    // the ruff, a broad head held up, a dark mask and muzzle, small hanging ears
+    disc(a + 6 * s, b - 3.4 * s, 4 * s, fur); disc(a + 6.6 * s, b - 1.6 * s, 2.6 * s, lite);
+    disc(a + 8 * s, b - 6.4 * s, 3.2 * s, fur);
+    roundRect(ctx, X(a + 9.6 * s), X(b - 7 * s), X(3.6 * s), X(2.8 * s), X(1 * s)); ctx.fillStyle = '#4a3a2e'; ctx.fill();
+    disc(a + 12.8 * s, b - 6.6 * s, 0.8 * s, '#1a1410');
+    ell(a + 6.6 * s, b - 6.4 * s, 1.3 * s, 2 * s, '#6e5238', 0.2);
+    disc(a + 9.2 * s, b - 7.6 * s, 0.55 * s, '#1a1410');
+    rect(a + 10.4 * s, b - 4.6 * s, 1.6 * s, 0.9 * s, '#c86a6a');
+  };
+  dog(22, 86, 1.6);
+  // ---- the shepherd on horseback behind the flock: a dark felt cloak, a white felt cap, a long staff
+  const rider = (a, b, s) => {
+    ell(a, b + 11 * s, 11 * s, 1.4 * s, 'rgba(40,60,20,.35)');
+    const horse = '#7a4a2c', dark = '#4e2e1a';
+    // legs: hind pair and fore pair, the near ones lighter
+    for (const [lx, col] of [[-6.4, dark], [5.4, dark], [-4.6, horse], [7.2, horse]]) { rect(a + lx * s - 0.8 * s, b + 2 * s, 1.6 * s, 8.4 * s, col); rect(a + lx * s - 1 * s, b + 9.6 * s, 2 * s, 1.2 * s, '#2a1e16'); }
+    ell(a, b, 9 * s, 4.4 * s, horse);
+    // neck rising forward to the head
+    poly([[a + 5 * s, b - 3 * s], [a + 9 * s, b - 10 * s], [a + 12 * s, b - 9 * s], [a + 9.4 * s, b + 1 * s]], horse);
+    ell(a + 12.6 * s, b - 8 * s, 4.2 * s, 2 * s, horse, 0.6); ell(a + 14.6 * s, b - 5.8 * s, 1.6 * s, 1.4 * s, dark, 0.6);
+    rect(a + 9.4 * s, b - 12.4 * s, 1 * s, 2.4 * s, dark);
+    poly([[a + 5.2 * s, b - 3.6 * s], [a + 8.6 * s, b - 10.6 * s], [a + 9.6 * s, b - 10 * s], [a + 6.6 * s, b - 2 * s]], '#2a1a10');
+    // tail
+    ctx.strokeStyle = '#2a1a10'; ctx.lineWidth = X(1.8 * s); ctx.beginPath(); ctx.moveTo(X(a - 8.4 * s), X(b - 1.6 * s)); ctx.quadraticCurveTo(X(a - 11.6 * s), X(b + 2 * s), X(a - 10.6 * s), X(b + 7 * s)); ctx.stroke();
+    // saddle blanket, then the rider in a long dark cloak
+    rect(a - 3.6 * s, b - 3.6 * s, 7 * s, 4 * s, '#a8322a'); rect(a - 3.6 * s, b - 0.6 * s, 7 * s, 1 * s, '#e0b040');
+    poly([[a - 3 * s, b - 15 * s], [a + 2.4 * s, b - 15 * s], [a + 4.4 * s, b + 1.6 * s], [a - 5.6 * s, b + 1.6 * s]], '#2e2a2e');
+    poly([[a + 0.2 * s, b - 15 * s], [a + 2.4 * s, b - 15 * s], [a + 4.4 * s, b + 1.6 * s], [a + 1.2 * s, b + 1.6 * s]], '#4a4448');
+    disc(a - 0.2 * s, b - 17 * s, 2 * s, '#c89070');
+    ell(a - 0.2 * s, b - 18.6 * s, 2.8 * s, 1.4 * s, '#f0ece2'); rect(a - 2 * s, b - 20.6 * s, 3.6 * s, 2.2 * s, '#f0ece2');
+    ctx.strokeStyle = '#6a4a2a'; ctx.lineWidth = X(0.8 * s); ctx.beginPath(); ctx.moveTo(X(a + 3 * s), X(b - 24 * s)); ctx.lineTo(X(a + 5 * s), X(b + 4 * s)); ctx.stroke();
+  };
+  rider(122, 70, 1.3);
+}
+
+// Little Georgian scenes for the postcard letters, one per letter of GEORGIA, each a few big shapes in one main colour.
+const GEO_POSTCARD_SCENES = [
+  (c, w, h) => { // churchkhela: knobbly strings of walnuts in grape must hanging from a rod, on deep wine purple
+    c.fillStyle = '#5a1a44'; c.fillRect(0, 0, w, h);
+    c.fillStyle = '#6e4228'; c.fillRect(0, h * 0.04, w, h * 0.05);
+    [[0.16, '#d8902a', '#f0b850'], [0.5, '#9a2236', '#c8404a'], [0.84, '#3e0c30', '#7a2a5a']].forEach(([x, c1, c2], i) => {
+      c.fillStyle = '#2a1a12'; c.fillRect(w * x - 1, h * 0.06, 2, h * 0.08);
+      for (let y = h * 0.16 + i * h * 0.02; y < h * 0.95; y += w * 0.16) { c.fillStyle = c1; c.beginPath(); c.ellipse(w * x, y, w * 0.13, w * 0.1, 0, 0, Math.PI * 2); c.fill(); c.fillStyle = c2; c.beginPath(); c.arc(w * x - w * 0.04, y - w * 0.03, w * 0.045, 0, Math.PI * 2); c.fill(); }
+    });
+  },
+  (c, w, h) => { // khachapuri: golden crust, a band of melted cheese and a big orange yolk
+    c.fillStyle = '#e09a36'; c.fillRect(0, 0, w, h);
+    c.fillStyle = '#b8682a'; for (const [x, y, r] of [[0.2, 0.12, 0.1], [0.75, 0.22, 0.08], [0.22, 0.82, 0.1], [0.8, 0.9, 0.09]]) { c.beginPath(); c.arc(w * x, h * y, w * r, 0, Math.PI * 2); c.fill(); }
+    c.fillStyle = '#f8e4a0'; c.beginPath(); c.ellipse(w * 0.5, h * 0.5, w * 0.6, h * 0.16, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#e8780e'; c.beginPath(); c.arc(w * 0.45, h * 0.5, w * 0.2, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#ffc040'; c.beginPath(); c.arc(w * 0.4, h * 0.46, w * 0.07, 0, Math.PI * 2); c.fill();
+  },
+  (c, w, h) => { // sheep: fluffy white sheep with dark faces grazing on bright green
+    c.fillStyle = '#3e9036'; c.fillRect(0, 0, w, h);
+    c.fillStyle = '#2e7a2a'; c.fillRect(0, h * 0.48, w, h * 0.05); c.fillStyle = '#62ac44'; c.fillRect(0, h * 0.04, w, h * 0.05);
+    c.fillStyle = '#f0d040'; for (const [x, y] of [[0.7, 0.18], [0.3, 0.86], [0.8, 0.5], [0.12, 0.6]]) { c.beginPath(); c.arc(w * x, h * y, w * 0.04, 0, Math.PI * 2); c.fill(); }
+    for (const [x, y] of [[0.2, 0.3], [0.72, 0.72]]) {
+      c.fillStyle = '#d8cfb8'; c.beginPath(); c.ellipse(w * x, h * y + w * 0.04, w * 0.2, w * 0.13, 0, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#fbf8f0'; for (const dx of [-0.09, 0.03]) { c.beginPath(); c.arc(w * (x + dx), h * y, w * 0.1, 0, Math.PI * 2); c.fill(); }
+      c.fillStyle = '#2e2622'; c.beginPath(); c.ellipse(w * (x + 0.19), h * y + w * 0.02, w * 0.06, w * 0.08, 0, 0, Math.PI * 2); c.fill();
+      c.fillRect(w * (x - 0.1), h * y + w * 0.12, w * 0.04, w * 0.08); c.fillRect(w * (x + 0.08), h * y + w * 0.12, w * 0.04, w * 0.08);
+    }
+  },
+  (c, w, h) => { // cloisonne enamel: deep blue with gold wire vines round red, turquoise and white flowers
+    c.fillStyle = '#1c3486'; c.fillRect(0, 0, w, h);
+    c.strokeStyle = '#e0b84a'; c.lineWidth = Math.max(2, w * 0.05);
+    c.beginPath(); c.moveTo(w * 0.5, 0); c.bezierCurveTo(w * 0.1, h * 0.25, w * 0.9, h * 0.5, w * 0.5, h); c.stroke();
+    for (const [x, y, c1] of [[0.3, 0.18, '#d8303a'], [0.72, 0.42, '#3ac0c0'], [0.32, 0.66, '#f4f0e6'], [0.7, 0.88, '#d8303a']]) {
+      c.fillStyle = '#e0b84a'; c.beginPath(); c.arc(w * x, h * y, w * 0.2, 0, Math.PI * 2); c.fill();
+      for (let k = 0; k < 5; k++) { const t = (k / 5) * Math.PI * 2; c.fillStyle = c1; c.beginPath(); c.arc(w * x + Math.cos(t) * w * 0.09, h * y + Math.sin(t) * w * 0.09, w * 0.075, 0, Math.PI * 2); c.fill(); }
+      c.fillStyle = '#f0c840'; c.beginPath(); c.arc(w * x, h * y, w * 0.05, 0, Math.PI * 2); c.fill();
+    }
+  },
+  (c, w, h) => { // Svan tower: the warm grey stone of the tower itself, slit windows, its slanting slate cap against the snow
+    c.fillStyle = '#9a8c76'; c.fillRect(0, 0, w, h);
+    c.fillStyle = '#f2f4f8'; c.fillRect(0, 0, w, h * 0.16);
+    c.fillStyle = '#4a4c58'; c.beginPath(); c.moveTo(0, h * 0.26); c.lineTo(0, h * 0.18); c.lineTo(w, h * 0.12); c.lineTo(w, h * 0.2); c.fill();
+    c.fillStyle = '#7a6e5c'; for (let y = h * 0.3; y < h; y += h * 0.09) for (let x = (y * 3) % (w * 0.3) - w * 0.1; x < w; x += w * 0.36) c.fillRect(x, y, w * 0.22, h * 0.03);
+    c.fillStyle = '#b4a68e'; for (let y = h * 0.34; y < h; y += h * 0.18) c.fillRect(w * 0.05, y, w * 0.18, h * 0.025);
+    c.fillStyle = '#2a221c'; for (const [x, y] of [[0.42, 0.34], [0.62, 0.58], [0.3, 0.8]]) c.fillRect(w * x, h * y, w * 0.09, h * 0.08);
+  },
+  (c, w, h) => { // a Tbilisi balcony: turquoise carved wood, white pointed arches above a row of turned spindles
+    c.fillStyle = '#2a9aa4'; c.fillRect(0, 0, w, h);
+    c.fillStyle = '#1e6a74'; c.fillRect(0, h * 0.5, w, h * 0.04);
+    c.fillStyle = '#f4f0e4';
+    for (let k = 0; k < 2; k++) { const y = h * (0.08 + k * 0.22); c.beginPath(); c.moveTo(w * 0.22, y + h * 0.16); c.lineTo(w * 0.22, y + h * 0.07); c.quadraticCurveTo(w * 0.22, y, w * 0.5, y - h * 0.02); c.quadraticCurveTo(w * 0.78, y, w * 0.78, y + h * 0.07); c.lineTo(w * 0.78, y + h * 0.16); c.lineTo(w * 0.64, y + h * 0.16); c.lineTo(w * 0.64, y + h * 0.08); c.lineTo(w * 0.36, y + h * 0.08); c.lineTo(w * 0.36, y + h * 0.16); c.fill(); }
+    c.fillRect(0, h * 0.58, w, h * 0.04); c.fillRect(0, h * 0.9, w, h * 0.04);
+    for (let x = w * 0.12; x < w; x += w * 0.26) { c.fillRect(x, h * 0.62, w * 0.1, h * 0.28); c.beginPath(); c.arc(x + w * 0.05, h * 0.76, w * 0.08, 0, Math.PI * 2); c.fill(); }
+  },
+  (c, w, h) => { // Sighnaghi roofs: terracotta tiles row on row, a narrow cream eave with little windows at the bottom
+    c.fillStyle = '#c84a2a'; c.fillRect(0, 0, w, h);
+    for (let y = h * 0.04, k = 0; y < h * 0.8; y += h * 0.075, k++) { c.fillStyle = '#962e1e'; c.fillRect(0, y, w, h * 0.022); c.fillStyle = '#e06a42'; for (let x = (k % 2) * w * 0.12; x < w; x += w * 0.24) c.fillRect(x, y + h * 0.03, w * 0.08, h * 0.02); }
+    c.fillStyle = '#f0dcb8'; c.fillRect(0, h * 0.84, w, h * 0.16);
+    c.fillStyle = '#5a2418'; c.fillRect(0, h * 0.82, w, h * 0.025);
+    c.fillStyle = '#3a3a48'; for (const x of [0.1, 0.6]) c.fillRect(w * x, h * 0.88, w * 0.22, h * 0.08);
+  },
+];
+// Postcard: "Greetings from GEORGIA", every letter a little Georgian scene, over a summer sky and green hills.
+function geoPostcard(ctx, W, H) { americaPostcard(ctx, W, H, 'GEORGIA', GEO_POSTCARD_SCENES, 22, 48, { hills: ['#9ab45a', '#5a9a4a'] }); }
+
+// Quba (Kuba) carpet: rows of Perepedil ram's-horn motifs in ivory, madder, saffron and green on dark indigo, with
+// rows of little stepped stars, goats and birds between them; an ivory border of slanting leaves and calyx cups.
+function azeKuba(ctx, W, H) {
+  const C = { indigo: '#1b2547', indigo2: '#243159', ivory: '#efe4ca', madder: '#a92f2b', saffron: '#dba33b', green: '#3d7550',
+    sky: '#6d97bd', walnut: '#3a2418', rose: '#cf7a5c' };
+  weavePicture(ctx, W, H, 128, Object.values(C), (x, cols, rows) => {
+    const F = (a, b, w, h, col) => { x.fillStyle = col; x.fillRect(a, b, w, h); };
+    const R = (o, col) => F(o, o, cols - 2 * o, rows - 2 * o, col);
+    // a band `depth` knots deep round the four sides `o` in, cut into a whole number of repeats per side: at(t, j, k, w, i)
+    // gets the knot's place t in the k-th repeat (w knots long), its depth j and its place i along the side
+    const band = (o, depth, P, at, corner) => {
+      for (const [len, map] of [[cols - 2 * o, (i, j) => [o + i, o + j]], [cols - 2 * o, (i, j) => [cols - 1 - o - i, rows - 1 - o - j]], [rows - 2 * o, (i, j) => [o + j, rows - 1 - o - i]], [rows - 2 * o, (i, j) => [cols - 1 - o - j, o + i]]]) {
+        const run = len - 2 * depth, { n, d } = evenSteps(run, P);
+        let k = 0;
+        for (let i = 0; i < run; i++) {
+          while (k < n - 1 && Math.round((k + 1) * d) <= i) k++;
+          const s = Math.round(k * d), w = Math.round((k + 1) * d) - s;
+          for (let j = 0; j < depth; j++) { const c = at(i - s, j, k, w, i); if (c) { const [a, b] = map(depth + i, j); F(a, b, 1, 1, c); } }
+        }
+      }
+      if (corner) for (const [a, b] of [[o, o], [cols - o - depth, o], [o, rows - o - depth], [cols - o - depth, rows - o - depth]]) corner(a, b);
+    };
+    let clip = null;
+    const used = new Uint8Array(cols * rows);
+    const spr = (art, ox, oy, map, flip) => art.forEach((r, j) => { for (let i = 0; i < r.length; i++) { const c = map[r[i]]; const a = ox + (flip ? r.length - 1 - i : i), b = oy + j; if (c && (!clip || clip(a, b))) { F(a, b, 1, 1, c); used[b * cols + a] = 1; } } });
+    const mir = (half) => half.map((r) => r + r.slice(0, -1).split('').reverse().join(''));
+
+    // ---- borders
+    R(0, C.walnut);
+    // outer guard: a barber-pole stripe
+    band(1, 3, 6, (t, j, k, w, i) => { const q = (((i + j) % 6) + 6) % 6; return q < 2 ? C.madder : q < 4 ? C.ivory : C.indigo; },
+      (a, b) => { F(a, b, 3, 3, C.madder); F(a + 1, b + 1, 1, 1, C.saffron); });
+    R(4, C.indigo);
+    R(5, C.ivory);
+    // main border: serrated leaves slanting across the band, a calyx cup in the bay on each side of every leaf
+    const CUP = ['o...o', 'oo.oo', '.ooo.', '..o..', '.ooo.'], CUP2 = ['.ooo.', '..o..', 'oo.oo', 'o...o'];
+    band(5, 11, 12, (t, j, k, w) => {
+      const tc = 1 + (9 - j), lc = [C.madder, C.indigo, C.green][k % 3];
+      if (j >= 1 && j <= 9 && (t === tc || t === tc + 1 || (t === tc - 1 && j % 2 === 1))) return lc;
+      const lt = t - (w - 5), lj = j - 6;
+      if (lt >= 0 && lt < 5 && lj >= 0 && lj < 5 && CUP[lj][lt] === 'o') return lj < 2 ? C.saffron : C.madder;
+      const ut = t, uj = j - 1;
+      if (ut >= 0 && ut < 5 && uj >= 0 && uj < 4 && CUP2[uj][ut] === 'o') return uj > 1 ? C.madder : C.indigo;
+      return null;
+    }, (a, b) => {
+      for (let v = 0; v < 11; v++) for (let u = 0; u < 11; u++) {
+        const du = Math.abs(u - 5), dv = Math.abs(v - 5), o = Math.max(du, dv, du + dv - 2);
+        const c = o <= 0 ? C.saffron : o <= 1 ? C.ivory : o <= 3 ? C.madder : o <= 4 ? C.indigo : null;
+        if (c) F(a + u, b + v, 1, 1, c);
+      }
+    });
+    R(16, C.indigo);
+    R(17, C.ivory);
+    // inner guard: a madder zigzag with saffron dots in its bays
+    band(17, 3, 4, (t, j, k, w, i) => { const q = ((i % 4) + 4) % 4, z = [0, 1, 2, 1][q]; return j === z ? C.madder : (q === 0 && j === 2) || (q === 2 && j === 0) ? C.saffron : null; },
+      (a, b) => { F(a, b, 3, 3, C.madder); F(a + 1, b + 1, 1, 1, C.ivory); });
+    R(20, C.indigo);
+
+    // ---- field: dark indigo with soft abrash
+    const fx = 21, fy = 21, fw = cols - 42, fh = rows - 42;
+    F(fx, fy, fw, fh, C.indigo);
+    for (const j of [3, 4, 17, 31, 32, 50, 64]) if (j < fh) F(fx, fy + j, fw, 1, C.indigo2);
+    clip = (a, b) => a >= fx && a < fx + fw && b >= fy && b < fy + fh;
+    // Perepedil: two square hooks curling out over a stepped body like a ram's horns, on a little cup-shaped foot
+    const PERE = mir([
+      '.oooo.....',
+      'o....o....',
+      'o.oo.o....',
+      'o..o.o....',
+      '.oo..o....',
+      '.....oo...',
+      '......oo..',
+      '.......ooo',
+      '......oooa',
+      '.....oooaa',
+      '..ooooooab',
+      '..o...ooaa',
+      '..oo...ooa',
+      '........oo',
+      '.........o',
+      '.....o...o',
+      '.....ooooo',
+    ]);
+    const STAR = ['...o...', '..ooo..', 'ooooooo', '.ooaoo.', 'ooooooo', '..ooo..', '...o...'];
+    const GOAT = ['.....o.o', 'o....ooo', '.oooooo.', '.ooooo..', '.o...o..', '.o...o..'];
+    const BIRD = ['....oo.', 'o..oooa', 'ooooo..', '.oooo..', '..o.o..'];
+    const LOZ = ['..o..', '.ooo.', 'oo.oo', '.ooo.', '..o..', '.....', '..o..'];
+    const schemes = [[C.ivory, C.madder, C.saffron], [C.saffron, C.madder, C.indigo], [C.madder, C.saffron, C.ivory], [C.green, C.ivory, C.madder],
+      [C.ivory, C.green, C.saffron], [C.sky, C.ivory, C.madder]];
+    const PH = 17, SH = 7, gap = (fh - 3 * PH - 2 * SH) / 6;
+    const rowY = [gap, 2 * gap + PH, 3 * gap + PH + SH, 4 * gap + 2 * PH + SH, 5 * gap + 2 * PH + 2 * SH].map((v) => Math.round(fy + v));
+    const { n, d } = evenSteps(fw, 23);
+    let m = 0;
+    [0, 2, 4].forEach((r, ri) => {
+      const off = ri === 1 ? 0 : 0.5;
+      for (let k = 0; k < n + (off ? 0 : 1); k++) {
+        const cx = Math.round(fx + (k + off) * d), s = schemes[(m++ + ri * 2) % schemes.length];
+        spr(PERE, cx - 9, rowY[r], { o: s[0], a: s[1], b: s[2] });
+        // between the motifs: a little lozenge on a stem
+        const lx = Math.round(fx + (k + off + 0.5) * d);
+        if (lx < fx + fw - 2) spr(LOZ, lx - 2, rowY[r] + 4, { o: [C.rose, C.sky, C.saffron][(k + ri) % 3] });
+      }
+    });
+    [1, 3].forEach((r, ri) => {
+      for (let k = 0; k <= 2 * n; k++) {
+        const cx = Math.round(fx + (k * d) / 2), y = rowY[r], kind = (k + ri * 2) % 4;
+        if (kind === 0) spr(STAR, cx - 3, y, { o: [C.saffron, C.ivory][ri], a: C.madder });
+        else if (kind === 1) spr(GOAT, cx - 4, y + 1, { o: [C.ivory, C.rose][ri] }, k > n);
+        else if (kind === 2) spr(STAR, cx - 3, y, { o: [C.green, C.sky][ri], a: C.ivory });
+        else spr(BIRD, cx - 3, y + 1, { o: [C.madder, C.saffron][ri], a: C.saffron }, k > n);
+      }
+    });
+    // little dots of colour wherever the field is still empty
+    const R0 = rng(311), free = (a, b, r) => { for (let v = -r; v <= r; v++) for (let u = -r; u <= r; u++) if (!clip(a + u, b + v) || used[(b + v) * cols + a + u]) return false; return true; };
+    for (let b = fy + 2; b < fy + fh - 2; b += 3) for (let a = fx + 2 + (b % 2) * 2; a < fx + fw - 2; a += 4) {
+      if (!free(a, b, 2) || R0() < 0.35) continue;
+      const c = [C.ivory, C.saffron, C.rose, C.sky][Math.floor(R0() * 4)];
+      F(a, b, 1, 1, c); used[b * cols + a] = 1;
+    }
+    clip = null;
+  });
+}
+
+// Shirvan carpet: four hooked, stepped octagonal medallions in a column down the length of an ivory field, each with
+// an inner octagon, a hooked diamond and little goats; tiny animals, birds, combs and stars scattered all round, and
+// several narrow borders: dots, a zigzag vine, a band of small octagons and a reciprocal sawtooth.
+function azeShirvan(ctx, W, H) {
+  const C = { ivory: '#f0e6cf', ivory2: '#e8dabd', madder: '#a3302c', rose: '#d6896b', indigo: '#1d2850', blue: '#4d77ab', green: '#3f7a55',
+    saffron: '#d8a13b', walnut: '#3a2417' };
+  weavePicture(ctx, W, H, 130, Object.values(C), (x, cols, rows) => {
+    const F = (a, b, w, h, col) => { x.fillStyle = col; x.fillRect(a, b, w, h); };
+    const R = (o, col) => F(o, o, cols - 2 * o, rows - 2 * o, col);
+    const band = (o, depth, P, at, corner) => {
+      for (const [len, map] of [[cols - 2 * o, (i, j) => [o + i, o + j]], [cols - 2 * o, (i, j) => [cols - 1 - o - i, rows - 1 - o - j]], [rows - 2 * o, (i, j) => [o + j, rows - 1 - o - i]], [rows - 2 * o, (i, j) => [cols - 1 - o - j, o + i]]]) {
+        const run = len - 2 * depth, { n, d } = evenSteps(run, P);
+        let k = 0;
+        for (let i = 0; i < run; i++) {
+          while (k < n - 1 && Math.round((k + 1) * d) <= i) k++;
+          const s = Math.round(k * d), w = Math.round((k + 1) * d) - s;
+          for (let j = 0; j < depth; j++) { const c = at(i - s, j, k, w, i); if (c) { const [a, b] = map(depth + i, j); F(a, b, 1, 1, c); } }
+        }
+      }
+      if (corner) for (const [a, b] of [[o, o], [cols - o - depth, o], [o, rows - o - depth], [cols - o - depth, rows - o - depth]]) corner(a, b);
+    };
+    const used = new Uint8Array(cols * rows);
+    const K = (a, b, col) => { F(a, b, 1, 1, col); used[b * cols + a] = 1; };
+    const spr = (art, ox, oy, map, flip) => art.forEach((r, j) => { for (let i = 0; i < r.length; i++) { const c = map[r[i]]; if (c) K(ox + (flip ? r.length - 1 - i : i), oy + j, c); } });
+
+    // ---- borders
+    R(0, C.walnut);
+    R(1, C.madder);
+    band(1, 3, 4, (t, j, k, w) => (j === 1 && t === (w >> 1) ? C.ivory : null), (a, b) => F(a + 1, b + 1, 1, 1, C.saffron));
+    R(4, C.indigo);
+    R(5, C.ivory);
+    // a blue zigzag vine with a madder bud in every bay
+    band(5, 4, 4, (t, j, k, w, i) => { const q = ((i % 6) + 6) % 6, z = [0, 1, 2, 3, 2, 1][q]; return j === z ? C.blue : (q === 0 && j === 3) || (q === 3 && j === 0) ? C.madder : null; },
+      (a, b) => { F(a + 1, b + 1, 2, 2, C.madder); });
+    R(9, C.indigo);
+    // main border: small stepped octagons in turn madder, saffron, green and ivory, with two-knot diamonds between
+    const OCT = ['..ooo..', '.ooooo.', 'ooaaaoo', 'ooaaaoo', 'ooaaaoo', '.ooooo.', '..ooo..'];
+    band(9, 9, 10, (t, j, k, w) => {
+      const c0 = Math.round((w - 7) / 2), u = t - c0, v = j - 1;
+      const sc = [[C.madder, C.ivory], [C.saffron, C.madder], [C.green, C.ivory], [C.ivory, C.blue]][k % 4];
+      if (u >= 0 && u < 7 && v >= 0 && v < 7) { const ch = OCT[v][u]; return ch === 'o' ? sc[0] : ch === 'a' ? sc[1] : null; }
+      if ((t === 0 || t === w - 1) && (j === 4) && w > 8) return C.rose;
+      return null;
+    }, (a, b) => {
+      for (let v = 0; v < 9; v++) for (let u = 0; u < 9; u++) { const du = Math.abs(u - 4), dv = Math.abs(v - 4), o = Math.max(du, dv, du + dv - 1);
+        const c = o === 0 ? C.saffron : o <= 1 ? C.ivory : o <= 3 ? C.madder : null; if (c) F(a + u, b + v, 1, 1, c); }
+    });
+    R(18, C.ivory);
+    // a reciprocal sawtooth: madder teeth against ivory
+    band(18, 4, 6, (t, j, k, w, i) => { const q = ((i % 6) + 6) % 6, h = [0, 1, 2, 3, 2, 1][q]; return j <= h - (j === 0 ? 0 : 0) && j < 3 ? C.madder : null; },
+      (a, b) => F(a, b, 4, 4, C.madder));
+    R(22, C.indigo);
+
+    // ---- field: ivory with a soft abrash
+    const fx = 23, fy = 23, fw = cols - 46, fh = rows - 46, cy = fy + Math.floor(fh / 2);
+    F(fx, fy, fw, fh, C.ivory);
+    for (let a = fx; a < fx + fw; a++) if ([17, 18, 19, 88, 89, 133, 134].includes(a - fx)) F(a, fy, 1, fh, C.ivory2);
+    const inF = (a, b) => a >= fx && a < fx + fw && b >= fy && b < fy + fh;
+    // ---- the medallions
+    const GOAT = ['....o.', 'o...oo', '.oooo.', '.oooo.', '.o..o.'];
+    const STAR = ['..o..', '.ooo.', 'ooaoo', '.ooo.', '..o..'];
+    const A = 15, B = 25, S = 31;
+    const oct = (U, V, a, b, s) => Math.max(U - a, V - b, U + V - s);
+    const schemes = [
+      { body: C.madder, edge: C.indigo, inner: C.ivory, dia: [C.indigo, C.saffron, C.madder], acc: C.saffron, anim: C.indigo },
+      { body: C.indigo, edge: C.walnut, inner: C.saffron, dia: [C.madder, C.ivory, C.indigo], acc: C.rose, anim: C.madder },
+      { body: C.green, edge: C.indigo, inner: C.ivory, dia: [C.madder, C.saffron, C.indigo], acc: C.ivory, anim: C.madder },
+      { body: C.blue, edge: C.indigo, inner: C.rose, dia: [C.indigo, C.ivory, C.madder], acc: C.ivory, anim: C.indigo },
+    ];
+    const meds = [0, 1, 2, 3].map((k) => Math.round(fx + ((k + 0.5) * fw) / 4));
+    meds.forEach((cx, k) => {
+      const sc = schemes[[0, 1, 2, 1][k] === 1 && k === 3 ? 3 : k];
+      for (let dv = -B - 3; dv <= B + 3; dv++) for (let du = -A - 3; du <= A + 3; du++) {
+        const U = Math.abs(du), V = Math.abs(dv), o = oct(U, V, A, B, S);
+        let c = null;
+        if (o === 0) c = sc.edge;
+        else if (o < 0 && o >= -4) c = o === -2 && (U + V) % 3 === 0 ? sc.acc : sc.body;
+        else if (o === -5) c = sc.edge;
+        else if (o < -5) {
+          c = sc.inner;
+          const dd = U + V;
+          if (dd <= 7) c = dd === 7 ? sc.dia[0] : dd >= 5 ? sc.dia[1] : dd >= 3 ? sc.dia[2] : dd >= 1 ? sc.dia[1] : sc.dia[0];
+          // little hooks off the top and bottom of the diamond
+          if (U === 1 && (V === 8 || V === 9)) c = sc.dia[0];
+          if (U === 2 && V === 9) c = sc.dia[0];
+        } else if (o === 1 || o === 2) {
+          // latch hooks round the outline
+          if (U - A === o && V <= S - A - 1) { if (V % 4 === 1 || (o === 2 && V % 4 === 2)) c = sc.edge; }
+          else if (V - B === o && U <= S - B - 1) { if (U % 4 === 1 || (o === 2 && U % 4 === 2)) c = sc.edge; }
+          else if (U - A < o && V - B < o) { const V0 = V; if (V0 % 3 === 0 || (o === 2 && V0 % 3 === 1 && (U + V - S === 2))) c = (V % 3 === 0 || V % 3 === 1) && U + V - S === o ? sc.edge : null; }
+        }
+        if (c) K(cx + du, cy + dv, c);
+      }
+      // goats facing each other above and below the diamond, a star beyond them
+      for (const sy of [-1, 1]) {
+        spr(GOAT, cx - 7, cy + sy * 14 - 2, { o: sc.anim });
+        spr(GOAT, cx + 2, cy + sy * 14 - 2, { o: sc.anim }, true);
+        spr(STAR, cx - 2, cy + sy * 20 - 2, { o: sc.dia[0], a: sc.acc });
+      }
+    });
+    // ---- tiny motifs scattered over the rest of the field
+    const ART = [
+      ['....o.', 'o...oo', '.oooo.', '.oooo.', '.o..o.'],
+      ['.oo..', 'oooo.', '.oooo', '..ooo', '..o.o'],
+      ['...oo', '..ooo', 'oooo.', '.ooo.', '..o..'],
+      ['..o..', '.ooo.', 'ooaoo', '.ooo.', '..o..'],
+      ['.o.o.', 'ooooo', '.ooo.', '..o..'],
+      ['.ooo.', 'ooooo', 'ooaoo', 'ooooo', '.ooo.'],
+      ['oo', 'oo'],
+    ];
+    const cols2 = [C.madder, C.indigo, C.blue, C.green, C.saffron, C.walnut, C.rose];
+    const R0 = rng(2207);
+    const free = (a, b, w, h) => { for (let v = -1; v <= h; v++) for (let u = -1; u <= w; u++) if (!inF(a + u, b + v) || used[(b + v) * cols + a + u]) return false; return true; };
+    for (let pass = 0; pass < 2; pass++) for (let b = fy + 1; b < fy + fh - 3; b += 6) for (let a = fx + 1 + ((b * 7) % 5); a < fx + fw - 3; a += 8) {
+      const kind = pass ? (R0() < 0.6 ? 6 : 3) : Math.floor(R0() * 6), art = ART[kind], w = art[0].length, h = art.length;
+      const px = a + Math.floor(R0() * 4), py = b + Math.floor(R0() * 3);
+      if (!free(px, py, w, h)) continue;
+      const c = cols2[Math.floor(R0() * cols2.length)];
+      spr(art, px, py, { o: c, a: c === C.saffron ? C.madder : C.saffron }, R0() < 0.5);
+    }
+  });
+}
+
+// Ganja carpet: a bold, coarse village weave with broad diagonal stripes of madder, gold, indigo, ivory, green and sky,
+// each with a file of small hooked diamonds, and a big border of latch-hooked lozenges.
+function azeGanja(ctx, W, H) {
+  const C = { madder: '#b5362c', indigo: '#22306a', gold: '#e3ab3a', ivory: '#f1e5c9', green: '#4f8a4a', sky: '#6ca2cc', brown: '#4f281a', rose: '#e08a68' };
+  weavePicture(ctx, W, H, 92, Object.values(C), (x, cols, rows) => {
+    const F = (a, b, w, h, col) => { x.fillStyle = col; x.fillRect(a, b, w, h); };
+    const R = (o, col) => F(o, o, cols - 2 * o, rows - 2 * o, col);
+    const band = (o, depth, P, at, corner) => {
+      for (const [len, map] of [[cols - 2 * o, (i, j) => [o + i, o + j]], [cols - 2 * o, (i, j) => [cols - 1 - o - i, rows - 1 - o - j]], [rows - 2 * o, (i, j) => [o + j, rows - 1 - o - i]], [rows - 2 * o, (i, j) => [cols - 1 - o - j, o + i]]]) {
+        const run = len - 2 * depth, { n, d } = evenSteps(run, P);
+        let k = 0;
+        for (let i = 0; i < run; i++) {
+          while (k < n - 1 && Math.round((k + 1) * d) <= i) k++;
+          const s = Math.round(k * d), w = Math.round((k + 1) * d) - s;
+          for (let j = 0; j < depth; j++) { const c = at(i - s, j, k, w, i); if (c) { const [a, b] = map(depth + i, j); F(a, b, 1, 1, c); } }
+        }
+      }
+      if (corner) for (const [a, b] of [[o, o], [cols - o - depth, o], [o, rows - o - depth], [cols - o - depth, rows - o - depth]]) corner(a, b);
+    };
+    // ---- borders
+    R(0, C.brown);
+    R(1, C.ivory);
+    band(1, 3, 4, (t, j, k, w, i) => (j === 1 && ((i % 4) + 4) % 4 < 2 ? C.madder : null), (a, b) => F(a + 1, b + 1, 1, 1, C.indigo));
+    R(4, C.brown);
+    R(5, C.gold);
+    // main border: big latch-hooked lozenges, madder and indigo in turn, each with an arm and ram's-horn hooks at both tips
+    const LOZ = [
+      '.......o.......',
+      '.oo...ooo...oo.',
+      'o..o.ooaoo.o..o',
+      'o...ooaaaoo...o',
+      'oooooaabaaooooo',
+      'o...ooaaaoo...o',
+      'o..o.ooaoo.o..o',
+      '.oo...ooo...oo.',
+      '.......o.......',
+    ];
+    band(5, 11, 19, (t, j, k, w) => {
+      const u = t - Math.round((w - 15) / 2), v = j - 1;
+      const sc = k % 2 ? [C.indigo, C.sky, C.ivory] : [C.madder, C.ivory, C.indigo];
+      if (u >= 0 && u < 15 && v >= 0 && v < 9) { const ch = LOZ[v][u]; if (ch !== '.') return ch === 'o' ? sc[0] : ch === 'a' ? sc[1] : sc[2]; }
+      if ((t === 0 || t === w - 1) && j >= 4 && j <= 6) return C.green;
+      return null;
+    }, (a, b) => {
+      for (let v = 0; v < 11; v++) for (let u = 0; u < 11; u++) { const du = Math.abs(u - 5), dv = Math.abs(v - 5), o = du + dv;
+        const c = o <= 1 ? C.gold : o <= 3 ? C.madder : o <= 4 ? C.ivory : o <= 5 ? C.indigo : null; if (c) F(a + u, b + v, 1, 1, c); }
+    });
+    R(16, C.brown);
+
+    // ---- field: diagonal stripes, each with a file of hooked diamonds
+    const fx = 17, fy = 17, fw = cols - 34, fh = rows - 34, BW = 15;
+    const stripe = [[C.madder, C.ivory, C.gold], [C.gold, C.madder, C.indigo], [C.indigo, C.gold, C.ivory], [C.ivory, C.indigo, C.madder],
+      [C.green, C.ivory, C.gold], [C.sky, C.indigo, C.ivory], [C.rose, C.indigo, C.ivory]];
+    const off = Math.round(((fw + fh) % BW) / 2);
+    const bandOf = (a, b) => Math.floor((a - fx + b - fy + off) / BW);
+    for (let b = fy; b < fy + fh; b++) for (let a = fx; a < fx + fw; a++) {
+      const q = a - fx + b - fy + off, bi = Math.floor(q / BW), r = q - bi * BW;
+      F(a, b, 1, 1, r === 0 ? C.brown : stripe[((bi % 7) + 7) % 7][0]);
+    }
+    // hooked diamond: an outlined lozenge with a heart, and a hook out of the top and bottom
+    const HD = ['...o.o...', '....o....', '...ooo...', '..oo.oo..', '.oo.a.oo.', '..oo.oo..', '...ooo...', '....o....', '...o.o...'];
+    const nb = Math.ceil((fw + fh) / BW) + 1;
+    for (let bi = 0; bi < nb; bi++) {
+      const sc = stripe[bi % 7], qc = bi * BW + BW / 2 - off;
+      // centre line of the stripe: a - fx + b - fy = qc; step along it two knots at a time in (+1, -1)
+      for (let s = -60; s < 200; s += 13) {
+        const a0 = Math.round(fx + qc / 2 + s / 2), b0 = Math.round(fy + qc / 2 - s / 2);
+        HD.forEach((r, j) => { for (let i = 0; i < 9; i++) { const ch = r[i]; if (ch === '.') continue; const a = a0 - 4 + i, b = b0 - 4 + j;
+          if (a < fx || a >= fx + fw || b < fy || b >= fy + fh || bandOf(a, b) !== bi) continue; F(a, b, 1, 1, ch === 'o' ? sc[1] : sc[2]); } });
+        const da = Math.round(fx + qc / 2 + (s + 6.5) / 2), db = Math.round(fy + qc / 2 - (s + 6.5) / 2);
+        if (da >= fx && da < fx + fw && db >= fy && db < fy + fh && bandOf(da, db) === bi) F(da, db, 1, 1, sc[2]);
+      }
+    }
+  });
+}
+
+// Shebeke of Sheki: a walnut window frame of rectangular panels, each a lattice of small wooden pieces fitted without
+// nails into eight-pointed stars inside octagons, with little squares between them, every piece glazed with ruby,
+// emerald, cobalt, amber or clear glass glowing as if lit from behind; a round wooden boss pins each meeting of bars.
+function azeShebeke(ctx, W, H) {
+  const C = { wood: '#2b1a12', wood2: '#5a3820', wood3: '#8a5a32', ruby: '#a3182a', ruby2: '#e0485a', emerald: '#1e7a4e', emerald2: '#4fc27e',
+    cobalt: '#1f3c9a', cobalt2: '#4f7fe0', amber: '#d08a1a', amber2: '#f6c858', clear: '#b9cfc8', clear2: '#eef4e6' };
+  const LIGHT = { [C.ruby]: C.ruby2, [C.emerald]: C.emerald2, [C.cobalt]: C.cobalt2, [C.amber]: C.amber2, [C.clear]: C.clear2 };
+  weavePicture(ctx, W, H, 150, Object.values(C), (x, cols, rows) => {
+    const F = (a, b, w, h, col) => { x.fillStyle = col; x.fillRect(a, b, w, h); };
+    const N = cols * rows, id = new Int32Array(N).fill(-1), glass = new Array(N);
+    // one panel of lattice, its octagons `T` knots apart, centred on the panel (shifted by half a repeat when `half`)
+    let nextId = 1;
+    const panel = (px, py, pw, ph, T, scheme, half) => {
+      const a = T / 2, R1 = a / Math.SQRT2, q2 = a * 0.58, ox = px + pw / 2 + (half ? T / 2 : 0), oy = py + ph / 2;
+      const base = nextId; nextId += 1e8;
+      for (let b = py; b < py + ph; b++) for (let c = px; c < px + pw; c++) {
+        const u0 = c + 0.5 - ox, v0 = b + 0.5 - oy, ci = Math.round(u0 / T), cj = Math.round(v0 / T), u = u0 - ci * T, v = v0 - cj * T;
+        const au = Math.abs(u), av = Math.abs(v), ang = Math.atan2(v, u), cell = (ci + 50) * 100 + (cj + 50);
+        let reg, col;
+        const odd = ((ci + cj) % 2 + 2) % 2;
+        if (au + av > a * Math.SQRT2) {
+          // the little square of glass between four octagons
+          const sx = Math.sign(u), sy = Math.sign(v), du = Math.abs(u - sx * a), dv = Math.abs(v - sy * a);
+          // where four octagons meet, the bars are pinned by a round wooden boss in a diamond of glass
+          const boss = du * du + dv * dv <= (a * 0.25) ** 2;
+          // keyed by the meeting point itself, so the four quarters round it are one piece of glass
+          reg = 1000 + (boss ? 1 : 0);
+          col = boss ? 'boss' : scheme.sq;
+          const i = b * cols + c;
+          id[i] = base + ((2 * ci + sx + 200) * 1000 + (2 * cj + sy + 200)) * 64 + reg; glass[i] = col;
+          continue;
+        } else {
+          const sqA = Math.max(au, av) <= R1, sqB = au + av <= a;
+          const inA = Math.max(au, av) <= q2 / Math.SQRT2, inB = au + av <= q2;
+          if (inA && inB) { reg = 1; col = scheme.core; }
+          else if (inA || inB) { reg = 10 + ((Math.round(ang / (Math.PI / 4)) % 8) + 8) % 8; col = scheme.inner; }
+          else if (sqA && sqB) { reg = 2; col = scheme.ring; }
+          else if (sqA || sqB) { const k = ((Math.round(ang / (Math.PI / 4)) % 8) + 8) % 8; reg = 20 + k; col = k % 2 ? scheme.pt2 : scheme.pt; }
+          else { const k = ((Math.floor(ang / (Math.PI / 4)) % 8) + 8) % 8; reg = 30 + k; col = (k + odd) % 2 ? scheme.kite2 : scheme.kite; }
+        }
+        const i = b * cols + c;
+        id[i] = base + cell * 64 + reg; glass[i] = col;
+      }
+    };
+    // ---- the frame: dark walnut with a carved band of little lozenges
+    F(0, 0, cols, rows, C.wood);
+    F(2, 2, cols - 4, rows - 4, C.wood2);
+    const carve = (len, put) => { const { n, d } = evenSteps(len, 6); for (let k = 0; k < n; k++) put(Math.round((k + 0.5) * d)); };
+    const lozenge = (cx, cy) => { F(cx - 1, cy - 1, 2, 2, C.wood3); F(cx, cy, 1, 1, C.wood); };
+    carve(cols - 10, (t) => { lozenge(5 + t, 5); lozenge(5 + t, rows - 6); });
+    carve(rows - 10, (t) => { lozenge(5, 5 + t); lozenge(cols - 6, 5 + t); });
+    F(8, 8, cols - 16, rows - 16, C.wood);
+    // ---- panels: a row of four low transom panels over three tall ones
+    const ix = 9, iy = 9, iw = cols - 18, ih = rows - 18, bar = 3, th = 26;
+    const lower = { y: iy + th + bar, h: ih - th - bar };
+    const S1 = { core: C.clear, inner: C.ruby, ring: C.amber, pt: C.amber, pt2: C.amber, kite: C.cobalt, kite2: C.emerald, sq: C.ruby, sqIn: C.clear };
+    const S2 = { core: C.amber, inner: C.cobalt, ring: C.ruby, pt: C.ruby, pt2: C.ruby, kite: C.emerald, kite2: C.amber, sq: C.cobalt, sqIn: C.amber };
+    const S3 = { core: C.amber, inner: C.ruby, ring: C.emerald, pt: C.emerald, pt2: C.emerald, kite: C.cobalt, kite2: C.ruby, sq: C.amber, sqIn: C.clear };
+    const pws = (iw - 2 * bar) / 3;
+    for (let k = 0; k < 3; k++) {
+      const px = Math.round(ix + k * (pws + bar)), pw = Math.round(ix + (k + 1) * (pws + bar) - bar) - px;
+      panel(px, lower.y, pw, lower.h, lower.h / 3, k === 1 ? S1 : S2, false);
+    }
+    const tws = (iw - 3 * bar) / 4;
+    for (let k = 0; k < 4; k++) {
+      const px = Math.round(ix + k * (tws + bar)), pw = Math.round(ix + (k + 1) * (tws + bar) - bar) - px;
+      panel(px, iy, pw, th, th, S3, false);
+    }
+    // ---- paint: wood strips wherever two pieces meet, glass lit brighter away from its strips
+    for (let b = 0; b < rows; b++) for (let c = 0; c < cols; c++) {
+      const i = b * cols + c; if (id[i] < 0) continue;
+      const same = (dc, db) => { const cc = c + dc, bb = b + db; return cc >= 0 && bb >= 0 && cc < cols && bb < rows && id[bb * cols + cc] === id[i]; };
+      if (!same(1, 0) || !same(0, 1)) { F(c, b, 1, 1, C.wood); continue; }
+      if (glass[i] === 'boss') { F(c, b, 1, 1, !same(-1, 0) || !same(0, -1) ? C.wood : !same(-2, 0) || !same(0, -2) ? C.wood3 : C.wood2); continue; }
+      const deep = same(-1, 0) && same(0, -1) && same(1, 1) && same(-1, -1) && same(2, 0) && same(0, 2);
+      F(c, b, 1, 1, deep ? LIGHT[glass[i]] : glass[i]);
+    }
+    // the bars between the panels catch a little light along their top and left edges
+    for (let b = 0; b < rows; b++) for (let c = 0; c < cols; c++) {
+      const i = b * cols + c; if (id[i] >= 0 || c < 8 || b < 8 || c >= cols - 8 || b >= rows - 8) continue;
+      const nb = (dc, db) => { const cc = c + dc, bb = b + db; return cc >= 0 && bb >= 0 && cc < cols && bb < rows && id[bb * cols + cc] < 0; };
+      F(c, b, 1, 1, nb(0, -1) && nb(-1, 0) && (!nb(0, 1) || !nb(1, 0)) ? C.wood : !nb(0, -1) || !nb(-1, 0) ? C.wood : C.wood2);
+    }
+  });
+}
+
+// Kelaghayi: the Azerbaijani silk headscarf. A deep saffron silk block-printed with small solid ruby boteh drops in a grid,
+// inside a wide black printed border of larger boteh on a ruby vine, with a soft sheen of light across the silk.
+function azeKelaghayi(ctx, W, H) {
+  const C = { saffron: '#d6951c', ruby: '#97202b', black: '#1c1517', cream: '#f1d48c', dark: '#4e1216', gold: '#e8b648' };
+  weavePicture(ctx, W, H, 128, Object.values(C), (x, cols, rows) => {
+    const F = (a, b, w, h, col) => { x.fillStyle = col; x.fillRect(a, b, w, h); };
+    const ink = (col, f) => sweInk(x, col, f);
+    // a boteh: a round drop whose tip bends over to one side, `r` knots round, standing up (ang 0)
+    const boteh = (c, px, py, r, ang, flip) => {
+      c.save(); c.translate(px, py); c.rotate(ang); c.scale(flip ? -1 : 1, 1);
+      c.beginPath(); c.moveTo(0, r);
+      c.bezierCurveTo(-r * 1.4, r, -r * 1.4, -r * 1.0, 0, -r * 1.1);
+      c.bezierCurveTo(r * 0.5, -r * 1.15, r * 0.5, -r * 1.9, -r * 0.4, -r * 2.4);
+      c.bezierCurveTo(r * 1.6, -r * 2.3, r * 1.45, r * 0.95, 0, r);
+      c.fill(); c.restore();
+    };
+    const B = 24;                                // border depth
+    F(0, 0, cols, rows, C.ruby);
+    F(2, 2, cols - 4, rows - 4, C.black);
+    F(B - 2, B - 2, cols - 2 * B + 4, rows - 2 * B + 4, C.ruby);
+    F(B, B, cols - 2 * B, rows - 2 * B, C.saffron);
+    // little printed dots along both edges of the border
+    for (const o of [4, B - 4]) {
+      const { n: nx, d: dx } = evenSteps(cols - 2 * o - 1, 3), { n: ny, d: dy } = evenSteps(rows - 2 * o - 1, 3);
+      for (let k = 0; k <= nx; k++) { F(Math.round(o + k * dx), o, 1, 1, C.gold); F(Math.round(o + k * dx), rows - 1 - o, 1, 1, C.gold); }
+      for (let k = 0; k <= ny; k++) { F(o, Math.round(o + k * dy), 1, 1, C.gold); F(cols - 1 - o, Math.round(o + k * dy), 1, 1, C.gold); }
+    }
+    // ---- border: a ruby vine waving round the scarf with a large boteh in every bay, leaning in turn
+    const o = 6, D = B - 2 * o;                   // the band between the dotted lines, in strip coordinates 0..D
+    const sides = [[cols - 2 * o, [1, 0, 0, 1, o, o]], [cols - 2 * o, [-1, 0, 0, -1, cols - o, rows - o]], [rows - 2 * o, [0, 1, -1, 0, cols - o, o]], [rows - 2 * o, [0, -1, 1, 0, o, rows - o]]];
+    const strip = (fill) => (c) => { for (const [len, m] of sides) { const run = len - 2 * D, { n, d } = evenSteps(run, 17);
+      c.save(); c.transform(...m); c.beginPath(); c.rect(D, -1, run, D + 2); c.clip(); fill(c, n, d); c.restore(); } };
+    const wy = (t, d) => D / 2 + 3.4 * Math.cos((t / d) * Math.PI * 2);
+    const bot = (k, d) => { const t = (k + 0.5) * d, up = k % 2 ? 1 : -1; return [D + t - 1.5, D / 2 + up * 2.4, up]; };
+    ink(C.ruby, strip((c, n, d) => {
+      c.lineWidth = 1; c.beginPath(); for (let t = -2; t <= n * d + 2; t += 0.5) { const px = D + t, py = wy(t, d); t < -1.5 ? c.moveTo(px, py) : c.lineTo(px, py); } c.stroke();
+      // a leaf on each side of every crest
+      for (let k = 0; k <= n; k++) { const t = k * d, py = wy(t, d), s = k % 2 ? 1 : -1;
+        c.beginPath(); c.ellipse(D + t + 2.2, py - s * 1.5, 2.2, 0.9, s * -0.6, 0, Math.PI * 2); c.fill(); }
+    }));
+    ink(C.gold, strip((c, n, d) => { for (let k = 0; k < n; k++) { const [px, py, up] = bot(k, d); boteh(c, px, py, 2.9, Math.PI / 2 + up * 0.25, up > 0); } }));
+    // two ruby seeds down the middle of each
+    ink(C.ruby, strip((c, n, d) => { for (let k = 0; k < n; k++) { const [px, py, up] = bot(k, d); c.fillRect(Math.round(px - 0.5), Math.round(py - 0.5), 1, 1); c.fillRect(Math.round(px + 1.5), Math.round(py - 0.5 - up * 0.6), 1, 1); } }));
+    // corners: a round flower of eight petals
+    for (const [cx, cy] of [[o + D / 2, o + D / 2], [cols - o - D / 2, o + D / 2], [o + D / 2, rows - o - D / 2], [cols - o - D / 2, rows - o - D / 2]]) {
+      ink(C.gold, (c) => { for (let k = 0; k < 8; k++) { const a = (k * Math.PI) / 4; c.beginPath(); c.arc(cx + Math.cos(a) * 3.2, cy + Math.sin(a) * 3.2, 1.7, 0, Math.PI * 2); c.fill(); } });
+      ink(C.ruby, (c) => { c.beginPath(); c.arc(cx, cy, 2.4, 0, Math.PI * 2); c.fill(); });
+      ink(C.cream, (c) => c.fillRect(Math.floor(cx - 0.5), Math.floor(cy - 0.5), 2, 2));
+    }
+    // ---- field: small boteh in a half-drop grid, all leaning the same way, each with a saffron eye and a dark heart
+    const fx = B, fy = B, fw = cols - 2 * B, fh = rows - 2 * B;
+    const { n: nx, d: sx } = evenSteps(fw, 14), { n: ny, d: sy } = evenSteps(fh, 13);
+    const spots = [];
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) spots.push([fx + (i + 0.5 + (j % 2 ? 0.25 : -0.25)) * sx, fy + (j + 0.66) * sy]);
+    ink(C.ruby, (c) => { c.beginPath(); c.rect(fx + 1, fy + 1, fw - 2, fh - 2); c.clip(); for (const [px, py] of spots) boteh(c, px, py, 2.9, 0.3, false); });
+    ink(C.dark, (c) => { for (const [px, py] of spots) c.fillRect(Math.round(px - 0.6), Math.round(py - 0.4), 1, 1); });
+    // a tiny ruby dot between every four
+    for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) { const px = Math.round(fx + (i + (j % 2 ? 0.25 : -0.25)) * sx + sx * 0.0), py = Math.round(fy + j * sy + 1);
+      if (px > fx + 1 && px < fx + fw - 2 && py > fy + 1 && py < fy + fh - 2) F(px, py, 1, 1, C.ruby); }
+  });
+  // the silk's sheen: broad soft bands of light lying diagonally across the scarf
+  ctx.save(); ctx.globalCompositeOperation = 'soft-light';
+  const g = ctx.createLinearGradient(0, 0, W, H * 1.3);
+  for (const [t, a] of [[0, 0], [0.18, 0.28], [0.3, 0], [0.48, -0.22], [0.62, 0.34], [0.74, 0], [0.9, -0.18], [1, 0]]) g.addColorStop(t, a >= 0 ? `rgba(255,236,190,${a})` : `rgba(20,10,0,${-a})`);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore();
+}
+
+// Caspian sturgeons: rows of big armoured fish with rows of bony plates, pointed snouts and shark-like tails swimming
+// left and right past reed plants, little fish, wave curls and bubbles, with strips of pebbles and shells between the
+// rows, as an animal carpet with a rolling-wave border.
+function azeSturgeon(ctx, W, H) {
+  const C = { teal: '#173f45', teal2: '#1f4c52', slate: '#4b5966', slate2: '#2c3640', silver: '#9aa6ab', silver2: '#dde1dd', sand: '#d8c398',
+    madder: '#a33a2e', dark: '#10201f', reed: '#7b8a4c', foam: '#5f8f8f' };
+  weavePicture(ctx, W, H, 124, Object.values(C), (x, cols, rows) => {
+    const F = (a, b, w, h, col) => { x.fillStyle = col; x.fillRect(a, b, w, h); };
+    const ink = (col, f) => sweInk(x, col, f);
+    // ---- borders
+    F(0, 0, cols, rows, C.dark);
+    F(1, 1, cols - 2, rows - 2, C.madder);
+    F(2, 2, cols - 4, rows - 4, C.sand);
+    F(3, 3, cols - 6, rows - 6, C.slate2);
+    const o = 3, D = 10;
+    const sides = [[cols - 2 * o, [1, 0, 0, 1, o, o]], [cols - 2 * o, [-1, 0, 0, -1, cols - o, rows - o]], [rows - 2 * o, [0, 1, -1, 0, cols - o, o]], [rows - 2 * o, [0, -1, 1, 0, o, rows - o]]];
+    const strip = (fill) => (c) => { for (const [len, m] of sides) { const run = len - 2 * D, { n, d } = evenSteps(run, 11);
+      c.save(); c.transform(...m); c.beginPath(); c.rect(D, 0, run, D); c.clip(); fill(c, n, d); c.restore(); } };
+    // the rolling wave: a scroll that rises from the inner edge and curls over at its crest, one per repeat
+    const scroll = (c, x0, d, w) => {
+      c.beginPath(); c.moveTo(x0 - d * 0.1, 7.6);
+      c.bezierCurveTo(x0 + d * 0.25, 7.6, x0 + d * 0.3, 2.0, x0 + d * 0.62, 2.0);
+      c.bezierCurveTo(x0 + d * 0.95, 2.0, x0 + d * 0.98, 5.8, x0 + d * 0.72, 5.8);
+      c.bezierCurveTo(x0 + d * 0.55, 5.8, x0 + d * 0.52, 4.0, x0 + d * 0.66, 3.9);
+      if (w) { c.lineWidth = w; c.stroke(); } else { c.lineTo(x0 + d * 0.9, 7.6); c.lineTo(x0 + d * 0.9, D); c.lineTo(x0 - d * 0.1, D); c.closePath(); c.fill(); }
+    };
+    ink(C.foam, strip((c, n, d) => { for (let k = -1; k <= n; k++) scroll(c, D + k * d, d, 0); }));
+    ink(C.sand, strip((c, n, d) => { for (let k = -1; k <= n; k++) scroll(c, D + k * d, d, 1.1); }));
+    for (const [a, b] of [[o, o], [cols - o - D, o], [o, rows - o - D], [cols - o - D, rows - o - D]]) {
+      F(a + 1, b + 1, D - 2, D - 2, C.sand); F(a + 2, b + 2, D - 4, D - 4, C.madder); F(a + 4, b + 4, D - 8, D - 8, C.sand);
+    }
+    const G = o + D;
+    F(G, G, cols - 2 * G, rows - 2 * G, C.sand);
+    F(G + 1, G + 1, cols - 2 * G - 2, rows - 2 * G - 2, C.madder);
+    for (const [len, put] of [[cols - 2 * G - 2, (t) => { F(G + 1 + t, G + 2, 1, 1, C.sand); F(G + 1 + t, rows - G - 3, 1, 1, C.sand); }], [rows - 2 * G - 2, (t) => { F(G + 2, G + 1 + t, 1, 1, C.sand); F(cols - G - 3, G + 1 + t, 1, 1, C.sand); }]]) {
+      const { n, d } = evenSteps(len, 3); for (let k = 0; k <= n; k++) put(Math.round(k * d));
+    }
+    F(G + 4, G + 4, cols - 2 * G - 8, rows - 2 * G - 8, C.sand);
+    // ---- field: dark teal, three rows of fish divided by strips of pebbles and shells
+    const fx = G + 5, fy = G + 5, fw = cols - 2 * fx, fh = rows - 2 * fy;
+    F(fx, fy, fw, fh, C.teal);
+    const WB = 7, rowH = (fh - 2 * WB) / 3;
+    const rowMid = [0, 1, 2].map((r) => fy + r * (rowH + WB) + rowH / 2);
+    for (let r = 0; r < 3; r++) F(fx, Math.round(rowMid[r] - rowH / 2 + 3), fw, 1, C.teal2);
+    const R0 = rng(77);
+    for (const r of [0, 1]) {
+      const y0 = Math.round(fy + (r + 1) * rowH + r * WB), bot = y0 + WB - 2;
+      F(fx, y0, fw, WB, C.teal2); F(fx, y0, fw, 1, C.sand); F(fx, y0 + WB - 1, fw, 1, C.sand);
+      // a row of pebbles of every size and a scallop shell now and then, lying on the sand line
+      const SHELL = ['.ooooo.', 'oxoooxo', '.oxoxo.', '..xxx..'];
+      for (let a = fx + 1 + r * 2; a < fx + fw - 7;) {
+        if (R0() < 0.16) {
+          SHELL.forEach((row, j) => { for (let i = 0; i < 7; i++) if (row[i] !== '.') F(a + i, bot - 3 + j, 1, 1, row[i] === 'o' ? C.sand : C.slate); });
+          a += 8 + Math.floor(R0() * 2); continue;
+        }
+        const w = 2 + Math.floor(R0() * 3), h = w >= 3 && R0() < 0.6 ? 3 : 2, col = [C.slate, C.silver, C.sand, C.silver2, C.slate][Math.floor(R0() * 5)];
+        F(a, bot - h + 2, w, h - 1, col);
+        F(a + (w >= 3 ? 1 : 0), bot - h + 1, w - (w >= 3 ? 2 : 0), 1, col);
+        if (col === C.silver2 || col === C.sand) F(a + w - 1, bot, 1, 1, C.slate);
+        a += w + 1 + Math.floor(R0() * 2);
+      }
+    }
+    const clipF = (c) => { c.beginPath(); c.rect(fx, fy, fw, fh); c.clip(); };
+    // reed plants: a clump of leaves and two stalks topped with madder heads, standing in each row
+    const STALKS = [[-1, 1, -0.1], [1, 0.82, 0.14], [0, 0.6, 0.02]];
+    const reed = (cx, by, h) => {
+      ink(C.reed, (c) => { c.lineWidth = 1;
+        for (const [dx, hh, lean] of STALKS) { c.beginPath(); c.moveTo(cx + dx, by); c.quadraticCurveTo(cx + dx, by - h * hh * 0.6, cx + dx + lean * h, by - h * hh); c.stroke(); }
+        for (const [s, len, top] of [[-1, 6, 0.75], [1, 4, 0.5], [1, 7, 0.95]]) { c.beginPath(); c.moveTo(cx, by); c.quadraticCurveTo(cx + s * len * 0.2, by - h * top * 0.6, cx + s * len, by - h * top); c.quadraticCurveTo(cx + s * len * 0.15, by - h * top * 0.35, cx + s * 1.4, by); c.closePath(); c.fill(); }
+      });
+      ink(C.madder, (c) => { for (const [dx, hh, lean] of STALKS.slice(0, 2)) { const tx = cx + dx + lean * h, ty = by - h * hh; c.fillRect(Math.round(tx - 0.5), Math.round(ty + 1), 2, 4); } });
+    };
+    // a sturgeon drawn 52 knots long and scaled by `k`, its middle at (px, py), facing right (dir 1) or left (-1)
+    const fish = (px, py, k, dir) => {
+      const L = 52, T = (c) => { clipF(c); c.translate(px, py); c.scale(dir * k, k); c.translate(-L / 2, 0); };
+      const top = [[10, -1.8], [L * 0.25, -4.6], [L * 0.45, -5.5], [L * 0.65, -5.0], [L * 0.8, -3.7], [L * 0.9, -2.3], [L * 0.97, -1.2], [L + 0.6, -0.6]];
+      const bot = [[L + 0.6, 0.4], [L * 0.93, 1.5], [L * 0.85, 3.0], [L * 0.7, 4.6], [L * 0.45, 5.0], [L * 0.25, 4.0], [10, 1.6]];
+      const yTop = (t) => { for (let i = 1; i < top.length; i++) if (t <= top[i][0]) { const [a0, b0] = top[i - 1], [a1, b1] = top[i]; return b0 + ((t - a0) / (a1 - a0)) * (b1 - b0); } return 0; };
+      const yBot = (t) => { const bb = bot.slice().reverse(); for (let i = 1; i < bb.length; i++) if (t <= bb[i][0]) { const [a0, b0] = bb[i - 1], [a1, b1] = bb[i]; return b0 + ((t - a0) / (a1 - a0)) * (b1 - b0); } return 0; };
+      const outline = (c) => { c.beginPath(); c.moveTo(...top[0]); for (const p of top.slice(1)) c.lineTo(...p); for (const p of bot) c.lineTo(...p); c.closePath(); };
+      const tri = (c, ...p) => { c.beginPath(); c.moveTo(...p[0]); for (const q of p.slice(1)) c.lineTo(...q); c.closePath(); c.fill(); };
+      // fins and the shark-like tail, its upper lobe long
+      ink(C.slate, (c) => { T(c);
+        tri(c, [11, -2.1], [-3, -9.4], [2.5, -4.0], [6, 0], [0.5, 5.4], [11, 1.8]);
+        tri(c, [14, -2.4], [10.5, -6.2], [19, -3.0]);
+        tri(c, [L * 0.76, 3.4], [L * 0.62, 7.4], [L * 0.7, 3.8]);
+        tri(c, [L * 0.44, 4.4], [L * 0.36, 6.6], [L * 0.48, 4.5]);
+        tri(c, [18, 2.1], [14, 5.0], [22, 2.7]); });
+      ink(C.silver, (c) => { T(c); outline(c); c.fill(); });
+      ink(C.slate, (c) => { T(c); outline(c); c.clip(); c.fillRect(0, -7, L + 3, 6.4); });
+      // three rows of bony plates: little points along the back, plates along the flank and low on the side
+      ink(C.silver2, (c) => { T(c);
+        for (let t = 16; t < L * 0.8; t += 3.5) { const y = yTop(t); c.beginPath(); c.moveTo(t - 1, y + 0.2); c.lineTo(t + 0.2, y - 1.6); c.lineTo(t + 1.2, y + 0.2); c.closePath(); c.fill(); }
+        for (let t = 13; t < L * 0.78; t += 3) c.fillRect(t, -1.2, 1.8, 1);
+      });
+      ink(C.slate, (c) => { T(c); for (let t = 15.5; t < L * 0.72; t += 3) c.fillRect(t, yBot(t) - 1.6, 1.6, 1); });
+      ink(C.slate2, (c) => { T(c); c.lineWidth = 1; c.beginPath(); c.moveTo(L * 0.79, -2.6); c.quadraticCurveTo(L * 0.76, 0.5, L * 0.8, 2.6); c.stroke(); });
+      ink(C.sand, (c) => { T(c); for (const t of [L * 0.88, L * 0.92]) c.fillRect(t, 1.6, 0.9, 2.4); });
+      ink(C.dark, (c) => { T(c); c.fillRect(L * 0.86, -2.4, 1, 1); });
+    };
+    // big fish filling each row, some swimming the other way, a few overlapping a little; reeds behind them
+    const PLAN = [[[0.3, -1, 1.3, 1], [0.76, 2, 1.1, 1]], [[0.28, 1, 1.12, -1], [0.72, -1, 1.32, -1]], [[0.3, 1, 1.28, -1], [0.7, -2, 1.18, 1]]];
+    const REEDS = [[0.03, 0.85], [0.535, 1], [0.97, 0.9]];
+    for (let r = 0; r < 3; r++) {
+      const by = Math.round(rowMid[r] + rowH / 2 - 1);
+      REEDS.forEach(([t, h], i) => reed(Math.round(fx + fw * (t + (i === 1 ? [0, -0.04, -0.02][r] : 0))), by, (rowH - 3) * h));
+      for (const [t, dy, k, dir] of PLAN[r]) fish(fx + fw * t, rowMid[r] + dy, k, dir);
+    }
+    // ---- small things in the open water: little fish in schools, wave curls and bubbles, wherever there is room
+    const img = x.getImageData(0, 0, cols, rows).data, open = new Uint8Array(cols * rows);
+    const isWater = (i) => (img[i * 4] === 0x17 && img[i * 4 + 1] === 0x3f) || (img[i * 4] === 0x1f && img[i * 4 + 1] === 0x4c);
+    for (let b = fy; b < fy + fh; b++) for (let a = fx; a < fx + fw; a++) open[b * cols + a] = isWater(b * cols + a) ? 1 : 0;
+    const fits = (a, b, w, h) => { for (let v = -1; v <= h; v++) for (let u = -1; u <= w; u++) { const aa = a + u, bb = b + v; if (aa < fx || bb < fy || aa >= fx + fw || bb >= fy + fh || !open[bb * cols + aa]) return false; } return true; };
+    const put = (art, a, b, map, flip) => art.forEach((row, j) => { for (let i = 0; i < row.length; i++) { const col = map[row[i]]; open[(b + j) * cols + a + i] = 0; if (col) F(a + (flip ? row.length - 1 - i : i), b + j, 1, 1, col); } });
+    const MINNOW = ['....ooo.', 'o.oooodo', '.ooooooo', 'o..oooo.'], CURL = ['..oo..', '.o..o.', 'o..oo.'], BUB = ['.o', '..', 'o.'];
+    for (let b = fy + 1; b < fy + fh - 4; b += 4) for (let a = fx + 1 + (b % 7); a < fx + fw - 9; a += 11) {
+      if (R0() < 0.6 || !fits(a, b, 8, 4)) continue;
+      const left = R0() < 0.5, col = R0() < 0.5 ? C.silver : C.sand;
+      put(MINNOW, a, b, { o: col, d: C.dark }, left);
+      // a second one alongside
+      const a2 = a + (left ? -10 : 10), b2 = b + (R0() < 0.5 ? -4 : 4);
+      if (fits(a2, b2, 8, 4)) put(MINNOW, a2, b2, { o: col, d: C.dark }, left);
+    }
+    for (let b = fy + 1; b < fy + fh - 3; b += 4) for (let a = fx + 1 + ((b * 3) % 5); a < fx + fw - 6; a += 7) {
+      if (R0() < 0.35 || !fits(a, b, 6, 3)) continue;
+      put(CURL, a, b, { o: C.foam }, R0() < 0.5);
+    }
+    for (let b = fy + 1; b < fy + fh - 3; b += 2) for (let a = fx + 1; a < fx + fw - 2; a += 3) {
+      if (R0() < 0.7 || !fits(a, b, 2, 3)) continue;
+      put(BUB, a, b, { o: C.foam });
+    }
+  });
+}
+
+// Yanar Dag near Baku at dusk: a long wall of flames rising from the foot of a low sandstone bank, the rock lit
+// orange above it, a violet-blue sky with the first stars, and a few people warming their hands at the railing.
+function azeYanardag(ctx, W, H) {
+  const u = H / 100, X = (v) => v * u, TAU = Math.PI * 2, rnd = rng(5203);
+  const poly = (pts, col) => { ctx.fillStyle = col; ctx.beginPath(); pts.forEach(([a, b], i) => (i ? ctx.lineTo(X(a), X(b)) : ctx.moveTo(X(a), X(b)))); ctx.closePath(); ctx.fill(); };
+  const rect = (a, b, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(X(a), X(b), X(w), X(h)); };
+  const disc = (a, b, r, col) => { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(X(a), X(b), X(r), 0, TAU); ctx.fill(); };
+  const ell = (a, b, rx, ry, col) => { ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(X(a), X(b), X(rx), X(ry), 0, 0, TAU); ctx.fill(); };
+  const ridge = (pts, floor, col) => {
+    ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(X(pts[0][0]), X(floor)); ctx.lineTo(X(pts[0][0]), X(pts[0][1]));
+    for (let k = 1; k < pts.length; k++) { const [a0, b0] = pts[k - 1], [a1, b1] = pts[k]; ctx.bezierCurveTo(X((a0 + a1) / 2), X(b0), X((a0 + a1) / 2), X(b1), X(a1), X(b1)); }
+    ctx.lineTo(X(pts[pts.length - 1][0]), X(floor)); ctx.closePath(); ctx.fill();
+  };
+  // ---- dusk sky: deep indigo overhead, violet, then a band of rose and amber low behind the hill
+  const sky = ctx.createLinearGradient(0, 0, 0, X(33));
+  sky.addColorStop(0, '#15163e'); sky.addColorStop(0.3, '#282464'); sky.addColorStop(0.55, '#553684'); sky.addColorStop(0.76, '#a2487e'); sky.addColorStop(0.9, '#e07a68'); sky.addColorStop(1, '#f6a660');
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+  // first stars: round dots, brighter ones with a small halo
+  for (let k = 0; k < 30; k++) { const a = rnd() * 158, b = 1.5 + rnd() * rnd() * 18, big = k % 6 === 0; if (big) disc(a, b, 1.5, '#4a4688'); disc(a, b, big ? 0.95 : 0.75, k % 3 ? '#f4eedc' : '#cfd6f2'); }
+  // long thin evening clouds lit pink from below
+  for (const [a, b, l] of [[4, 19, 26], [16, 21.4, 16], [112, 14.6, 30], [126, 17, 20], [58, 12, 18]]) { rect(a, b, l, 1.5, '#5a3478'); rect(a + 2, b + 1.4, l - 4, 1.2, '#b8567c'); }
+  // ---- far hills of the Absheron, flat and dim, with a scatter of village lights
+  ridge([[-2, 34], [30, 33], [64, 34.2], [100, 32.8], [134, 34], [160, 33.2]], 50, '#5a3460');
+  // ---- the hill itself: a low sandstone bank, its layers stepping down like shelves, shadowed violet-brown at the
+  // crest and warming through rust to amber towards the fire at its foot
+  const hillTop = [[-2, 36], [14, 34.4], [30, 30.6], [46, 28.6], [62, 25.8], [80, 24], [98, 24.6], [116, 27.4], [132, 30], [146, 31.4], [160, 31]];
+  const topAt = (a) => { for (let i = 1; i < hillTop.length; i++) if (hillTop[i][0] >= a) { const [a0, b0] = hillTop[i - 1], [a1, b1] = hillTop[i], t = (a - a0) / (a1 - a0), e = t * t * (3 - 2 * t); return b0 + (b1 - b0) * e; } return 31; };
+  ctx.save();
+  ridge(hillTop, 66, '#000'); ctx.clip();
+  // each layer follows the hill's line, flattening out lower down; a pale lit lip, then the face of the layer
+  const bands = [['#2e1a34', '#5e3450'], ['#54293e', '#7a3c4a'], ['#6c3040', '#984a46'], ['#86383a', '#b45a42'], ['#a04434', '#cc6c3c'], ['#b8522e', '#e08a40'], ['#c86030', '#eea04a']];
+  const S = rng(77);
+  const lineAt = (i, a) => { const t = i / bands.length; return topAt(a) * (1 - t) + 56 * t + Math.sin(a * 0.11 + i * 1.7) * 1.1 * (1 - t) + (i ? 2.2 : -2); };
+  for (let i = 0; i < bands.length; i++) {
+    const [face, lip] = bands[i];
+    ctx.fillStyle = face; ctx.beginPath(); ctx.moveTo(0, X(70));
+    for (let a = -2; a <= 160; a += 2) ctx.lineTo(X(a), X(lineAt(i, a)));
+    ctx.lineTo(W, X(70)); ctx.closePath(); ctx.fill();
+    if (i) { ctx.strokeStyle = lip; ctx.lineWidth = X(1.6); ctx.beginPath(); for (let a = -2; a <= 160; a += 2) { const b = lineAt(i, a) + 0.6; a === -2 ? ctx.moveTo(X(a), X(b)) : ctx.lineTo(X(a), X(b)); } ctx.stroke(); }
+    // dark undercut notches under the lip, where the softer rock has worn away
+    for (let k = 0; k < 7; k++) { const a = S() * 160, l = 5 + S() * 10; ctx.fillStyle = mixHex(face, '#1a0e1c', 0.45); ctx.beginPath(); for (let x = a; x <= a + l; x += 1) { const b = lineAt(i, x) + 1.6; x === a ? ctx.moveTo(X(x), X(b)) : ctx.lineTo(X(x), X(b)); } for (let x = a + l; x >= a; x -= 1) ctx.lineTo(X(x), X(lineAt(i, x) + 1.6 + 1.4 * Math.sin(Math.PI * (x - a) / l))); ctx.fill(); }
+  }
+  // big blocks fallen from the ledges, lit along their lower edges
+  for (const [a, b, rx, ry] of [[20, 40.4, 5, 2], [64, 34.2, 4.4, 1.8], [108, 32.6, 5, 1.8], [140, 39.4, 4.6, 1.8], [86, 43.4, 3.6, 1.5], [36, 47, 3.4, 1.4], [150, 47, 3.6, 1.5]]) {
+    ell(a, b + 0.6, rx, ry, '#3a1e2c'); ell(a - 0.4, b - 0.1, rx * 0.84, ry * 0.66, '#9a5244'); rect(a - rx * 0.6, b + ry * 0.36, rx * 1.2, 0.9, '#f0a050');
+  }
+  // dry tufts of camel-thorn on the crest
+  for (let k = 0; k < 12; k++) { const a = 6 + k * 12.8 + S() * 4; ell(a, topAt(a) + 1.2, 2, 1.1, '#2a1828'); }
+  ctx.restore();
+  // the rim of the bank, lit faintly by the last of the dusk
+  ctx.strokeStyle = '#a0507a'; ctx.lineWidth = X(1); ctx.beginPath();
+  hillTop.forEach(([a, b], i) => (i ? ctx.lineTo(X(a), X(b + 0.4)) : ctx.moveTo(X(a), X(b + 0.4)))); ctx.stroke();
+  // ---- the wall of fire along the foot of the bank: big rounded tongues, deep red outside, then orange,
+  // yellow and a pale core at the root, with tall licks breaking free above
+  const tongue = (a, base, w, h, lean, col) => {
+    // a flame: a fat belly low down, then a slim, wavering tip that bends to one side
+    const tx = a + lean, ty = base - h;
+    ctx.fillStyle = col; ctx.beginPath();
+    ctx.moveTo(X(a - w / 2), X(base));
+    ctx.bezierCurveTo(X(a - w * 0.75), X(base - h * 0.35), X(a - w * 0.3 - lean * 0.3), X(base - h * 0.55), X(a - w * 0.24 + lean * 0.4), X(base - h * 0.72));
+    ctx.bezierCurveTo(X(a - w * 0.2 + lean * 0.7), X(base - h * 0.86), X(tx - w * 0.2 - lean * 0.1), X(ty + h * 0.06), X(tx), X(ty));
+    ctx.bezierCurveTo(X(tx + w * 0.3), X(ty + h * 0.2), X(a + w * 0.36 + lean * 0.35), X(base - h * 0.55), X(a + w * 0.4 + lean * 0.1), X(base - h * 0.4));
+    ctx.bezierCurveTo(X(a + w * 0.66), X(base - h * 0.22), X(a + w * 0.6), X(base - h * 0.08), X(a + w / 2), X(base));
+    ctx.closePath(); ctx.fill();
+  };
+  const x0 = 8, x1 = 152, fb = 60.4;
+  const prof = (a) => { const t = (a - x0) / (x1 - x0); return t <= 0 || t >= 1 ? 0 : Math.pow(Math.sin(Math.PI * t), 0.3); };
+  const F = rng(4242), fl = [];
+  for (let a = x0 + 3; a <= x1 - 3; a += 3.4 + F() * 3.2) {
+    const p = prof(a), r = F(), tall = r > 0.82 ? 1.5 : r > 0.45 ? 1 : 0.62;
+    fl.push([a, ((13 + F() * 12) * tall) * p + 5, 6 + F() * 6, (F() - 0.5) * 9]);
+  }
+  fl.sort((p, q) => q[1] - p[1]);                                                       // tall ones behind
+  const layers = [['#8e1f2a', 1, 1], ['#cf331f', 0.86, 0.84], ['#ee6a1a', 0.68, 0.7], ['#f8a424', 0.5, 0.56], ['#fcd662', 0.31, 0.44], ['#fff3cc', 0.15, 0.32]];
+  for (const [col, hs, ws] of layers) {
+    for (const [a, h, w, lean] of fl) tongue(a, fb + 0.6, w * ws + 2.4, h * hs + 2, lean * (0.4 + 0.6 * hs), col);
+    if (hs > 0.4) rect(x0 + 5, fb - 3.4 * hs, x1 - x0 - 10, 4 * hs, col);
+  }
+  // detached flame wisps and sparks drifting up over the rock
+  for (let k = 0; k < 7; k++) { const a = 22 + F() * 114, b = 26 + F() * 8; ell(a, b, 1, 2, k % 2 ? '#f0701c' : '#d4381f'); ell(a, b + 0.6, 0.5, 0.9, '#f9a826'); }
+  for (let k = 0; k < 16; k++) { const a = 16 + rnd() * 126, b = 18 + rnd() * 16; disc(a, b, 0.75, k % 3 ? '#f9a826' : '#fdd866'); }
+  // ---- the viewing terrace: warm stone paving lit by the fire, darker towards us
+  const pave = ctx.createLinearGradient(0, X(62), 0, X(100));
+  pave.addColorStop(0, '#e09050'); pave.addColorStop(0.25, '#b0643c'); pave.addColorStop(0.6, '#723c36'); pave.addColorStop(1, '#3a2230');
+  ctx.fillStyle = pave; ctx.fillRect(0, X(61.6), W, X(40));
+  rect(0, 60.8, 158, 1.8, '#6a2a26');                                                  // the stone kerb of the fire pit
+  for (let a = 2; a < 158; a += 7.4) rect(a, 61, 0.9, 1.4, '#3a1a20');
+  for (const b of [68.6, 81, 92]) rect(0, b, 158, 0.9, 'rgba(50,24,34,0.5)');
+  // the fire's reflection in the polished paving
+  for (let k = 0; k < 6; k++) { const b = 63.4 + k * 2.7, l = 120 - k * 14; rect(80 - l / 2 + (rnd() - 0.5) * 6, b, l, 1.2, k < 3 ? '#f4a84c' : '#c8703e'); }
+  // big flagstones nearer to us, their tops catching the firelight
+  for (const [b, hh, c1, c2] of [[69.6, 5.4, '#9a5438', '#c27242'], [76, 6, '#7c4236', '#a05a3e'], [83, 6.6, '#5e3232', '#7e4438'], [90.4, 7, '#46262e', '#5e3434']]) {
+    let a0 = -3 - rnd() * 8;
+    while (a0 < 158) { const w = 11 + rnd() * 9; roundRect(ctx, X(a0 + 0.5), X(b), X(w - 1), X(hh - 0.9), X(1)); ctx.fillStyle = rnd() < 0.5 ? c1 : mixHex(c1, c2, 0.4); ctx.fill(); rect(a0 + 1.2, b, w - 2.4, 1.2, c2); a0 += w; }
+  }
+  for (let k = 0; k < 6; k++) { const b = 63.4 + k * 2.7, l = 120 - k * 16; ctx.globalAlpha = 0.55; rect(80 - l / 2 + (rnd() - 0.5) * 6, b + 6, l * 0.8, 1.1, '#f4a84c'); ctx.globalAlpha = 1; }
+  // ---- the railing: dark posts with a lit cap rail and a lower rail
+  const ry = 76;
+  const railing = () => {
+    for (let a = 3; a < 158; a += 12.6) { rect(a, ry - 1, 1.6, 10, '#2a1a24'); rect(a, ry - 1, 0.8, 10, '#6a3a34'); }
+    rect(0, ry - 1.6, 158, 1.8, '#2a1a24'); rect(0, ry - 1.9, 158, 0.9, '#f0a050');
+    rect(0, ry + 4.2, 158, 1.2, '#2a1a24');
+  };
+  // ---- people at the railing, seen from behind as dark shapes against the fire, rim-lit along one edge
+  const person = (a, s, coat, hat, opt = {}) => {
+    // seen from behind, standing just beyond the railing: a dark shape with the firelight glowing round its edge
+    const feet = ry + 7.6, head = feet - 20.4 * s, sh = feet - 16.8 * s, hem = feet - 6.4 * s;
+    const shape = (grow, body, legs, hair, hatc) => {
+      const g = grow;
+      if (legs) { rect(a - 1.9 * s, hem - 1, 1.6 * s, feet - hem + 1, legs); rect(a + 0.3 * s, hem - 1, 1.6 * s, feet - hem + 1, legs); }
+      poly([[a - 2.8 * s - g, sh], [a + 2.8 * s + g, sh], [a + 3.8 * s + g, hem + g], [a - 3.8 * s - g, hem + g]], body);
+      disc(a - 2.4 * s, sh + 1.2 * s, 1.3 * s + g, body); disc(a + 2.4 * s, sh + 1.2 * s, 1.3 * s + g, body);
+      if (opt.arms) { ctx.strokeStyle = body; ctx.lineWidth = X(1.8 * s + 2 * g); ctx.lineCap = 'round'; for (const sg of [-1, 1]) { ctx.beginPath(); ctx.moveTo(X(a + sg * 2.8 * s), X(sh + 1.2 * s)); ctx.lineTo(X(a + sg * 4.6 * s), X(sh + 6 * s)); ctx.lineTo(X(a + sg * 3.4 * s), X(ry - 1.6)); ctx.stroke(); } }
+      disc(a, head, 2.5 * s + g, hair);
+      if (hat) { ctx.fillStyle = hatc; ctx.beginPath(); ctx.arc(X(a), X(head - 0.2 * s), X(2.6 * s + g), Math.PI, 0); ctx.fill(); }
+    };
+    const RIM = '#ffa850';
+    shape(0.75, RIM, null, RIM, RIM);
+    shape(0, coat, '#1c1218', opt.hair || '#2a1a18', hat);
+    if (hat) rect(a - 2.6 * s, head - 0.6 * s, 5.2 * s, 1.1 * s, mixHex(hat, '#ffffff', 0.3));
+    if (opt.scarf) rect(a - 2.6 * s, sh - 0.4 * s, 5.2 * s, 1.5 * s, opt.scarf);
+  };
+  person(24, 1.4, '#3a2a4a', '#b8343a', { arms: true, scarf: '#e8c060' });
+  person(35, 1.16, '#4a2a30', null, { hair: '#5a3a26' });
+  person(90, 1.46, '#263046', null, { arms: true, scarf: '#c84a3a' });
+  person(101.6, 1.08, '#5a2a3a', '#2a7a8a', {});
+  person(134, 1.34, '#3a2e26', '#e0b040', { arms: true });
+  railing();
+  // ---- a low parapet and the dark foreground edge of the terrace
+  rect(0, 93, 158, 8, '#2e1c28'); rect(0, 93, 158, 1.4, '#7a4436');
+  for (let a = 0; a < 158; a += 9) rect(a + 8, 94.4, 0.9, 6, '#24161f');
+}
+
+// A mud volcano of Gobustan, close up: a cone of dried grey mud with thick tongues of glossy wet mud spilling
+// over its rim, a big bubble bursting in the crater, smaller cones behind on a plain of cracked dry mud with
+// puddles of sky, and the Caspian far off.
+function azeMudVolcano(ctx, W, H) {
+  const u = H / 100, X = (v) => v * u, TAU = Math.PI * 2, rnd = rng(7311);
+  const poly = (pts, col) => { ctx.fillStyle = col; ctx.beginPath(); pts.forEach(([a, b], i) => (i ? ctx.lineTo(X(a), X(b)) : ctx.moveTo(X(a), X(b)))); ctx.closePath(); ctx.fill(); };
+  const rect = (a, b, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(X(a), X(b), X(w), X(h)); };
+  const disc = (a, b, r, col) => { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(X(a), X(b), X(r), 0, TAU); ctx.fill(); };
+  const ell = (a, b, rx, ry, col, rot = 0) => { ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(X(a), X(b), X(rx), X(ry), rot, 0, TAU); ctx.fill(); };
+  const MUD = '#505357', MUD2 = '#6a6e74', DEEP = '#2a2c30', GLOSS = '#b4bcc2', SHINE = '#f4f8f8', SPLASH = '#7e848a';
+  const CRUST = '#8a8680', CRUST2 = '#a4a09a', CRUSTD = '#68655f', CRACK = '#7c7870';
+  // ---- pale sky with a few soft clouds, and the Caspian along the horizon
+  const sky = ctx.createLinearGradient(0, 0, 0, X(26));
+  sky.addColorStop(0, '#86b4d2'); sky.addColorStop(0.6, '#b8d4e2'); sky.addColorStop(1, '#e4ece8');
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+  const cloud = (a, b, s) => {
+    for (const [dx, dy, r] of [[-6, 1, 3], [-2.4, -1.2, 4], [2.4, -1.8, 4.4], [6.6, 0.4, 3.2]]) disc(a + dx * s, b + dy * s, r * s, '#f6f8f6');
+    rect(a - 6 * s, b + 0.6 * s, 13 * s, 3.2 * s, '#f6f8f6'); rect(a - 7 * s, b + 3.4 * s, 15 * s, 1.3 * s, '#d4e0e6');
+  };
+  cloud(20, 8, 1); cloud(138, 6, 0.9); cloud(112, 16, 0.5);
+  rect(0, 24.6, 158, 5, '#6898b4'); rect(0, 24.6, 158, 1.2, '#94bcd0');
+  for (const [a, l] of [[8, 16], [124, 22], [146, 10]]) rect(a, 26.8, l, 1, '#a6c8da');
+  // ---- the plain of dry grey mud, hazy far off
+  const plain = ctx.createLinearGradient(0, X(29), 0, H); plain.addColorStop(0, '#bcb8ae'); plain.addColorStop(0.3, '#c2beb2'); plain.addColorStop(1, '#c8c4b8');
+  ctx.fillStyle = plain; ctx.fillRect(0, X(29.4), W, H);
+  // cracked into polygons, small far away and big near us: each slab a little curled, a dark crack round it
+  ctx.fillStyle = CRACK; ctx.fillRect(0, X(52), W, H);
+  {
+    const R = rng(404), rowsY = []; let y = 30.4, step = 2.2;
+    while (y < 104) { rowsY.push(y); y += step; step *= 1.16; }
+    const grid = rowsY.map((y, i) => { const cw = 3 + i * 1.6, pts = []; for (let x = -cw; x < 158 + cw; x += cw) pts.push([x + (R() - 0.5) * cw * 0.5, y + (R() - 0.5) * (i ? 1.2 + i * 0.25 : 0)]); return pts; });
+    for (let i = 0; i < grid.length - 1; i++) {
+      const A = grid[i], B = grid[i + 1], gap = 0.35 + i * 0.12;
+      for (let k = 0; k < B.length - 1; k++) {
+        const t0 = k / (B.length - 1), t1 = (k + 1) / (B.length - 1), a0 = A[Math.round(t0 * (A.length - 1))], a1 = A[Math.round(t1 * (A.length - 1))];
+        const q = [a0, a1, B[k + 1], B[k]], cx = q.reduce((s, p) => s + p[0], 0) / 4, cy = q.reduce((s, p) => s + p[1], 0) / 4;
+        const shrink = q.map(([x, y]) => { const dx = x - cx, dy = y - cy, d = Math.hypot(dx, dy) || 1; return [x - dx / d * gap * 1.4, y - dy / d * gap]; });
+        const v = R(); poly(shrink, v < 0.33 ? '#d2cec4' : v < 0.66 ? '#c8c4b8' : '#c0bbae');
+        if (i > 2) { const [p0, p1] = [shrink[0], shrink[1]]; ctx.strokeStyle = '#e4e0d6'; ctx.lineWidth = X(Math.min(1.4, 0.5 + i * 0.1)); ctx.beginPath(); ctx.moveTo(X(p0[0] + 0.6), X(p0[1] + 0.4)); ctx.lineTo(X(p1[0] - 0.6), X(p1[1] + 0.4)); ctx.stroke(); }
+      }
+    }
+  }
+  // puddles of rainwater holding the sky
+  const puddle = (a, b, rx, ry) => { ell(a, b + ry * 0.15, rx + 0.6, ry + 0.4, '#77746e'); ell(a, b, rx, ry, '#8cb8d2'); ell(a - rx * 0.2, b - ry * 0.25, rx * 0.55, ry * 0.32, '#c6e0ec'); ell(a + rx * 0.3, b + ry * 0.3, rx * 0.25, ry * 0.18, '#f4f8f6'); };
+  puddle(10, 90, 8, 2.6); puddle(150, 94, 9, 2.8); puddle(140, 72, 5, 1.4); puddle(22, 70, 4.4, 1.2);
+  // ---- a cone: dried crust, lit from the left, with a mantle of wet mud and tongues hanging from the rim
+  const conePath = (cx, base, bw, h, cw) => {
+    ctx.beginPath(); ctx.moveTo(X(cx - bw / 2), X(base));
+    const q = (bw - cw) / 2;
+    ctx.bezierCurveTo(X(cx - bw / 2 + q * 0.4), X(base - h * 0.28), X(cx - cw / 2 - q * 0.22), X(base - h * 0.7), X(cx - cw / 2), X(base - h));
+    ctx.lineTo(X(cx + cw / 2), X(base - h));
+    ctx.bezierCurveTo(X(cx + cw / 2 + q * 0.22), X(base - h * 0.7), X(cx + bw / 2 - q * 0.4), X(base - h * 0.28), X(cx + bw / 2), X(base)); ctx.closePath();
+  };
+  const tongue = (pts, w0, w1, lit) => {
+    // a thick tongue of wet mud: a dark edge, the glossy body, a long highlight down its lit side, a round lobe at its tip
+    const n = pts.length, L = [], Rr = [];
+    for (let i = 0; i < n; i++) {
+      const [a, b] = pts[i], [pa, pb] = pts[Math.max(0, i - 1)], [na, nb] = pts[Math.min(n - 1, i + 1)];
+      let dx = na - pa, dy = nb - pb; const d = Math.hypot(dx, dy) || 1; dx /= d; dy /= d;
+      const w = (w0 + (w1 - w0) * i / (n - 1)) / 2 * (1 + 0.16 * Math.sin(i * 2.4 + w0));
+      L.push([a - dy * w, b + dx * w]); Rr.push([a + dy * w, b - dx * w]);
+    }
+    const [ea, eb] = pts[n - 1];
+    const body = (ox, oy, col) => { ctx.fillStyle = col; ctx.beginPath(); [...L, ...Rr.slice().reverse()].forEach(([a, b], i) => (i ? ctx.lineTo(X(a + ox), X(b + oy)) : ctx.moveTo(X(a + ox), X(b + oy)))); ctx.closePath(); ctx.fill(); ctx.beginPath(); ctx.ellipse(X(ea + ox), X(eb + oy), X(w1 * 0.56), X(w1 * 0.26), 0, 0, TAU); ctx.fill(); };
+    body(0.9, 1.1, DEEP); body(0, 0, MUD);
+    // a lighter band down the middle, then the gloss
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.strokeStyle = MUD2; ctx.lineWidth = X(Math.max(1.4, w0 * 0.45)); ctx.beginPath(); pts.forEach(([a, b], i) => (i ? ctx.lineTo(X(a), X(b)) : ctx.moveTo(X(a), X(b)))); ctx.stroke();
+    const side = lit ? -1 : 1;
+    ctx.strokeStyle = GLOSS; ctx.lineWidth = X(1.3); ctx.beginPath();
+    pts.slice(0, -1).forEach(([a, b], i) => { const w = (w0 + (w1 - w0) * i / (n - 1)) * 0.24; i ? ctx.lineTo(X(a + side * w), X(b)) : ctx.moveTo(X(a + side * w), X(b)); }); ctx.stroke();
+    ell(ea + side * w1 * 0.2, eb - w1 * 0.06, Math.max(1, w1 * 0.16), Math.max(0.8, w1 * 0.07), SHINE);
+  };
+  const cone = (cx, base, bw, h, cw, tongues, seed) => {
+    const top = base - h;
+    ell(cx, base + 0.4, bw * 0.56, Math.max(1, h * 0.06), '#8e8a82');
+    const g = ctx.createLinearGradient(X(cx - bw / 2), 0, X(cx + bw / 2), 0);
+    g.addColorStop(0, CRUSTD); g.addColorStop(0.18, CRUST2); g.addColorStop(0.5, CRUST); g.addColorStop(0.8, CRUSTD); g.addColorStop(1, '#76736e');
+    ctx.fillStyle = g; conePath(cx, base, bw, h, cw); ctx.fill();
+    // fine cracks and crusted ridges in the dry mud of the cone
+    ctx.save(); conePath(cx, base, bw, h, cw); ctx.clip();
+    const C = rng(seed);
+    ctx.strokeStyle = CRACK; ctx.lineWidth = X(Math.max(0.9, h * 0.03)); ctx.lineJoin = 'round';
+    for (let k = 0; k < 6; k++) { const y = top + h * (0.25 + k * 0.13); ctx.beginPath(); for (let x = cx - bw / 2; x <= cx + bw / 2; x += bw / 10) { const yy = y + (C() - 0.5) * h * 0.06; x === cx - bw / 2 ? ctx.moveTo(X(x), X(yy)) : ctx.lineTo(X(x), X(yy)); } ctx.stroke(); }
+    // the overflow: wet mud spread round the rim, its lower edge in lobes
+    ctx.fillStyle = MUD; ctx.beginPath(); ctx.moveTo(X(cx - bw / 2), X(top - 2));
+    for (let x = cx - bw / 2; x <= cx + bw / 2; x += 0.8) { const d = h * 0.12 + Math.abs(Math.sin((x - cx) * 7 / cw + seed)) * h * 0.06 - Math.abs(x - cx) * 0.02; ctx.lineTo(X(x), X(top + Math.max(0.5, d))); }
+    ctx.lineTo(X(cx + bw / 2), X(top - 2)); ctx.closePath(); ctx.fill();
+    // wet sheen running down the overflow
+    ctx.strokeStyle = GLOSS; ctx.lineWidth = X(Math.max(0.9, h * 0.022)); ctx.lineCap = 'round';
+    for (let k = 0; k < 5; k++) { const x = cx - cw * 0.8 + k * cw * 0.35 + (C() - 0.5) * 2; ctx.beginPath(); ctx.moveTo(X(x), X(top + h * 0.02)); ctx.lineTo(X(x + (x - cx) * 0.12), X(top + h * 0.1)); ctx.stroke(); }
+    ctx.restore();
+    // tongues spilling from the rim and running straight down the face of the cone
+    ctx.save(); conePath(cx, base + 2, bw * 1.04, h + 1, cw + 2); ctx.clip();
+    const half = (t) => cw / 2 + (bw / 2 - cw / 2) * (1 - Math.pow(1 - t, 1.25)) * 0.96;
+    for (const [f, len, w0, w1] of tongues) {
+      const pts = [];
+      for (let k = 0; k <= 8; k++) { const t = k / 8 * len; pts.push([cx + f * half(t) + Math.sin(k * 1.4 + f * 5) * w0 * 0.15, top + 1.2 + t * h]); }
+      tongue(pts, w0, w1, f < 0.1);
+    }
+    ctx.restore();
+    // the crater: a raised lip, a pool of dark wet mud
+    ell(cx, top + 0.5, cw / 2 + 1.2, cw * 0.22, '#c8c2b6');
+    ell(cx, top + 0.2, cw / 2 - 0.4, cw * 0.15, DEEP);
+    ell(cx - cw * 0.12, top - 0.1, cw * 0.28, cw * 0.06, MUD2);
+  };
+  // ---- smaller cones behind, on the plain
+  cone(22, 44, 30, 13, 6, [[-0.6, 0.8, 2.4, 4], [0.5, 0.65, 2.2, 3.6]], 2);
+  cone(136, 41, 26, 10, 5, [[-0.5, 0.7, 2, 3.4], [0.6, 0.85, 2, 3.6]], 4);
+  cone(112, 36, 12, 4.6, 3, [[0, 0.8, 1.6, 2.4]], 6);
+  cone(48, 35.6, 10, 3.8, 2.6, [[0.2, 0.8, 1.4, 2.2]], 8);
+  // ---- the big cone in front, close up
+  const cx = 80, base = 98, h = 58, cw = 30, top = base - h;
+  cone(cx, base, 118, h, cw, [
+    [-0.78, 0.42, 5, 14], [-0.46, 0.92, 6, 20], [-0.1, 0.62, 5, 17], [0.22, 0.98, 6, 19],
+    [0.52, 0.56, 5, 15], [0.82, 0.36, 4, 11],
+  ], 11);
+  // fresh mud that reached the foot spreads out over the cracked plain in flat, shining lobes
+  for (const [a, rx] of [[50, 13], [66, 10], [89, 14], [106, 9]]) { ell(a + 0.8, base - 0.2, rx, 3, DEEP); ell(a, base - 0.8, rx, 2.8, MUD); ctx.strokeStyle = GLOSS; ctx.lineWidth = X(1.1); ctx.beginPath(); ctx.ellipse(X(a - rx * 0.1), X(base - 1.2), X(rx * 0.7), X(1.6), 0, Math.PI * 1.1, Math.PI * 1.7); ctx.stroke(); }
+  // ---- the bubble bursting in the crater: a big glossy dome of mud torn open at the top, spikes and drops
+  // of mud flying out of the tear
+  const bx = cx - 1, by = top + 1, br = 11;
+  ctx.fillStyle = DEEP; ctx.beginPath(); ctx.ellipse(X(bx + 0.8), X(by + 0.6), X(br), X(br * 0.82), 0, Math.PI, 0); ctx.fill();
+  ctx.fillStyle = '#868a90'; ctx.beginPath(); ctx.ellipse(X(bx), X(by), X(br), X(br * 0.82), 0, Math.PI, 0); ctx.fill();
+  ctx.fillStyle = '#62666c'; ctx.beginPath(); ctx.ellipse(X(bx), X(by), X(br), X(br * 0.82), 0, Math.PI * 1.55, 0); ctx.lineTo(X(bx), X(by)); ctx.fill();
+  ell(bx, by, br * 1.02, 1.6, '#45484c');
+  // the gloss: a bright curved streak and a window glint on the lit side
+  ctx.strokeStyle = '#c4cace'; ctx.lineWidth = X(1.6); ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.ellipse(X(bx), X(by), X(br * 0.74), X(br * 0.62), 0, Math.PI * 1.06, Math.PI * 1.36); ctx.stroke();
+  ell(bx - br * 0.46, by - br * 0.46, 1.6, 1.2, SHINE);
+  // the tear at the top: a ragged dark mouth with spikes of mud shooting up from its rim
+  const tear = [[-4, -8.4], [-2.6, -10.6], [-1, -9], [0.6, -11.2], [2.2, -9.2], [3.6, -10.4]];
+  poly([[bx - 4.4, by - 7.8], ...tear.map(([dx, dy]) => [bx + dx, by + dy]), [bx + 4.4, by - 7.6], [bx, by - 6.6]], DEEP);
+  for (const [dx, dy, ex, ey] of [[-2.6, -10.4, -7, -17], [0.6, -11, 0.4, -20], [3.4, -10.2, 7.6, -17]]) {
+    ctx.strokeStyle = MUD; ctx.lineWidth = X(2); ctx.beginPath(); ctx.moveTo(X(bx + dx), X(by + dy)); ctx.lineTo(X(bx + ex), X(by + ey)); ctx.stroke();
+    disc(bx + ex, by + ey, 1.4, MUD); disc(bx + ex - 0.5, by + ey - 0.5, 0.6, GLOSS);
+  }
+  for (const [dx, dy, r] of [[-16, -16, 1.8], [-24, -8, 1.6], [-11, -24, 1.5], [15, -19, 1.8], [23, -10, 1.6], [6, -27, 1.4], [-29, 0, 1.3], [29, -1, 1.3]]) { disc(bx + dx, by + dy, r, MUD); disc(bx + dx - r * 0.35, by + dy - r * 0.35, Math.max(0.7, r * 0.38), GLOSS); }
+  // a second, whole bubble swelling at the edge of the crater
+  ctx.fillStyle = MUD2; ctx.beginPath(); ctx.ellipse(X(cx + 12), X(top + 0.8), X(3.6), X(3.2), 0, Math.PI, 0); ctx.fill();
+  ell(cx + 10.8, top - 1.2, 1, 0.7, SHINE);
+}
+
+// Baku's three Flame Towers at night: tall flame-shaped glass towers lit orange, red and gold on the hill above
+// the city, the lamps of the seaside boulevard below, and the dark Caspian holding their reflections.
+function azeFlameTowers(ctx, W, H) {
+  const u = H / 100, X = (v) => v * u, TAU = Math.PI * 2, rnd = rng(1958);
+  const poly = (pts, col) => { ctx.fillStyle = col; ctx.beginPath(); pts.forEach(([a, b], i) => (i ? ctx.lineTo(X(a), X(b)) : ctx.moveTo(X(a), X(b)))); ctx.closePath(); ctx.fill(); };
+  const rect = (a, b, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(X(a), X(b), X(w), X(h)); };
+  const disc = (a, b, r, col) => { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(X(a), X(b), X(r), 0, TAU); ctx.fill(); };
+  const ell = (a, b, rx, ry, col) => { ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(X(a), X(b), X(rx), X(ry), 0, 0, TAU); ctx.fill(); };
+  const ridge = (pts, floor, col) => {
+    ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(X(pts[0][0]), X(floor)); ctx.lineTo(X(pts[0][0]), X(pts[0][1]));
+    for (let k = 1; k < pts.length; k++) { const [a0, b0] = pts[k - 1], [a1, b1] = pts[k]; ctx.bezierCurveTo(X((a0 + a1) / 2), X(b0), X((a0 + a1) / 2), X(b1), X(a1), X(b1)); }
+    ctx.lineTo(X(pts[pts.length - 1][0]), X(floor)); ctx.closePath(); ctx.fill();
+  };
+  const SEA = 70;
+  // ---- night sky: deep navy, warming to violet over the city's glow
+  const sky = ctx.createLinearGradient(0, 0, 0, X(SEA));
+  sky.addColorStop(0, '#0b1030'); sky.addColorStop(0.4, '#16204e'); sky.addColorStop(0.7, '#2e2a62'); sky.addColorStop(1, '#5a3a6a');
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, W, X(SEA));
+  for (let k = 0; k < 40; k++) { const a = rnd() * 158, b = 1.5 + rnd() * 34; if (a > 50 && a < 112 && b > 4) continue; disc(a, b, k % 7 ? 0.75 : 1, k % 3 ? '#e8ecf6' : '#f6e6b8'); }
+  // glow of the towers on the night air
+  const glow = ctx.createRadialGradient(X(81), X(28), X(4), X(81), X(30), X(50));
+  glow.addColorStop(0, 'rgba(240,110,50,0.42)'); glow.addColorStop(0.5, 'rgba(200,70,70,0.16)'); glow.addColorStop(1, 'rgba(120,50,90,0)');
+  ctx.fillStyle = glow; ctx.fillRect(0, 0, W, X(SEA));
+  // ---- the hill above the bay, dark with trees
+  ridge([[-2, 50], [16, 47], [36, 44], [56, 40.6], [80, 39], [104, 40.4], [126, 43.6], [146, 46], [160, 47]], SEA, '#141a2c');
+  // ---- the three towers: each a tall flame of glass, lit with a moving fire of LEDs
+  const tower = (cx, base, w, h, dir, seed) => {
+    const path = () => {
+      ctx.beginPath();
+      // the back is a long gentle curve up to the tip, the front swells out and then sweeps in to it
+      const bx = cx - dir * w / 2, fx = cx + dir * w / 2, tx = cx + dir * w * 0.3;
+      ctx.moveTo(X(bx), X(base));
+      ctx.bezierCurveTo(X(bx - dir * w * 0.06), X(base - h * 0.5), X(bx + dir * w * 0.08), X(base - h * 0.84), X(tx), X(base - h));
+      ctx.bezierCurveTo(X(tx + dir * w * 0.06), X(base - h * 0.8), X(fx + dir * w * 0.12), X(base - h * 0.56), X(fx), X(base - h * 0.3));
+      ctx.lineTo(X(fx), X(base));
+      ctx.closePath();
+    };
+    // dark glass rim, then the lit face
+    ctx.save(); ctx.translate(X(0.8), 0); path(); ctx.fillStyle = '#4a1a24'; ctx.fill(); ctx.restore();
+    ctx.save(); path(); ctx.clip();
+    const g = ctx.createLinearGradient(0, X(base), 0, X(base - h));
+    g.addColorStop(0, '#8e1a22'); g.addColorStop(0.3, '#cc3020'); g.addColorStop(0.62, '#ee6a1c'); g.addColorStop(1, '#f8a628');
+    ctx.fillStyle = g; ctx.fillRect(X(cx - w), X(base - h - 1), X(w * 2), X(h + 2));
+    // the LED flames: tongues of gold and pale yellow licking up the face, a dark red one between
+    const R = rng(seed);
+    const tongue = (a, b, tw, th, lean, col) => {
+      ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(X(a - tw / 2), X(b));
+      ctx.bezierCurveTo(X(a - tw * 0.7), X(b - th * 0.5), X(a - tw * 0.2 + lean * 0.4), X(b - th * 0.7), X(a + lean), X(b - th));
+      ctx.bezierCurveTo(X(a + tw * 0.3 + lean * 0.3), X(b - th * 0.6), X(a + tw * 0.7), X(b - th * 0.4), X(a + tw / 2), X(b)); ctx.closePath(); ctx.fill();
+    };
+    for (let k = 0; k < 3; k++) tongue(cx - w * 0.32 + k * w * 0.32 + (R() - 0.5) * 2, base + 2, w * 0.36, h * (0.5 + R() * 0.25), dir * 2, '#f6902a');
+    for (let k = 0; k < 2; k++) tongue(cx - w * 0.15 + k * w * 0.3 + (R() - 0.5) * 2, base + 2, w * 0.26, h * (0.36 + R() * 0.2), dir * 1.4, '#fcc850');
+    tongue(cx + (R() - 0.5) * 3, base + 2, w * 0.18, h * 0.24, dir, '#fff0b8');
+    tongue(cx + w * 0.32 * dir, base + 2, w * 0.2, h * (0.4 + R() * 0.2), -dir * 1.5, '#b02420');
+    // the floors of glass, faint dark bands across the light
+    ctx.fillStyle = 'rgba(70,10,20,0.32)'; for (let y = base - 3.4; y > base - h; y -= 3.4) ctx.fillRect(X(cx - w), X(y), X(w * 2), X(0.9));
+    ctx.restore();
+    // a bright edge down the lit side
+    { const bx = cx - dir * w / 2 + dir * 0.5, tx = cx + dir * w * 0.3;
+      ctx.strokeStyle = '#fde08a'; ctx.lineWidth = X(1.1); ctx.beginPath();
+      ctx.moveTo(X(bx), X(base - 1)); ctx.bezierCurveTo(X(bx - dir * w * 0.06), X(base - h * 0.5), X(bx + dir * w * 0.08), X(base - h * 0.84), X(tx), X(base - h + 0.6)); ctx.stroke(); }
+  };
+  tower(63, 52, 14, 40, 1, 11);
+  tower(99, 52, 14, 40, -1, 23);
+  tower(81, 51, 16, 48, 1, 37);
+  // ---- the city on the slope below: scattered lights among the trees, then a row of sandstone houses along the
+  // boulevard, lit from below, with rows of warm windows and flat roofs
+  const T = rng(615);
+  for (let k = 0; k < 26; k++) { const a = T() * 158, b = 47 + T() * 6; if (Math.abs(a - 81) < 24 && b < 51) continue; rect(a, b, 1.3, 1.3, T() < 0.6 ? '#f6c25c' : '#fce6a2'); }
+  for (let a = -2; a < 158; ) {
+    const w = 9 + T() * 8, h = 8 + T() * 4, col = ['#4a3e58', '#54465e', '#443a54', '#5a4a5e'][Math.floor(T() * 4)], top = 64 - h;
+    rect(a, top, w - 0.7, h, col);
+    rect(a, top, w - 0.7, 1.2, mixHex(col, '#c89a7a', 0.35));                       // cornice catching the light
+    rect(a + w - 2.2, top + 1.2, 1.5, h - 1.2, mixHex(col, '#1a1428', 0.35));          // shadowed side
+    for (let y = top + 2.6; y < 62; y += 3.1) for (let x = a + 1.4; x < a + w - 3; x += 3) if (T() < 0.62) rect(x, y, 1.5, 1.6, T() < 0.75 ? '#f6c25c' : '#fde6a6');
+    a += w;
+  }
+  // ---- the seaside boulevard: a promenade of pale stone, palms and round lamps on posts, a railing at the water
+  rect(0, 64, 158, 6.4, '#3a3048'); rect(0, 64, 158, 1.2, '#6a5266');
+  const palm = (a, b, s) => {
+    ctx.strokeStyle = '#1a1a24'; ctx.lineWidth = X(1.2 * s); ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(X(a), X(b)); ctx.quadraticCurveTo(X(a + 0.8 * s), X(b - 5 * s), X(a + 0.4 * s), X(b - 9 * s)); ctx.stroke();
+    for (const [dx, dy] of [[-4, 1.6], [-3, -1.6], [0, -2.6], [3, -1.6], [4.2, 1.4]]) { ctx.beginPath(); ctx.moveTo(X(a + 0.4 * s), X(b - 9 * s)); ctx.quadraticCurveTo(X(a + 0.4 * s + dx * 0.6 * s), X(b - 9 * s + dy * s - 1.4 * s), X(a + 0.4 * s + dx * s), X(b - 9 * s + dy * s)); ctx.stroke(); }
+  };
+  for (let a = 10; a < 158; a += 27) if (Math.abs(a - 81) > 8) palm(a, 65.4, 1.15);
+  for (let a = 15; a < 158; a += 18) {
+    disc(a, 58.6, 2.4, 'rgba(250,200,110,0.25)');
+    rect(a - 0.4, 59, 0.8, 6, '#14141e'); disc(a, 58.6, 1.2, '#ffe6a0');
+  }
+  rect(0, 69, 158, 1.4, '#14141e'); for (let a = 1; a < 158; a += 4.4) rect(a, 67.6, 0.7, 1.6, '#14141e');
+  // ---- the Caspian: dark water, the towers and the lamps shining in it as long wavering streaks
+  const sea = ctx.createLinearGradient(0, X(SEA), 0, H);
+  sea.addColorStop(0, '#1a2042'); sea.addColorStop(0.5, '#121838'); sea.addColorStop(1, '#0c1028');
+  ctx.fillStyle = sea; ctx.fillRect(0, X(SEA), W, H);
+  for (let k = 0; k < 22; k++) { const a = rnd() * 158, b = SEA + 3 + rnd() * 26; rect(a, b, 4 + rnd() * 8, 0.9, '#2a3260'); }
+  // reflections laid row by row on the loops, each row a different width and shifted, so they shimmer
+  const LR = 100 / 65, r0 = Math.ceil(SEA / LR);
+  const streak = (cx, w0, cols, len) => {
+    for (let k = 0; k < len; k++) {
+      const b = (r0 + k) * LR + 0.15, w = w0 * (1 - k / len * 0.45) * (0.35 + rnd() * 0.75), off = Math.sin(k * 1.9) * 1.6 + (rnd() - 0.5) * 2, col = cols[Math.min(cols.length - 1, Math.floor(k / len * cols.length))];
+      rect(cx - w / 2 + off, b, w, LR - 0.3, col);
+      if (w0 > 6 && rnd() < 0.5) rect(cx + off + (rnd() < 0.5 ? -1 : 1) * (w / 2 + 1.6 + rnd() * 2), b, 1.6 + rnd() * 2.4, LR - 0.3, col);
+    }
+  };
+  streak(81, 13, ['#fcc850', '#f6902a', '#e05a1e', '#b02c22', '#6a1e2a'], 16);
+  streak(64, 9, ['#f6902a', '#e05a1e', '#b02c22', '#6a1e2a'], 12);
+  streak(98, 9, ['#f6902a', '#e05a1e', '#b02c22', '#6a1e2a'], 12);
+  for (let a = 15; a < 158; a += 18) if (Math.abs(a - 81) > 26) streak(a, 3, ['#f6d07a', '#c8a050', '#7a6a60'], 7);
+  // ---- a little boat out on the dark water, its lamp lit
+  poly([[128, 87.4], [148, 87.4], [145, 90.6], [131, 90.6]], '#30304a'); rect(134, 84, 9, 3.4, '#3a3a56'); rect(135.4, 84.8, 1.6, 1.6, '#f6c25c'); rect(138.6, 84.8, 1.6, 1.6, '#f6c25c'); disc(146, 86.4, 0.9, '#e84a3a');
+  for (let k = 0; k < 3; k++) rect(134 + (k % 2) * 2, 92 + k * 1.54, 6 - k * 1.4, 1.2, '#a8884a');
+}
+
+// The Palace of the Shaki Khans: a two-storey façade with great windows of glowing shebeke glass, walls painted
+// with flowers and birds, a garden and pool in front and two huge old plane trees framing it. The glass is laid out
+// loop by loop, so every little pane comes out as one clear colour.
+function azeShekiPalace(ctx, W, H) {
+  const u = H / 100, X = (v) => v * u, TAU = Math.PI * 2, rnd = rng(1762);
+  const poly = (pts, col) => { ctx.fillStyle = col; ctx.beginPath(); pts.forEach(([a, b], i) => (i ? ctx.lineTo(X(a), X(b)) : ctx.moveTo(X(a), X(b)))); ctx.closePath(); ctx.fill(); };
+  const rect = (a, b, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(X(a), X(b), X(w), X(h)); };
+  const disc = (a, b, r, col) => { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(X(a), X(b), X(r), 0, TAU); ctx.fill(); };
+  const ell = (a, b, rx, ry, col, rot = 0) => { ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(X(a), X(b), X(rx), X(ry), rot, 0, TAU); ctx.fill(); };
+  const ridge = (pts, floor, col) => {
+    ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(X(pts[0][0]), X(floor)); ctx.lineTo(X(pts[0][0]), X(pts[0][1]));
+    for (let k = 1; k < pts.length; k++) { const [a0, b0] = pts[k - 1], [a1, b1] = pts[k]; ctx.bezierCurveTo(X((a0 + a1) / 2), X(b0), X((a0 + a1) / 2), X(b1), X(a1), X(b1)); }
+    ctx.lineTo(X(pts[pts.length - 1][0]), X(floor)); ctx.closePath(); ctx.fill();
+  };
+  const KEY = '#ff00fe', GLASSKEY = rgbOf(KEY);
+  // ---- sky and the wooded foothills of the Caucasus behind the town
+  const sky = ctx.createLinearGradient(0, 0, 0, X(30)); sky.addColorStop(0, '#4a8ed0'); sky.addColorStop(1, '#b8daee');
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+  for (const [a, b, s] of [[70, 6, 1], [104, 3.6, 0.7]]) { for (const [dx, dy, r] of [[-5, 1, 2.6], [-1.4, -1, 3.4], [3, -1.4, 3.6], [7, 0.6, 2.6]]) disc(a + dx * s, b + dy * s, r * s, '#f8fbfd'); rect(a - 5 * s, b + 0.6 * s, 12 * s, 2.6 * s, '#f8fbfd'); }
+  ridge([[-2, 22], [20, 14], [44, 18], [70, 11], [96, 15], [122, 9.6], [146, 15], [160, 13]], 40, '#6c9a6a');
+  ridge([[-2, 26], [26, 21], [52, 24], [80, 19.6], [108, 23], [136, 19], [160, 22]], 80, '#4f8052');
+  for (let k = 0; k < 30; k++) { const a = rnd() * 158, b = 21 + rnd() * 8; disc(a, b, 2 + rnd() * 1.4, k % 2 ? '#3e6e44' : '#5a8a54'); }
+  // shrubs and cypress-dark bushes in the grounds beside the palace
+  for (let k = 0; k < 24; k++) { const a = k < 12 ? rnd() * 32 : 126 + rnd() * 32, b = 50 + rnd() * 26; disc(a, b, 2.6 + rnd() * 1.8, k % 3 ? '#3a7240' : '#5a9a4e'); disc(a - 0.8, b - 1, 1.2, '#78b25a'); }
+  // ---- the palace
+  const PX0 = 30, PX1 = 128, ROOF = 12, EAVE = 22, MID = 48, GROUND = 76;
+  const CREAM = '#f0e4c6', CREAM2 = '#dccaa2', BLUE = '#24468a', BLUE2 = '#1a3466', TURQ = '#3a9aa0', RED = '#c43a2e', OCHRE = '#e4a632';
+  // walls
+  rect(PX0, EAVE, PX1 - PX0, GROUND - EAVE, CREAM);
+  rect(PX0, EAVE, 2, GROUND - EAVE, '#fbf3de'); rect(PX1 - 2, EAVE, 2, GROUND - EAVE, CREAM2);
+  // the hipped tin roof with a deep wooden eave, its underside painted
+  poly([[PX0 - 6, EAVE + 0.4], [PX0 + 12, ROOF], [PX1 - 12, ROOF], [PX1 + 6, EAVE + 0.4]], '#8c949c');
+  poly([[PX0 + 12, ROOF], [PX1 - 12, ROOF], [PX1 - 10, ROOF + 2.4], [PX0 + 10, ROOF + 2.4]], '#a8b0b6');
+  for (let a = PX0; a < PX1; a += 6) poly([[a, ROOF + 2.4], [a + 1, ROOF + 2.4], [a - 2.4 + (a - 79) * 0.06, EAVE], [a - 3.4 + (a - 79) * 0.06, EAVE]], '#7a828a');
+  rect(PX0 - 6, EAVE - 0.6, PX1 - PX0 + 12, 2.2, '#6a3e22');
+  rect(PX0 - 5, EAVE + 1.6, PX1 - PX0 + 10, 1.4, RED);
+  for (let a = PX0 - 4; a < PX1 + 4; a += 3) disc(a + 1.5, EAVE + 2.3, 0.6, OCHRE);
+  // floor band between the storeys
+  rect(PX0, MID - 1, PX1 - PX0, 2.4, TURQ); rect(PX0, MID - 1, PX1 - PX0, 0.8, '#7ac8c8');
+  // ---- painted panels on the wings: deep blue grounds with a vase of flowers and a pair of birds
+  const flower = (a, b, r, col) => { for (let k = 0; k < 5; k++) { const t = k * TAU / 5 - Math.PI / 2; disc(a + Math.cos(t) * r * 0.7, b + Math.sin(t) * r * 0.7, r * 0.55, col); } disc(a, b, r * 0.45, OCHRE); };
+  const bird = (a, b, s, dir, col) => {
+    ell(a, b, 3.2 * s, 1.7 * s, col, -0.2 * dir);                                           // body
+    disc(a + dir * 2.8 * s, b - 1.6 * s, 1.3 * s, col);                                     // head
+    poly([[a + dir * 3.8 * s, b - 1.9 * s], [a + dir * 5.4 * s, b - 1.4 * s], [a + dir * 3.8 * s, b - 1.1 * s]], OCHRE); // beak
+    poly([[a - dir * 2.4 * s, b - 0.4 * s], [a - dir * 6.4 * s, b - 2.6 * s], [a - dir * 5.6 * s, b + 0.6 * s]], col);   // tail
+    poly([[a - dir * 0.6 * s, b - 0.8 * s], [a - dir * 2.6 * s, b - 4.6 * s], [a + dir * 1.4 * s, b - 1 * s]], mixHex(col, '#ffffff', 0.35)); // wing
+  };
+  const panel = (x, y, w, h, kind, flip) => {
+    rect(x - 1, y - 1, w + 2, h + 2, TURQ); rect(x, y, w, h, BLUE);
+    rect(x + 1, y + 1, w - 2, 1, BLUE2); rect(x + 1, y + h - 2, w - 2, 1, BLUE2);
+    const cx = x + w / 2;
+    ctx.strokeStyle = '#4a9a5a'; ctx.lineWidth = X(1.1); ctx.lineCap = 'round';
+    if (kind === 'vase') {
+      // a vase with a spray of flowers
+      const vb = y + h - 2.4, vt = vb - 6.4;
+      poly([[cx - 3, vb], [cx + 3, vb], [cx + 3.8, vb - 3.6], [cx + 1.6, vt], [cx - 1.6, vt], [cx - 3.8, vb - 3.6]], OCHRE);
+      rect(cx - 2.2, vt - 1.2, 4.4, 1.4, OCHRE); rect(cx - 2.6, vb - 3.4, 5.2, 1, RED);
+      for (const [dx, dy] of [[-5, -7], [0, -9.6], [5, -7], [-6.4, -3], [6.4, -3]]) { ctx.beginPath(); ctx.moveTo(X(cx), X(vt)); ctx.quadraticCurveTo(X(cx + dx * 0.3), X(vt + dy * 0.6), X(cx + dx), X(vt + dy)); ctx.stroke(); }
+      for (const [dx, dy, r, c] of [[-5, -7, 2, RED], [0, -9.6, 2.2, '#f4f0e4'], [5, -7, 2, RED], [-6.4, -3, 1.6, '#f4f0e4'], [6.4, -3, 1.6, '#e86a8a']]) flower(cx + dx, vt + dy, r, c);
+    } else {
+      // a bird perched on a flowering branch
+      ctx.strokeStyle = '#8a5a3a'; ctx.lineWidth = X(1.3); ctx.beginPath(); ctx.moveTo(X(x + 1.4), X(y + h - 4)); ctx.quadraticCurveTo(X(cx), X(y + h - 7), X(x + w - 1.4), X(y + h - 9)); ctx.stroke();
+      for (const [dx, dy, c] of [[-6.4, -4.6, RED], [6, -9.6, '#f4f0e4'], [2, -5.4, '#e86a8a']]) flower(cx + dx, y + h + dy, 1.6, c);
+      ell(cx - 3, y + h - 7.4, 1.6, 0.8, '#4a9a5a', 0.4); ell(cx + 4.4, y + h - 6.6, 1.6, 0.8, '#4a9a5a', -0.4);
+      bird(cx - flip * 0.6, y + h - 11.2, 1.15, flip, '#f4f0e4');
+    }
+  };
+  panel(35, 26, 19, 19, 'bird', 1); panel(104, 26, 19, 19, 'bird', -1);
+  panel(35, 52, 19, 20, 'vase'); panel(104, 52, 19, 20, 'vase');
+  // ---- the centre: a tall frame of blue and turquoise round the two great windows of shebeke glass
+  const WX0 = 60, WX1 = 98;
+  rect(WX0 - 3, EAVE + 2, WX1 - WX0 + 6, GROUND - EAVE - 2, BLUE);
+  rect(WX0 - 3, EAVE + 2, 1.2, GROUND - EAVE - 2, TURQ); rect(WX1 + 1.8, EAVE + 2, 1.2, GROUND - EAVE - 2, TURQ);
+  rect(WX0 - 3, MID - 1, WX1 - WX0 + 6, 2.4, TURQ);
+  // the window frames (dark walnut), and the glass itself in the key colour: the loops are coloured later
+  for (const [y0, y1] of [[EAVE + 4, MID - 3], [MID + 3, GROUND - 1]]) {
+    rect(WX0 - 1, y0 - 1, WX1 - WX0 + 2, y1 - y0 + 2, '#4a2a1a');
+    rect(WX0, y0, WX1 - WX0, y1 - y0, KEY);
+  }
+  // a door low in the centre of the lower window, and the plinth
+  rect(PX0, GROUND - 2, PX1 - PX0, 2.6, '#b8a684');
+  // ---- the garden: lawns, a long pool before the palace, flowerbeds and a gravel path
+  rect(0, GROUND, 158, 30, '#5e9a48');
+  const lawn = ctx.createLinearGradient(0, X(GROUND), 0, H); lawn.addColorStop(0, '#6aa450'); lawn.addColorStop(1, '#4a8a3c');
+  ctx.fillStyle = lawn; ctx.fillRect(0, X(GROUND + 0.6), W, H);
+  poly([[60, GROUND + 0.6], [98, GROUND + 0.6], [112, 100], [46, 100]], '#d8c8a4');
+  rect(0, GROUND + 0.6, 158, 1.6, '#c8b892');
+  // the pool: one calm blue-green water, the warm glow of the glass windows wobbling softly in it, two lily leaves
+  poly([[58, 81], [100, 81], [104, 94], [54, 94]], '#bca888');
+  poly([[59.6, 82.2], [98.4, 82.2], [102, 92.8], [56, 92.8]], '#46908e');
+  poly([[59.6, 82.2], [98.4, 82.2], [99, 83.8], [59.2, 83.8]], '#2e6e74');
+  // the reflection: a soft amber blob under the windows, its edges broken into a gentle wave
+  ctx.fillStyle = '#8aa070'; ctx.beginPath();
+  for (let k = 0; k <= 20; k++) { const t = k / 20, y = 84.4 + t * 7.4, w = 17 - t * 5 + Math.sin(t * 9) * 1.2; k ? ctx.lineTo(X(79 - w / 2 + Math.sin(t * 7) * 0.8), X(y)) : ctx.moveTo(X(79 - w / 2), X(y)); }
+  for (let k = 20; k >= 0; k--) { const t = k / 20, y = 84.4 + t * 7.4, w = 17 - t * 5 + Math.sin(t * 9) * 1.2; ctx.lineTo(X(79 + w / 2 + Math.sin(t * 7) * 0.8), X(y)); }
+  ctx.fill();
+  ell(79, 86, 5, 1.3, '#c2b070'); ell(79.6, 89.4, 2.6, 0.9, '#a8a870');
+  // lily pads with a pale bloom
+  for (const [a, b, r] of [[66, 89.6, 2.8], [92, 87.4, 2.4]]) { ell(a, b, r * 1.3, r * 0.6, '#3e7a34'); ell(a - r * 0.3, b - r * 0.15, r * 0.6, r * 0.24, '#5e9a48'); }
+  disc(66.6, 89, 1, '#f6e8f0');
+  // flowerbeds of red and pink roses either side of the path
+  const bed = (x0, y0, w, h) => { roundRect(ctx, X(x0), X(y0), X(w), X(h), X(1.6)); ctx.fillStyle = '#3e7a34'; ctx.fill(); for (let k = 0; k < w * h / 7; k++) disc(x0 + 1.4 + rnd() * (w - 2.8), y0 + 1.2 + rnd() * (h - 2.4), 0.95, ['#e8384a', '#f478a0', '#f6f0e0', '#e8384a', '#f4c040'][k % 5]); };
+  bed(30, 80, 24, 6); bed(104, 80, 24, 6); bed(24, 90, 28, 7); bed(106, 90, 28, 7);
+  // ---- the two great plane trees: massive pale trunks and huge rounded crowns that frame the palace
+  const plane = (cx, side) => {
+    // trunk: broad, splitting into big limbs, the bark mottled pale grey and khaki
+    poly([[cx - 6, 98], [cx + 6, 98], [cx + 4.4, 70], [cx + 3.6, 52], [cx - 3.4, 52], [cx - 4.6, 70]], '#a49a84');
+    poly([[cx + 1, 98], [cx + 6, 98], [cx + 4.4, 70], [cx + 3.6, 52], [cx + 1, 52]], '#7e7462');
+    for (const [dx, dy, rx, ry] of [[-2.4, 88, 1.8, 2.4], [1.6, 80, 1.6, 2], [-1.6, 70, 1.4, 1.8], [2.4, 92, 1.4, 1.6], [-0.6, 60, 1.2, 1.6]]) ell(cx + dx, dy, rx, ry, '#d4ccb4');
+    ctx.strokeStyle = '#8e8470'; ctx.lineCap = 'round';
+    for (const [dx, w] of [[-14 * side, 4.4], [9 * side, 3.6], [-4 * side, 3]]) { ctx.lineWidth = X(w); ctx.beginPath(); ctx.moveTo(X(cx), X(56)); ctx.quadraticCurveTo(X(cx + dx * 0.4), X(44), X(cx + dx), X(30)); ctx.stroke(); }
+    ell(cx, 98, 10, 2, '#3a6a2e');
+    // the crown: clumps of big rounded masses, a dark underside, lighter sunlit tops
+    const C = rng(Math.round(cx * 13));
+    const clumps = [];
+    for (let k = 0; k < 26; k++) { clumps.push([cx + (C() - 0.5) * 44 - side * 2, 3 + C() * 36, 6 + C() * 6]); }
+    for (const [a, b, r] of clumps) disc(a + 0.8, b + 1.6, r, '#1e4a26');
+    for (const [a, b, r] of clumps) disc(a, b, r * 0.92, '#2e6a32');
+    for (const [a, b, r] of clumps) disc(a - r * 0.25, b - r * 0.3, r * 0.6, '#4a8a3e');
+    for (const [a, b, r] of clumps) if (C() < 0.5) disc(a - r * 0.4, b - r * 0.45, r * 0.3, '#7ab052');
+  };
+  plane(9, 1); plane(149, -1);
+  // ---- loop by loop: the shebeke, a wooden lattice of eight-pointed stars and lozenges filled with coloured glass
+  const LW = 158 / 112, LH = 100 / 65;
+  const C = { ruby: rgbOf('#d8283a'), emerald: rgbOf('#2aa860'), cobalt: rgbOf('#2a5ad8'), amber: rgbOf('#f6b22a'), clear: rgbOf('#f4ecc8'), wood: rgbOf('#4a2a1a'), rose: rgbOf('#f06a7a') };
+  return (r, h, rgb) => {
+    if (!nearRgb(rgb, GLASSKEY, 40)) return null;
+    const x = (h / 2 + 0.5) * LW, y = (r + 0.5) * LH;
+    const lx = (x - WX0) / LW, ly = (y - (y < MID ? EAVE + 4 : MID + 3)) / LH;   // loops from the window's corner
+    const P = 8, tx = Math.floor(lx / P), ty = Math.floor(ly / P), dx = lx - tx * P - P / 2, dy = ly - ty * P - P / 2;
+    const d1 = Math.abs(dx) + Math.abs(dy), d8 = Math.max(Math.abs(dx), Math.abs(dy));
+    const odd = (tx + ty) & 1;
+    if (lx < 0.6 || ly < 0.6) return C.wood;
+    if (d8 < 1.5 || d1 < 2.1) return odd ? C.amber : C.ruby;                         // star centre
+    if (d1 < 3 && d8 < 2.4) return C.wood;                                             // the star's wooden rim
+    if (d8 < 2.4) return odd ? C.emerald : C.cobalt;                                   // star points
+    if (d1 > 6.1) return odd ? C.rose : C.clear;                                       // lozenges where four tiles meet
+    if (d1 > 5.2 || Math.abs(Math.abs(dx) - Math.abs(dy)) < 0.5) return C.wood;
+    return odd ? C.cobalt : C.emerald;
+  };
+}
+
+// Gobustan rock art in the evening: big sandstone boulders on a hillside, their faces carved with ancient outline
+// figures (dancers holding hands, a reed boat with rowers, wild goats, a bull), and the Caspian on the horizon.
+function azePetroglyphs(ctx, W, H) {
+  const u = H / 100, X = (v) => v * u, TAU = Math.PI * 2, rnd = rng(8120);
+  const poly = (pts, col) => { ctx.fillStyle = col; ctx.beginPath(); pts.forEach(([a, b], i) => (i ? ctx.lineTo(X(a), X(b)) : ctx.moveTo(X(a), X(b)))); ctx.closePath(); ctx.fill(); };
+  const rect = (a, b, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(X(a), X(b), X(w), X(h)); };
+  const disc = (a, b, r, col) => { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(X(a), X(b), X(r), 0, TAU); ctx.fill(); };
+  const ell = (a, b, rx, ry, col, rot = 0) => { ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(X(a), X(b), X(rx), X(ry), rot, 0, TAU); ctx.fill(); };
+  const ridge = (pts, floor, col) => {
+    ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(X(pts[0][0]), X(floor)); ctx.lineTo(X(pts[0][0]), X(pts[0][1]));
+    for (let k = 1; k < pts.length; k++) { const [a0, b0] = pts[k - 1], [a1, b1] = pts[k]; ctx.bezierCurveTo(X((a0 + a1) / 2), X(b0), X((a0 + a1) / 2), X(b1), X(a1), X(b1)); }
+    ctx.lineTo(X(pts[pts.length - 1][0]), X(floor)); ctx.closePath(); ctx.fill();
+  };
+  const smooth = (pts, col) => {
+    // a closed rounded outline through the points
+    const n = pts.length; ctx.fillStyle = col; ctx.beginPath();
+    for (let i = 0; i <= n; i++) { const p0 = pts[i % n], p1 = pts[(i + 1) % n], m = [(p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2]; i ? ctx.quadraticCurveTo(X(p0[0]), X(p0[1]), X(m[0]), X(m[1])) : ctx.moveTo(X(m[0]), X(m[1])); }
+    ctx.closePath(); ctx.fill();
+  };
+  // ---- evening sky: soft blue overhead, peach and gold low down, a low sun over the sea
+  const sky = ctx.createLinearGradient(0, 0, 0, X(32));
+  sky.addColorStop(0, '#6a8cc0'); sky.addColorStop(0.45, '#c8a0a8'); sky.addColorStop(0.78, '#f2b47a'); sky.addColorStop(1, '#fbd890');
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+  disc(128, 25, 6.4, '#fde6a8'); disc(128, 25, 5, '#fff4cc');
+  for (const [a, b, l] of [[14, 12, 30], [26, 14.4, 18], [92, 9, 26], [104, 11.4, 30], [56, 19, 16]]) { rect(a, b, l, 1.5, '#e6a08c'); rect(a + 2, b + 1.4, l - 4, 1.1, '#f4c49a'); }
+  // ---- the Caspian on the horizon, with the sun's path across it
+  rect(0, 30, 158, 6, '#6a7aa8'); rect(0, 30, 158, 1.2, '#8a96bc');
+  for (let k = 0; k < 4; k++) rect(128 - 9 + k * 1.6 + (rnd() - 0.5) * 2, 31.6 + k * 1.3, 18 - k * 3.2, 1, '#fbd890');
+  // ---- the coastal plain far below, and the slope of the hill rising towards us
+  ridge([[-2, 37], [40, 35.6], [80, 36.6], [120, 35.4], [160, 36.4]], 100, '#c4a684');
+  ridge([[-2, 41], [30, 38.6], [64, 40.4], [100, 38.4], [134, 40], [160, 38.8]], 100, '#b09070');
+  const hill = ctx.createLinearGradient(0, X(42), 0, H); hill.addColorStop(0, '#a88a62'); hill.addColorStop(1, '#8a6a48');
+  ctx.fillStyle = hill; ctx.beginPath(); ctx.moveTo(0, X(46)); ctx.bezierCurveTo(X(40), X(42), X(100), X(44), W, X(41)); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.fill();
+  // far scattered boulders on the slope
+  for (const [a, b, r] of [[60, 43, 3], [70, 42.4, 2], [108, 42, 2.6], [146, 41.6, 3.4], [30, 44.4, 2.2]]) { ell(a, b, r * 1.4, r * 0.8, '#8a5a3e'); ell(a - r * 0.3, b - r * 0.3, r, r * 0.5, '#d49a62'); }
+  // ---- a boulder: rounded sandstone with a warm lit face, a shadowed side and a flat top
+  const boulder = (face, side, top) => {
+    // angular sandstone: a shadowed mass, the flat lit face, a pale top catching the sun, a few lichen patches
+    poly(side, '#7a4636'); poly(face, '#d48e56'); if (top) poly(top, '#eeb47a');
+    const [x0, y0] = face[0];
+    for (const [dx, dy, r] of [[8, 30, 2.4], [40, 6, 2], [52, 34, 1.8]]) { ell(x0 + dx, y0 + dy, r * 1.6, r * 0.8, '#c4a070'); ell(x0 + dx - 0.6, y0 + dy - 0.3, r * 0.8, r * 0.4, '#dcc08a'); }
+  };
+  // ---- carving: grooves pecked into the stone, a dark line with a pale lit edge below it
+  const LINE = '#6a3626', LIT = '#f6c690';
+  const carve = (draw, w = 1.4) => {
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.save(); ctx.translate(X(0.35), X(0.45)); ctx.strokeStyle = LIT; ctx.fillStyle = LIT; ctx.lineWidth = X(w); draw(); ctx.restore();
+    ctx.strokeStyle = LINE; ctx.fillStyle = LINE; ctx.lineWidth = X(w); draw();
+  };
+  const path = (pts) => { ctx.beginPath(); pts.forEach(([a, b], i) => (i ? ctx.lineTo(X(a), X(b)) : ctx.moveTo(X(a), X(b)))); ctx.stroke(); };
+  const head = (a, b, r) => { ctx.beginPath(); ctx.arc(X(a), X(b), X(r), 0, TAU); ctx.fill(); };
+  // ---- the big boulder on the left
+  boulder([[4, 48], [12, 41], [36, 38], [58, 39], [68, 45], [71, 60], [69, 82], [56, 88], [14, 88], [5, 80], [3, 62]],
+          [[0, 52], [8, 44], [36, 41], [62, 42], [74, 50], [78, 64], [76, 86], [60, 94], [10, 94], [-2, 86], [-2, 60]],
+          [[10, 41.6], [16, 36], [38, 33.6], [56, 35], [64, 39.4], [58, 39.4], [36, 38.4]]);
+  // dancers in a row, holding hands
+  carve(() => {
+    const n = 6, x0 = 13, dx = 8.4, top = 46.6;
+    for (let i = 0; i < n; i++) {
+      const a = x0 + i * dx;
+      head(a, top, 1.5);
+      path([[a, top + 1.4], [a, top + 8.4]]);                          // body
+      path([[a - 2.6, top + 13.4], [a, top + 8.4], [a + 2.6, top + 13.4]]); // legs
+    }
+    // the long line of joined arms, dipping between the dancers
+    ctx.beginPath(); ctx.moveTo(X(x0 - 3), X(top + 6.4));
+    for (let i = 0; i < n; i++) { const a = x0 + i * dx; ctx.lineTo(X(a), X(top + 3.6)); ctx.lineTo(X(a + dx / 2), X(top + 5.6)); }
+    ctx.stroke();
+  }, 1.4);
+  // a reed boat with a high prow and stern and a row of rowers
+  carve(() => {
+    const y = 76.4;
+    ctx.beginPath(); ctx.moveTo(X(10), X(y - 8)); ctx.quadraticCurveTo(X(12), X(y), X(22), X(y + 1)); ctx.lineTo(X(52), X(y + 1)); ctx.quadraticCurveTo(X(62), X(y), X(64), X(y - 8)); ctx.stroke();
+    path([[16, y - 1.6], [58, y - 1.6]]);
+    for (let i = 0; i < 7; i++) { const a = 22 + i * 5; path([[a, y - 1.6], [a, y - 7.4]]); head(a, y - 8.6, 1.1); }
+  }, 1.4);
+  // cracks
+  ctx.strokeStyle = '#8a5038'; ctx.lineWidth = X(1); path([[66, 56], [62, 62], [64, 68]]); path([[6, 64], [10, 66]]);
+  // ---- the boulder on the right
+  boulder([[82, 52], [90, 45], [116, 43], [142, 44.4], [152, 50], [155, 66], [153, 84], [140, 90], [94, 90], [83, 84], [80, 68]],
+          [[78, 56], [86, 48], [116, 46.6], [146, 48], [158, 54], [160, 70], [158, 90], [142, 96], [90, 96], [76, 90], [74, 70]],
+          [[88, 45.6], [94, 40], [118, 38.6], [140, 39.6], [148, 44], [142, 44.4], [116, 43.2]]);
+  // carved animals are pecked out whole: a rougher, darker body inside a groove
+  const PECK = '#a05a38';
+  const figure = (shape, extra) => {
+    ctx.lineWidth = X(1.4); ctx.lineJoin = 'round';
+    ctx.save(); ctx.translate(X(0.35), X(0.45)); ctx.fillStyle = ctx.strokeStyle = LIT; shape(); ctx.fill(); ctx.stroke(); ctx.restore();
+    ctx.fillStyle = PECK; ctx.strokeStyle = LINE; shape(); ctx.fill(); ctx.stroke();
+    if (extra) carve(extra, 1.4);
+  };
+  // a wild goat: a slim body on four straight legs, a short tail up, and a great horn sweeping back over its back
+  const goat = (a, b, s) => {
+    figure(() => {
+      ctx.beginPath();
+      ctx.moveTo(X(a - 6 * s), X(b)); ctx.quadraticCurveTo(X(a), X(b - 1.6 * s), X(a + 5 * s), X(b - 0.4 * s));
+      ctx.lineTo(X(a + 7.4 * s), X(b - 4 * s)); ctx.lineTo(X(a + 10 * s), X(b - 2.6 * s)); ctx.lineTo(X(a + 7.6 * s), X(b + 0.4 * s));
+      ctx.lineTo(X(a + 5.4 * s), X(b + 3 * s)); ctx.quadraticCurveTo(X(a), X(b + 4.6 * s), X(a - 5.6 * s), X(b + 3 * s)); ctx.closePath();
+    }, () => {
+      for (const dx of [-4.6, -2.6, 2.4, 4.4]) path([[a + dx * s, b + 3.4 * s], [a + (dx + (dx < 0 ? -0.5 : 0.5)) * s, b + 9 * s]]);
+      path([[a - 5.6 * s, b + 0.4 * s], [a - 7.4 * s, b - 2.4 * s]]);                                        // tail
+      path([[a + 8.6 * s, b - 1.4 * s], [a + 8.8 * s, b + 1.2 * s]]);                                        // beard
+      ctx.beginPath(); ctx.moveTo(X(a + 7 * s), X(b - 4.2 * s)); ctx.bezierCurveTo(X(a + 6.4 * s), X(b - 9.6 * s), X(a + 2.6 * s), X(b - 11 * s), X(a + 0.4 * s), X(b - 8.4 * s)); ctx.stroke(); // horn, curving back
+    });
+  };
+  goat(95, 57.6, 1.15); goat(135, 56, 1.15);
+  // a big bull: a heavy humped body, short legs, a raised tail and lyre-shaped horns
+  {
+    const a = 106, b = 77;
+    figure(() => {
+      ctx.beginPath();
+      ctx.moveTo(X(a - 13), X(b - 1)); ctx.quadraticCurveTo(X(a - 8), X(b - 5), X(a), X(b - 4.4)); ctx.quadraticCurveTo(X(a + 6), X(b - 8), X(a + 11), X(b - 4.6));
+      ctx.lineTo(X(a + 17), X(b - 4.4)); ctx.lineTo(X(a + 20), X(b - 0.4)); ctx.lineTo(X(a + 17.4), X(b + 1.4)); ctx.lineTo(X(a + 13), X(b + 1));
+      ctx.quadraticCurveTo(X(a + 12), X(b + 6), X(a + 6), X(b + 6)); ctx.lineTo(X(a - 8), X(b + 6)); ctx.quadraticCurveTo(X(a - 13), X(b + 5), X(a - 13), X(b - 1)); ctx.closePath();
+    }, () => {
+      for (const dx of [-10, -6, 6, 10]) path([[a + dx, b + 6], [a + dx + (dx < 0 ? -0.6 : 0.6), b + 12.4]]);
+      ctx.beginPath(); ctx.moveTo(X(a + 16), X(b - 4.2)); ctx.quadraticCurveTo(X(a + 12), X(b - 12), X(a + 17), X(b - 13.4)); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(X(a + 17.6), X(b - 4.2)); ctx.quadraticCurveTo(X(a + 24), X(b - 10), X(a + 22.4), X(b - 14)); ctx.stroke();
+      path([[a - 13, b - 0.6], [a - 16.4, b + 3], [a - 15.4, b + 8.4]]);                                       // tail
+    });
+  }
+  ctx.strokeStyle = '#8a5038'; ctx.lineWidth = X(1); path([[150, 60], [146, 66], [148, 72]]);
+  // ---- the ground in front: dry golden grass, small stones, thorny shrubs, and a lizard sunning itself
+  const gr = ctx.createLinearGradient(0, X(88), 0, H); gr.addColorStop(0, '#b0844a'); gr.addColorStop(1, '#8e6438');
+  ctx.fillStyle = gr; ctx.beginPath(); ctx.moveTo(0, X(92)); ctx.bezierCurveTo(X(50), X(90), X(110), X(93), W, X(91)); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.fill();
+  for (let k = 0; k < 40; k++) { const a = rnd() * 158, b = 91 + rnd() * 8; ctx.strokeStyle = k % 3 ? '#e0b860' : '#c89a48'; ctx.lineWidth = X(1.1); ctx.beginPath(); ctx.moveTo(X(a), X(b + 2)); ctx.lineTo(X(a + (rnd() - 0.5) * 2), X(b - 1.6)); ctx.stroke(); }
+  for (const [a, b, r] of [[76, 92, 2], [24, 96, 1.6], [140, 97, 2.2], [104, 96.4, 1.4]]) { ell(a, b, r * 1.5, r * 0.8, '#6a4630'); ell(a - r * 0.3, b - r * 0.25, r, r * 0.45, '#c08a58'); }
+  const shrub = (a, b, s) => { for (const [dx, dy, r] of [[-2, 0, 2.2], [1.6, -1, 2.4], [0, -2.6, 2], [3.4, 0.4, 1.8]]) disc(a + dx * s, b + dy * s, r * s, '#6a7a3a'); for (const [dx, dy] of [[-1.4, -1.6], [1.8, -2.4], [3.4, -0.6]]) disc(a + dx * s, b + dy * s, 0.9 * s, '#9aa652'); };
+  shrub(6, 92, 1.1); shrub(150, 90, 1.2); shrub(78, 89, 0.9);
+}
+
+// Little Azerbaijani scenes for the postcard letters, one per letter of AZERBAIJAN: each one strong colour and one or
+// two big shapes, so the letters still read as letters when the rug is small.
+const AZE_POSTCARD_SCENES = [
+  (c, w, h) => { // A: Yanar Dag: a red-orange wall of fire with one big golden flame
+    c.fillStyle = '#e0461e'; c.fillRect(0, 0, w, h);
+    c.fillStyle = '#a8261e'; c.fillRect(0, h * 0.82, w, h);
+    c.fillStyle = '#f8b42a'; c.beginPath(); c.moveTo(w * 0.3, h); c.quadraticCurveTo(w * 0.28, h * 0.7, w * 0.5, h * 0.5); c.quadraticCurveTo(w * 0.72, h * 0.7, w * 0.7, h); c.fill();
+  },
+  (c, w, h) => { // Z: shebeke glass: deep cobalt with big amber panes
+    c.fillStyle = '#2a4fc0'; c.fillRect(0, 0, w, h);
+    c.fillStyle = '#f6b22a'; for (const y of [0.22, 0.62]) { c.beginPath(); c.moveTo(w * 0.5, h * (y - 0.14)); c.lineTo(w * 0.85, h * y); c.lineTo(w * 0.5, h * (y + 0.14)); c.lineTo(w * 0.15, h * y); c.fill(); }
+  },
+  (c, w, h) => { // E: a quince: golden yellow with a soft blush and one leaf
+    c.fillStyle = '#f2c230'; c.fillRect(0, 0, w, h);
+    c.fillStyle = '#d89a22'; c.beginPath(); c.ellipse(w * 0.7, h * 0.7, w * 0.4, h * 0.2, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#3e7a2a'; c.beginPath(); c.ellipse(w * 0.3, h * 0.1, w * 0.3, h * 0.06, -0.4, 0, Math.PI * 2); c.fill();
+  },
+  (c, w, h) => { // R: a madder-red carpet with two ivory diamonds
+    c.fillStyle = '#b02a2a'; c.fillRect(0, 0, w, h);
+    c.fillStyle = '#f2e6c8'; for (const y of [0.25, 0.7]) { c.beginPath(); c.moveTo(w * 0.5, h * (y - 0.13)); c.lineTo(w * 0.82, h * y); c.lineTo(w * 0.5, h * (y + 0.13)); c.lineTo(w * 0.18, h * y); c.fill(); }
+  },
+  (c, w, h) => { // B: the Caspian: deep blue with two white wave crests
+    c.fillStyle = '#1f5aa8'; c.fillRect(0, 0, w, h);
+    c.fillStyle = '#f4f8fa'; for (const y of [0.4, 0.78]) c.fillRect(0, h * y, w, h * 0.06);
+  },
+  (c, w, h) => { // A: a mud volcano: slate-grey mud with a pale bubble near the top
+    c.fillStyle = '#5c6066'; c.fillRect(0, 0, w, h);
+    c.fillStyle = '#8c9096'; c.beginPath(); c.ellipse(w * 0.5, h * 0.36, w * 0.3, h * 0.1, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#e8ecee'; c.beginPath(); c.ellipse(w * 0.4, h * 0.32, w * 0.1, h * 0.03, 0, 0, Math.PI * 2); c.fill();
+  },
+  (c, w, h) => { // I: a Flame Tower: orange glass with a gold flame up the middle
+    c.fillStyle = '#ee7a1c'; c.fillRect(0, 0, w, h);
+    c.fillStyle = '#fcd25a'; c.beginPath(); c.moveTo(w * 0.2, h); c.quadraticCurveTo(w * 0.2, h * 0.4, w * 0.5, h * 0.12); c.quadraticCurveTo(w * 0.8, h * 0.4, w * 0.8, h); c.fill();
+  },
+  (c, w, h) => { // J: a plane tree of Sheki: leafy green with lighter clumps
+    c.fillStyle = '#2e7a3a'; c.fillRect(0, 0, w, h);
+    c.fillStyle = '#5aa64a'; for (const [x, y, r] of [[0.35, 0.18, 0.4], [0.7, 0.55, 0.36]]) { c.beginPath(); c.arc(w * x, h * y, w * r, 0, Math.PI * 2); c.fill(); }
+  },
+  (c, w, h) => { // A: a persimmon: glossy deep orange with a dark green cap
+    c.fillStyle = '#e8641a'; c.fillRect(0, 0, w, h);
+    c.fillStyle = '#2e5a24'; c.fillRect(w * 0.3, 0, w * 0.4, h * 0.12);
+    c.fillStyle = '#f8a050'; c.beginPath(); c.ellipse(w * 0.32, h * 0.4, w * 0.12, h * 0.08, 0, 0, Math.PI * 2); c.fill();
+  },
+  (c, w, h) => { // N: a sturgeon: teal water with one long silver fish across
+    c.fillStyle = '#1f8a8a'; c.fillRect(0, 0, w, h);
+    c.fillStyle = '#5ab0aa'; c.beginPath(); c.moveTo(-w * 0.1, h * 0.48); c.quadraticCurveTo(w * 0.4, h * 0.38, w * 1.1, h * 0.5); c.quadraticCurveTo(w * 0.4, h * 0.62, -w * 0.1, h * 0.56); c.fill();
+  },
+];
+// Postcard: "Greetings from AZERBAIJAN", every letter a little Azerbaijani scene, over a summer sky and the Caspian
+// shore. Ten letters have to be squeezed narrow, so they get a dark outer edge round the cream line and a deeper
+// shadow than the other postcards, which keeps every letter shape clear even when the rug is small.
+function azePostcard(ctx, W, H) {
+  americaPostcard(ctx, W, H, '', AZE_POSTCARD_SCENES, 22, 48, { hills: ['#c8b46a', '#6a9a4a'] });   // card, sky, hills, ribbon
+  const word = 'AZERBAIJAN', scenes = AZE_POSTCARD_SCENES, NAVY = '#1d2a4a', CREAM = '#f6efdc';
+  const { cols, rows } = hookedPictureLoops(W, H), Lx = W / cols, Ly = H / rows;
+  const pw = W - 4 * Lx, cap = 23 * Ly, base = 49 * Ly;
+  const probe = document.createElement('canvas').getContext('2d'); probe.font = blockFont(100);
+  const F = cap / (probe.measureText('M').actualBoundingBoxAscent / 100);
+  probe.font = blockFont(F);
+  const gap = F * 0.07, depth = 3.2 * Lx, line = 2.4 * Lx, edge = 4.4 * Lx;
+  const widths = [...word].map((ch) => probe.measureText(ch).width);
+  const ww = widths.reduce((a, b) => a + b, 0) + gap * (word.length - 1) + depth + edge * 2;
+  const wc = document.createElement('canvas'); wc.width = Math.ceil(ww); wc.height = Math.ceil(F * 1.25);
+  const w2 = wc.getContext('2d'); w2.font = blockFont(F); w2.textBaseline = 'alphabetic'; w2.lineJoin = 'round';
+  const wb = F;
+  // all the shadows first, then every letter's dark edge and cream line, then the scenes, so no letter's shadow
+  // falls across its neighbour's face
+  const xs = []; let x = edge; for (let i = 0; i < word.length; i++) { xs.push(x); x += widths[i] + gap; }
+  w2.fillStyle = NAVY; w2.strokeStyle = NAVY; w2.lineWidth = edge;
+  for (let i = 0; i < word.length; i++) for (let d = depth; d >= 0; d -= 2) { w2.strokeText(word[i], xs[i] + d, wb + d); w2.fillText(word[i], xs[i] + d, wb + d); }
+  w2.strokeStyle = CREAM; w2.lineWidth = line;
+  for (let i = 0; i < word.length; i++) w2.strokeText(word[i], xs[i], wb);
+  for (let i = 0; i < word.length; i++) {
+    const ch = word[i], cw = widths[i];
+    const off = document.createElement('canvas'); off.width = Math.ceil(cw) + 4; off.height = Math.ceil(F * 1.05);
+    const oc = off.getContext('2d');
+    scenes[i](oc, off.width, off.height);
+    oc.globalCompositeOperation = 'destination-in'; oc.font = w2.font; oc.textBaseline = 'alphabetic'; oc.fillStyle = '#000'; oc.fillText(ch, 2, F * 0.97);
+    w2.drawImage(off, xs[i] - 2, wb - F * 0.97);
+  }
+  const targetW = Math.min(ww, pw * 0.95);
+  ctx.drawImage(wc, W / 2 - targetW / 2, base - wb, targetW, wc.height);
+}
+
 // ---------- USA pack: woven, pieced and knotted rugs (restored from the earlier drafts) ----------
 // Dashed stitching around a rectangle; each side starts and ends on a stitch, so the corners join up.
 function stitchRect(ctx, x, y, w, h, step, thick, color) {
@@ -34938,12 +37766,36 @@ export function makeRugCanvases(styleKey, aspect = 1.58, seed = 7, { frontOnly =
   else if (P.centralasia === 'kaindy') casKaindy(ctx, W, H);
   else if (P.centralasia === 'eaglehunter') casEagleHunter(ctx, W, H);
   else if (P.centralasia === 'postcard') casPostcard(ctx, W, H);
+  else if (P.georgia === 'enamel') geoEnamel(ctx, W, H);
+  else if (P.georgia === 'churchkhela') geoChurchkhela(ctx, W, H);
+  else if (P.georgia === 'tushetifelt') geoTushetiFelt(ctx, W, H);
+  else if (P.georgia === 'rhododendron') geoRhododendron(ctx, W, H);
+  else if (P.georgia === 'nagazi') geoNagazi(ctx, W, H);
+  else if (P.georgia === 'tbilisiwood') geoTbilisiWood(ctx, W, H);
+  else if (P.georgia === 'ushguli') geoUshguli(ctx, W, H);
+  else if (P.georgia === 'sighnaghi') geoSighnaghi(ctx, W, H);
+  else if (P.georgia === 'khachapuri') geoKhachapuri(ctx, W, H);
+  else if (P.georgia === 'vardzia') geoVardzia(ctx, W, H);
+  else if (P.georgia === 'tushetiflock') geoTushetiFlock(ctx, W, H);
+  else if (P.georgia === 'postcard') geoPostcard(ctx, W, H);
+  else if (P.azerbaijan === 'quba') azeKuba(ctx, W, H);
+  else if (P.azerbaijan === 'shirvan') azeShirvan(ctx, W, H);
+  else if (P.azerbaijan === 'ganja') azeGanja(ctx, W, H);
+  else if (P.azerbaijan === 'shebeke') azeShebeke(ctx, W, H);
+  else if (P.azerbaijan === 'kelaghayi') azeKelaghayi(ctx, W, H);
+  else if (P.azerbaijan === 'sturgeon') azeSturgeon(ctx, W, H);
+  else if (P.azerbaijan === 'yanardag') azeYanardag(ctx, W, H);
+  else if (P.azerbaijan === 'mudvolcano') azeMudVolcano(ctx, W, H);
+  else if (P.azerbaijan === 'flametowers') azeFlameTowers(ctx, W, H);
+  else if (P.azerbaijan === 'shekipalace') inner = azeShekiPalace(ctx, W, H);
+  else if (P.azerbaijan === 'petroglyphs') azePetroglyphs(ctx, W, H);
+  else if (P.azerbaijan === 'postcard') azePostcard(ctx, W, H);
   else if (P.halloween === 'pumpkin') halloweenPumpkin(ctx, W, H);
   else if (P.halloween === 'web') halloweenWeb(ctx, W, H, seed);
   else if (P.halloween === 'ghost') halloweenGhost(ctx, W, H, seed);
   else if (P.kilim) kilim(ctx, W, H); else persian(ctx, W, H, P, seed);
   if (P.own === 'hooked') ownHookedFrame(ctx, W, H, seed);
-  else if (P.hooked) hookedFrame(ctx, W, H, seed, inner, P.canada ? CANADA_FRAME : P.mexico ? MEXICO_FRAME : P.turkiye ? TURKIYE_FRAME : P.korea ? KOREA_FRAME : P.japan ? JAPAN_FRAME : P.china ? CHINA_FRAME : P.italy ? ITALY_FRAME : P.greece ? GREECE_FRAME : P.spain ? SPAIN_FRAME : P.france ? FRANCE_FRAME : P.norway ? NORWAY_FRAME : P.sweden ? SWEDEN_FRAME : P.denmark ? DENMARK_FRAME : P.finland ? FINLAND_FRAME : P.iceland ? ICELAND_FRAME : P.croatia ? CROATIA_FRAME : P.bosnia ? BOSNIA_FRAME : P.serbia ? SERBIA_FRAME : P.bulgaria ? BULGARIA_FRAME : P.albania ? ALBANIA_FRAME : P.jordan ? JORDAN_FRAME : P.morocco ? MOROCCO_FRAME : P.yilbasi ? YILBASI_FRAME : P.halloween ? HALLOWEEN_FRAME : P.persia ? PERSIA_FRAME : P.armenia ? ARMENIA_FRAME : P.centralasia ? CENTRAL_ASIA_FRAME : undefined); else addWeave(ctx, W, H, seed, P.silk ? 12 : 26);
+  else if (P.hooked) hookedFrame(ctx, W, H, seed, inner, P.canada ? CANADA_FRAME : P.mexico ? MEXICO_FRAME : P.turkiye ? TURKIYE_FRAME : P.korea ? KOREA_FRAME : P.japan ? JAPAN_FRAME : P.china ? CHINA_FRAME : P.italy ? ITALY_FRAME : P.greece ? GREECE_FRAME : P.spain ? SPAIN_FRAME : P.france ? FRANCE_FRAME : P.norway ? NORWAY_FRAME : P.sweden ? SWEDEN_FRAME : P.denmark ? DENMARK_FRAME : P.finland ? FINLAND_FRAME : P.iceland ? ICELAND_FRAME : P.croatia ? CROATIA_FRAME : P.bosnia ? BOSNIA_FRAME : P.serbia ? SERBIA_FRAME : P.bulgaria ? BULGARIA_FRAME : P.albania ? ALBANIA_FRAME : P.jordan ? JORDAN_FRAME : P.morocco ? MOROCCO_FRAME : P.yilbasi ? YILBASI_FRAME : P.halloween ? HALLOWEEN_FRAME : P.persia ? PERSIA_FRAME : P.armenia ? ARMENIA_FRAME : P.centralasia ? CENTRAL_ASIA_FRAME : P.georgia ? GEORGIA_FRAME : P.azerbaijan ? AZERBAIJAN_FRAME : undefined); else addWeave(ctx, W, H, seed, P.silk ? 12 : 26);
 
   if (frontOnly) return { front: c };
 
