@@ -188,8 +188,9 @@
       <div class="grid results-grid swatches group" id="resultsGrid" role="radiogroup" aria-labelledby="resultsHead"></div>
     </div>
     <nav class="shelves" role="tablist">
-      <button type="button" role="tab" data-coll="kendi" data-new aria-selected="false"><img src="./thumbs/kendih.webp" alt=""><span data-t="ownTab">Your Rug</span><i class="badge" data-t="newBadge">NEW</i></button>
-      <button type="button" role="tab" data-coll="armenia" aria-selected="false"><img src="./thumbs/sevan.webp" alt=""><span data-t="armenia">Armenia</span><i class="badge" data-t="newBadge">NEW</i></button>
+      <button type="button" role="tab" data-coll="kendi" aria-selected="false"><img src="./thumbs/kendih.webp" alt=""><span data-t="ownTab">Your Rug</span><i class="badge" data-t="newBadge">NEW</i></button>
+      <button type="button" role="tab" data-coll="centralasia" data-new aria-selected="false"><img src="./thumbs/suzani.webp" alt=""><span data-t="centralasia">Central Asia</span><i class="badge" data-t="newBadge">NEW</i></button>
+      <button type="button" role="tab" data-coll="armenia" aria-selected="false"><img src="./thumbs/sevan.webp" alt=""><span data-t="armenia">Armenia</span></button>
       <button type="button" role="tab" data-coll="yilbasi" aria-selected="false"><img src="./thumbs/yilbasiagaci.webp" alt=""><span data-t="yilbasi">New Year</span><i class="badge" data-t="newBadge">NEW</i></button>
       <button type="button" role="tab" data-coll="balkans" aria-selected="false"><img src="./thumbs/starimost.webp" alt=""><span data-t="balkans">Balkans</span></button>
       <button type="button" role="tab" data-coll="jordan" aria-selected="false"><img src="./thumbs/petra.webp" alt=""><span data-t="jordan">Jordan</span></button>
@@ -818,6 +819,29 @@
         </label>
         <p class="msg" id="ownMsg" role="status" hidden></p>
         <p class="own-actions" id="ownActions" hidden><button type="button" class="linkish" id="ownRemove" data-t="ownRemove">Remove the picture</button></p>
+      </div>
+
+      <!-- Central Asia: the patterns and crafts and the picture rugs on two shelves -->
+      <div class="coll" data-coll="centralasia" role="tabpanel" hidden>
+        <header class="pack-head"><h3><span data-t="centralasia">Central Asia</span></h3><p class="pack-count"></p><p class="pack-tag" data-t="centralasiaTag"></p></header>
+        <h4 class="room-shelf" data-t="medKnot">Patterns and crafts</h4>
+        <div class="grid">
+          <button type="button" role="radio" data-style="suzani"><img src="./thumbs/suzani.webp" alt=""><span data-t="s_suzani">Bukhara Suzani</span></button>
+          <button type="button" role="radio" data-style="ikat"><img src="./thumbs/ikat.webp" alt=""><span data-t="s_ikat">Fergana Silk Ikat</span></button>
+          <button type="button" role="radio" data-style="sirdak"><img src="./thumbs/sirdak.webp" alt=""><span data-t="s_sirdak">Kyrgyz Shyrdak</span></button>
+          <button type="button" role="radio" data-style="ahalteke"><img src="./thumbs/ahalteke.webp" alt=""><span data-t="s_ahalteke">Akhal-Teke Horses</span></button>
+          <button type="button" role="radio" data-style="kavun"><img src="./thumbs/kavun.webp" alt=""><span data-t="s_kavun">Melon Garden</span></button>
+          <button type="button" role="radio" data-style="karleopari"><img src="./thumbs/karleopari.webp" alt=""><span data-t="s_karleopari">Snow Leopard</span></button>
+        </div>
+        <h4 class="room-shelf" data-t="turkiyePic">Picture rugs</h4>
+        <div class="grid">
+          <button type="button" role="radio" data-style="sonkol"><img src="./thumbs/sonkol.webp" alt=""><span data-t="s_sonkol">Song-Köl Pasture</span></button>
+          <button type="button" role="radio" data-style="darvaza"><img src="./thumbs/darvaza.webp" alt=""><span data-t="s_darvaza">Darvaza Crater</span></button>
+          <button type="button" role="radio" data-style="pilav"><img src="./thumbs/pilav.webp" alt=""><span data-t="s_pilav">Plov Cauldron</span></button>
+          <button type="button" role="radio" data-style="kaindy"><img src="./thumbs/kaindy.webp" alt=""><span data-t="s_kaindy">Lake Kaindy</span></button>
+          <button type="button" role="radio" data-style="kartalci"><img src="./thumbs/kartalci.webp" alt=""><span data-t="s_kartalci">Eagle Hunter</span></button>
+          <button type="button" role="radio" data-style="ipekyolukart"><img src="./thumbs/ipekyolukart.webp" alt=""><span data-t="s_ipekyolukart">Greetings from the Silk Road</span></button>
+        </div>
       </div>
 
       <!-- Armenia: the patterns and crafts and the picture rugs on two shelves -->
