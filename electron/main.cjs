@@ -1054,7 +1054,7 @@ function showSplash(mode, version) {
     // level, set again once it's showing, and for the celebration put back on top every few hundred ms while it lasts.
     const sw = splash, level = big ? 'screen-saver' : 'floating';
     sw.once('ready-to-show', () => { if (sw.isDestroyed()) return; sw.showInactive(); sw.setAlwaysOnTop(true, level); sw.moveTop(); });
-    const keep = big ? setInterval(() => { if (sw.isDestroyed()) return clearInterval(keep); if (sw.isVisible()) sw.moveTop(); }, 300) : null;
+    const keep = big ? setInterval(() => { if (sw.isDestroyed()) return clearInterval(keep); if (sw.isVisible()) { sw.setAlwaysOnTop(true, level); sw.moveTop(); } }, 300) : null;
     sw.on('closed', () => { if (keep) clearInterval(keep); if (splash === sw) splash = null; });
   } catch (e) { console.error('splash failed:', e.message); }
 }
