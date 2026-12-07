@@ -8,6 +8,7 @@
   const $ = (id) => document.getElementById(id);
   const form = $('form'), text = $('text'), name = $('name'), send = $('send'), skip = $('skip'), err = $('err'), word = $('word');
   document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
   document.title = T.fbTitle;
   $('title').textContent = T.fbTitle;
   $('textLabel').textContent = T.fbPh;

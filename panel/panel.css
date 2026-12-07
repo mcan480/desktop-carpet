@@ -14,6 +14,14 @@
 @font-face{font-family:"Martian Mono";font-weight:400;src:url(./fonts/martian-mono-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02AF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:"Martian Mono";font-weight:600;src:url(./fonts/martian-mono-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212,U+FEFF,U+FFFD}
 @font-face{font-family:"Martian Mono";font-weight:600;src:url(./fonts/martian-mono-latin-ext-600-normal.woff2) format("woff2");unicode-range:U+0100-02AF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+/* Arabic letters: Lalezar for the display face, Noto Sans Arabic for the rest (both OFL), under the same family names */
+@font-face{font-family:"Shrikhand";font-weight:400;src:url(./fonts/lalezar-arabic-400-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:"Instrument Sans";font-weight:400;src:url(./fonts/noto-sans-arabic-arabic-400-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:"Instrument Sans";font-weight:500;src:url(./fonts/noto-sans-arabic-arabic-500-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:"Instrument Sans";font-weight:600;src:url(./fonts/noto-sans-arabic-arabic-600-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:"Instrument Sans";font-weight:700;src:url(./fonts/noto-sans-arabic-arabic-700-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:"Martian Mono";font-weight:400;src:url(./fonts/noto-sans-arabic-arabic-400-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:"Martian Mono";font-weight:600;src:url(./fonts/noto-sans-arabic-arabic-600-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
 
 :root{
   --floor:#c4925c;--floor-2:#b98551;--ink:#22130c;--ink-2:#4a2c1c;--madder:#8f1b1d;--ivory:#f2e6cc;--saffron:#d89a2e;--moss:#2c5a2e;
@@ -90,7 +98,7 @@ p{margin:0}
 .key-row{display:flex;justify-content:space-between;gap:10px;font:500 .66rem/1.3 var(--f-mono);color:rgba(242,230,204,.72)}
 .facts{margin:0;display:grid;grid-template-columns:auto 1fr;border-top:2px solid var(--ink);font-size:.9rem}
 .facts dt,.facts dd{margin:0;padding:7px 0;border-bottom:1px dashed rgba(34,19,12,.38)}
-.facts dt{font:600 .64rem/1.7 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;padding-right:16px;padding-top:9px}
+.facts dt{font:600 .64rem/1.7 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;padding-inline-end:16px;padding-top:9px}
 .facts dd{font-weight:600}
 .devices{margin:0;padding:0;list-style:none;display:grid;gap:4px;font-size:.9rem}
 .devices li{display:flex;justify-content:space-between;border-bottom:1px dashed rgba(34,19,12,.35);padding:5px 0}
@@ -127,7 +135,7 @@ h2{margin:0 0 8px;font:600 .84rem/1.3 var(--f-body);color:var(--saffron)}
 .group.sizes{display:grid;gap:14px}
 
 .swatches{display:block}
-.swatches button{display:grid;gap:7px;padding:0;background:none;border:0;cursor:pointer;color:var(--ivory);font:600 .82rem/1.25 var(--f-body);text-align:left}
+.swatches button{display:grid;gap:7px;padding:0;background:none;border:0;cursor:pointer;color:var(--ivory);font:600 .82rem/1.25 var(--f-body);text-align:start}
 .swatches img{width:100%;aspect-ratio:1.58;object-fit:cover;border-radius:3px;outline:2.5px solid transparent;outline-offset:3px;transition:transform .16s,outline-color .16s;box-shadow:0 10px 16px -10px #000}
 .swatches button:hover img{transform:rotate(-2deg) translateY(-1px)}
 .swatches button[aria-checked="true"] img{outline-color:var(--saffron)}
@@ -155,17 +163,17 @@ h2{margin:0 0 8px;font:600 .84rem/1.3 var(--f-body);color:var(--saffron)}
 
 .seg{display:flex;border:1.5px solid rgba(242,230,204,.35);border-radius:4px;overflow:hidden}
 .seg button{flex:1;background:none;border:0;padding:.7em .2em;color:var(--ivory);font:600 .84rem/1 var(--f-body);cursor:pointer}
-.seg button + button{border-left:1.5px solid rgba(242,230,204,.2)}
+.seg button + button{border-inline-start:1.5px solid rgba(242,230,204,.2)}
 .seg button[aria-pressed="true"]{background:var(--ivory);color:var(--ink)}
 
 .toggle{display:flex;align-items:center;gap:10px;padding:6px 0;font-weight:500;font-size:.92rem;cursor:pointer}
 .toggle input{appearance:none;width:34px;height:20px;border-radius:10px;background:rgba(242,230,204,.22);position:relative;margin:0;cursor:pointer;transition:background .16s;flex:none}
-.toggle input::after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:var(--ivory);transition:transform .16s}
+.toggle input::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:14px;height:14px;border-radius:50%;background:var(--ivory);transition:transform .16s}
 .toggle input:checked{background:var(--moss)}
 .toggle input:checked::after{transform:translateX(14px)}
 
 .tips summary{cursor:pointer;font:600 .86rem/1.3 var(--f-body);color:rgba(242,230,204,.85)}
-.tips ul{margin:10px 0 0;padding-left:1.1em;display:grid;gap:5px;font-size:.88rem;color:rgba(242,230,204,.85)}
+.tips ul{margin:10px 0 0;padding-inline-start:1.1em;display:grid;gap:5px;font-size:.88rem;color:rgba(242,230,204,.85)}
 .report form{display:grid;gap:8px;margin-top:10px}
 .report .note{margin:0;font:500 .84rem/1.4 var(--f-body);letter-spacing:0;text-transform:none;color:rgba(242,230,204,.85)}
 .report .fine{margin:0;font-size:.72rem;line-height:1.35;color:rgba(242,230,204,.6)}
@@ -181,7 +189,7 @@ h2{margin:0 0 8px;font:600 .84rem/1.3 var(--f-body);color:var(--saffron)}
 
 .foot{display:flex;gap:16px;align-items:center;justify-content:space-between;padding:10px 18px 12px;font:500 .68rem/1 var(--f-mono);color:var(--ink)}
 .foot .linkish{font-size:.68rem}
-.foot .credit{margin-left:auto;padding:0;background:none;border:0;cursor:pointer;text-align:center;font:500 .62rem/1 var(--f-mono);letter-spacing:.08em;color:var(--ink);opacity:.7}
+.foot .credit{margin-inline-start:auto;padding:0;background:none;border:0;cursor:pointer;text-align:center;font:500 .62rem/1 var(--f-mono);letter-spacing:.08em;color:var(--ink);opacity:.7}
 .foot .credit b{font-weight:700;letter-spacing:.12em}
 .foot .credit:hover{opacity:1;text-decoration:underline}
 
@@ -233,7 +241,7 @@ h2{margin:0 0 8px;font:600 .84rem/1.3 var(--f-body);color:var(--saffron)}
 .shelves button::after{content:"";position:absolute;left:24%;right:24%;bottom:3px;height:9px;opacity:0;transform:scaleX(.4);transition:opacity .18s,transform .22s;
   background:linear-gradient(var(--saffron),var(--saffron)) 0 0/100% 2px no-repeat,repeating-linear-gradient(90deg,var(--saffron) 0 1.5px,transparent 1.5px 4px) 0 2px/100% 7px no-repeat}
 .shelves button[aria-selected="true"]::after{opacity:1;transform:none}
-.shelves .badge{position:absolute;top:1px;left:calc(50% + 4px);padding:3px 5px 2px;font-size:.5rem;box-shadow:0 2px 4px rgba(0,0,0,.45)}
+.shelves .badge{position:absolute;top:1px;inset-inline-start:calc(50% + 4px);padding:3px 5px 2px;font-size:.5rem;box-shadow:0 2px 4px rgba(0,0,0,.45)}
 
 /* Pack heading: the woven band in the pack's colours, the name, how many rugs, its line */
 .coll{--a1:var(--madder);--a2:#1e274d;--a3:var(--ivory);--a4:var(--saffron)}
@@ -300,7 +308,7 @@ h2{margin:0 0 8px;font:600 .84rem/1.3 var(--f-body);color:var(--saffron)}
 .tile-from{display:block;margin-top:2px;font:500 .7rem/1.3 var(--f-body);color:rgba(242,230,204,.52)}
 .swatches button[aria-checked="true"] .tile-from{color:rgba(216,154,46,.75)}
 /* the rug that's down now: a saffron check on its corner */
-.swatches .grid button[aria-checked="true"]::after,.results-grid button[aria-checked="true"]::after{content:"";position:absolute;top:-8px;right:-8px;width:22px;height:22px;border-radius:50%;
+.swatches .grid button[aria-checked="true"]::after,.results-grid button[aria-checked="true"]::after{content:"";position:absolute;top:-8px;inset-inline-end:-8px;width:22px;height:22px;border-radius:50%;
   background:var(--saffron) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.3 5 8.7l4.6-5' fill='none' stroke='%2322130c' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/13px no-repeat;
   box-shadow:0 0 0 3px var(--ink),0 3px 6px rgba(0,0,0,.5)}
 .swatches .special{margin:0 0 24px}
@@ -310,14 +318,14 @@ h2{margin:0 0 8px;font:600 .84rem/1.3 var(--f-body);color:var(--saffron)}
   background:rgba(242,230,204,.08);box-shadow:inset 0 0 0 1px rgba(242,230,204,.16);transition:background .15s,box-shadow .15s}
 .find:hover{box-shadow:inset 0 0 0 1px rgba(242,230,204,.3)}
 .find:focus-within{background:rgba(242,230,204,.13);box-shadow:inset 0 0 0 1.5px var(--saffron)}
-.find-icon{position:absolute;left:9px;width:14px;height:14px;color:rgba(242,230,204,.6);pointer-events:none}
+.find-icon{position:absolute;inset-inline-start:9px;width:14px;height:14px;color:rgba(242,230,204,.6);pointer-events:none}
 .find input{flex:1;min-width:0;height:100%;border:0;background:none;padding:0 30px 0 30px;color:var(--ivory);font:500 .82rem/1 var(--f-body);user-select:text;outline:none}
 .find input::placeholder{color:rgba(242,230,204,.5)}
-.find:not(:focus-within):not(.has-q) input{padding-right:58px;text-overflow:ellipsis}   /* the hint never sits on the placeholder */
+.find:not(:focus-within):not(.has-q) input{padding-inline-end:58px;text-overflow:ellipsis}   /* the hint never sits on the placeholder */
 .find input::-webkit-search-cancel-button{-webkit-appearance:none}
-.find-key{position:absolute;right:7px;font:600 .58rem/1 var(--f-mono);letter-spacing:.04em;color:rgba(242,230,204,.55);padding:3px 5px 2px;border-radius:3px;box-shadow:inset 0 0 0 1px rgba(242,230,204,.22);pointer-events:none}
+.find-key{position:absolute;inset-inline-end:7px;font:600 .58rem/1 var(--f-mono);letter-spacing:.04em;color:rgba(242,230,204,.55);padding:3px 5px 2px;border-radius:3px;box-shadow:inset 0 0 0 1px rgba(242,230,204,.22);pointer-events:none}
 .find:focus-within .find-key,.find.has-q .find-key{display:none}
-.find-clear{position:absolute;right:4px;width:22px;height:22px;display:grid;place-items:center;padding:0;border:0;border-radius:4px;background:none;color:rgba(242,230,204,.75);cursor:pointer}
+.find-clear{position:absolute;inset-inline-end:4px;width:22px;height:22px;display:grid;place-items:center;padding:0;border:0;border-radius:4px;background:none;color:rgba(242,230,204,.75);cursor:pointer}
 .find-clear:hover{background:rgba(242,230,204,.12);color:var(--ivory)}
 .find-clear svg{width:11px;height:11px}
 
@@ -386,3 +394,7 @@ h2{margin:0 0 8px;font:600 .84rem/1.3 var(--f-body);color:var(--saffron)}
 }
 @media (max-width:640px){.brand span{display:none}}
 @media (prefers-reduced-motion:reduce){.dice.rolling svg{animation:none}}
+
+/* Arabic: the panel runs right to left; Arabic letters join, so never space them apart or slant them */
+html:lang(ar) *{letter-spacing:0 !important;font-style:normal !important}
+[dir="rtl"] .toggle input:checked::after{transform:translateX(-14px)}

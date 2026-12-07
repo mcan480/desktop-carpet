@@ -6,6 +6,12 @@
 @font-face{font-family:"Instrument Sans";font-weight:500;src:url(./fonts/instrument-sans-latin-ext-500-normal.woff2) format("woff2");unicode-range:U+0100-02AF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:"Instrument Sans";font-weight:600;src:url(./fonts/instrument-sans-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212,U+FEFF,U+FFFD}
 @font-face{font-family:"Instrument Sans";font-weight:600;src:url(./fonts/instrument-sans-latin-ext-600-normal.woff2) format("woff2");unicode-range:U+0100-02AF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+/* Arabic letters: Lalezar for the display face, Noto Sans Arabic for the rest (both OFL), under the same family names */
+@font-face{font-family:"Shrikhand";font-weight:400;src:url(./fonts/lalezar-arabic-400-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:"Instrument Sans";font-weight:400;src:url(./fonts/noto-sans-arabic-arabic-400-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:"Instrument Sans";font-weight:500;src:url(./fonts/noto-sans-arabic-arabic-500-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:"Instrument Sans";font-weight:600;src:url(./fonts/noto-sans-arabic-arabic-600-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:"Instrument Sans";font-weight:700;src:url(./fonts/noto-sans-arabic-arabic-700-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
 :root{--ink:#22130c;--ivory:#f2e6cc;--saffron:#d89a2e;--madder:#8f1b1d;--gold:#f6d98e;
   --f-display:"Shrikhand","Segoe UI Black","Yu Gothic UI","Microsoft YaHei UI","Malgun Gothic",Georgia,serif;
   --f-body:"Instrument Sans","Segoe UI","Yu Gothic UI","Microsoft YaHei UI","Malgun Gothic",system-ui,sans-serif}
@@ -29,7 +35,7 @@ body{font:500 14px/1.45 var(--f-body);color:var(--ivory);user-select:none}
 .card>*,.ask>*:not(textarea){flex-shrink:0}
 h1{margin:2px 0 8px;font:400 1.3rem/1.15 var(--f-display);color:var(--ivory);text-wrap:balance;word-break:auto-phrase}
 /* the stars */
-.stars{display:flex;gap:2px;margin-left:-5px}
+.stars{display:flex;gap:2px;margin-inline-start:-5px}
 .star{appearance:none;border:0;background:transparent;padding:4px;border-radius:8px;cursor:pointer;line-height:0;color:rgba(242,230,204,.4)}
 .star svg{width:31px;height:31px;fill:transparent;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;transition:transform .15s,fill .15s,color .15s}
 .star.on{color:var(--saffron)}.star.on svg{fill:var(--saffron)}
@@ -67,3 +73,5 @@ button:disabled{cursor:default}
 @keyframes out{to{opacity:0;transform:translateY(6px)}}
 @keyframes pop{from{opacity:0;transform:scale(.4)}}
 @media (prefers-reduced-motion:reduce){.card,.seal,.leaving{animation:none}.star svg{transition:none}}
+
+html:lang(ar) *{letter-spacing:0 !important;font-style:normal !important}

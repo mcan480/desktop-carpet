@@ -5,6 +5,7 @@
   const mode = q.get('mode') === 'done' ? 'done' : 'installing', v = q.get('v') || '';
   const I18N = window.DC_I18N, T = I18N.strings(I18N.LANGS[q.get('lang')] ? q.get('lang') : 'en');
   document.documentElement.lang = q.get('lang') || 'en';
+  document.documentElement.dir = document.documentElement.lang === 'ar' ? 'rtl' : 'ltr';
   document.getElementById('title').textContent = mode === 'done' ? T.updDone : T.updInstalling;
   document.getElementById('sub').textContent = mode === 'done' ? T.updDoneTo(v) : T.updInstallingTo(v);
   if (mode === 'done') document.getElementById('card').classList.add('done');
