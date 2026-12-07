@@ -1113,12 +1113,8 @@ app.whenReady().then(() => {
   showUpdated = JUST_UPDATED || (!!settings.lastVersion && newer(app.getVersion(), settings.lastVersion));
   if (settings.lastVersion !== app.getVersion()) { settings.lastVersion = app.getVersion(); writeJson(SETTINGS_FILE(), settings); }
   fbPlan(freshInstall);
-  // Once, at the first start with 500 rugs: a celebration across the screen (in place of the "updated" card).
-  // 501: shown once more from 1.30.2, since in 1.30.1 it could end up behind the panel.
-  if ((settings.celebrated || 0) < 501) {
-    settings.celebrated = 501; writeJson(SETTINGS_FILE(), settings);
-    showSplash('c500', app.getVersion()); closeSplash(9500);
-  } else if (showUpdated) { showSplash('done', app.getVersion()); closeSplash(9000); }
+  // (1.30.1 and 1.30.2 showed a 500-rug celebration here; taken out in 1.30.3, the splash still knows mode 'c500'.)
+  if (showUpdated) { showSplash('done', app.getVersion()); closeSplash(9000); }
   createRugWindow();
 
   tray = new Tray(path.join(__dirname, process.platform === 'win32' ? 'tray.ico' : IS_MAC ? 'trayTemplate.png' : 'tray.png'));
