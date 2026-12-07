@@ -1025,13 +1025,13 @@ function currentAppBundle() {
 }
 
 // The small "updating" window: a rug being woven while the update goes in, and a finished one once the new version
-// is up (mode 'done'). It never takes focus.
+// is up (mode 'done'). Mode 'c500' celebrates the 500th rug once. It never takes focus.
 let splash = null;
 function showSplash(mode, version) {
   try {
     if (splash && !splash.isDestroyed()) splash.destroy();
     const { x, y, width, height } = screen.getPrimaryDisplay().workArea;
-    const w = 380, h = 250;
+    const [w, h] = mode === 'c500' ? [460, 330] : [380, 250];
     splash = new BrowserWindow({
       x: Math.round(x + (width - w) / 2), y: Math.round(y + (height - h) / 2), width: w, height: h,
       frame: false, transparent: true, backgroundColor: '#00000000', resizable: false, movable: false, minimizable: false, maximizable: false,
@@ -1100,7 +1100,11 @@ app.whenReady().then(() => {
   showUpdated = JUST_UPDATED || (!!settings.lastVersion && newer(app.getVersion(), settings.lastVersion));
   if (settings.lastVersion !== app.getVersion()) { settings.lastVersion = app.getVersion(); writeJson(SETTINGS_FILE(), settings); }
   fbPlan(freshInstall);
-  if (showUpdated) { showSplash('done', app.getVersion()); closeSplash(9000); }
+  // Once, at the first start with 500 rugs: a small card that celebrates it (in place of the "updated" one).
+  if ((settings.celebrated || 0) < 500) {
+    settings.celebrated = 500; writeJson(SETTINGS_FILE(), settings);
+    showSplash('c500', app.getVersion()); closeSplash(9500);
+  } else if (showUpdated) { showSplash('done', app.getVersion()); closeSplash(9000); }
   createRugWindow();
 
   tray = new Tray(path.join(__dirname, process.platform === 'win32' ? 'tray.ico' : IS_MAC ? 'trayTemplate.png' : 'tray.png'));
@@ -1315,6 +1319,9 @@ async function runSmoke() {
   showSplash('done', '1.0.2');
   await wait(1800);
   await shot(splash, 'splash-done.png');
+  showSplash('c500', '1.0.2');
+  await wait(2600);
+  await shot(splash, 'splash-500.png');
   closeSplash();
   console.log('SMOKE license', JSON.stringify(license), 'rugVisible', win.isVisible(), 'lang', LANG());
   await shot(panel, 'panel-locked.png');

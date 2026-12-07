@@ -20,6 +20,7 @@
 
   const STR = {
     en: {
+      c500Title: '500 rugs!', c500Sub: 'Desktop Carpet now has 500 rugs. Thanks for being here.',
       s_doppi: 'Doppi Skullcaps', s_ristan: 'Rishtan Pottery', s_lale: 'Steppe Tulips', s_elma: 'Almaty Apples', s_sayga: 'Saiga Antelopes', s_non: 'Uzbek Non Bread', s_otagici: 'Inside the Yurt', s_kokboru: 'Kok-Boru', s_kagit: 'Samarkand Paper', s_lagman: 'Lagman Noodles', s_kumtepe: 'The Singing Dune', s_kurumeyve: 'Dried Fruit Market', s_agra: 'Agra', s_ziegler: 'Ziegler Mahal', s_sanatzanaat: 'Arts and Crafts', s_viktorya: 'Victorian Roses', s_regency: 'Regency Laurel Wreath', s_cindeko: 'Chinese Art Deco', s_bauhaus: 'Bauhaus', s_ortamodern: 'Mid-Century Modern', s_yamaisi: 'Vintage Patchwork', s_jut: 'Braided Jute', s_hamptons: 'Hamptons Stripes', s_findikkiran: 'Nutcrackers', s_ponsetya: 'Poinsettia', s_eldiven: 'Winter Mittens', s_kartanesi: 'Snowflakes', s_kestane: 'Chestnut Seller', s_kayakkulube: 'Ski Chalet', s_yilbasisofrasi: 'New Year’s Table', s_kartilki: 'Fox in the Snow',
       license: 'License', checking: 'Checking your license…',
       noneTitle: 'Roll out your carpet', noneLead: 'Paste the license key you got after paying. It looks like DC-XXXX-XXXX-XXXX-XXXX.',
@@ -69,6 +70,7 @@
     },
 
     tr: {
+      c500Title: '500 halı!', c500Sub: 'Desktop Carpet’te artık 500 halı var. İyi ki buradasın.',
       s_doppi: 'Doppi Takkeleri', s_ristan: 'Riştan Seramiği', s_lale: 'Bozkır Laleleri', s_elma: 'Almatı Elmaları', s_sayga: 'Saygalar', s_non: 'Özbek Nanı', s_otagici: 'Otağın İçi', s_kokboru: 'Kökbörü', s_kagit: 'Semerkant Kâğıdı', s_lagman: 'Lağman', s_kumtepe: 'Şarkı Söyleyen Kum Tepesi', s_kurumeyve: 'Kuru Meyve Pazarı', s_agra: 'Agra', s_ziegler: 'Ziegler Mahal', s_sanatzanaat: 'Sanat ve Zanaat', s_viktorya: 'Viktorya Gülleri', s_regency: 'Regency Defne Çelengi', s_cindeko: 'Çin Art Deco’su', s_bauhaus: 'Bauhaus', s_ortamodern: 'Yüzyıl Ortası Modern', s_yamaisi: 'Yama İşi Antika', s_jut: 'Jüt Örgü', s_hamptons: 'Hamptons Çizgileri', s_findikkiran: 'Fındıkkıranlar', s_ponsetya: 'Ponsetya', s_eldiven: 'Kış Eldivenleri', s_kartanesi: 'Kar Taneleri', s_kestane: 'Kestaneci', s_kayakkulube: 'Kayak Kulübesi', s_yilbasisofrasi: 'Yılbaşı Sofrası', s_kartilki: 'Karda Tilki',
       license: 'Lisans', checking: 'Lisansın kontrol ediliyor…',
       noneTitle: 'Halını ser', noneLead: 'Ödemeden sonra aldığın lisans anahtarını yapıştır. Şöyle görünür: DC-XXXX-XXXX-XXXX-XXXX.',
@@ -118,6 +120,7 @@
     },
 
     es: {
+      c500Title: '¡500 alfombras!', c500Sub: 'Desktop Carpet ya tiene 500 alfombras. Gracias por estar aquí.',
       s_doppi: 'Gorros doppi', s_ristan: 'Cerámica de Rishtan', s_lale: 'Tulipanes de la estepa', s_elma: 'Manzanas de Almaty', s_sayga: 'Antílopes saiga', s_non: 'Pan uzbeko', s_otagici: 'Dentro de la yurta', s_kokboru: 'Kok-boru', s_kagit: 'Papel de Samarcanda', s_lagman: 'Fideos lagman', s_kumtepe: 'La duna que canta', s_kurumeyve: 'Mercado de fruta seca', s_agra: 'Agra', s_ziegler: 'Ziegler Mahal', s_sanatzanaat: 'Arts and Crafts', s_viktorya: 'Rosas victorianas', s_regency: 'Corona de laurel Regencia', s_cindeko: 'Art déco chino', s_bauhaus: 'Bauhaus', s_ortamodern: 'Moderno de mediados de siglo', s_yamaisi: 'Patchwork vintage', s_jut: 'Yute trenzado', s_hamptons: 'Rayas Hamptons', s_findikkiran: 'Cascanueces', s_ponsetya: 'Flor de Pascua', s_eldiven: 'Manoplas de invierno', s_kartanesi: 'Copos de nieve', s_kestane: 'Castañero', s_kayakkulube: 'Cabaña de esquí', s_yilbasisofrasi: 'Mesa de Año Nuevo', s_kartilki: 'Zorro en la nieve',
       license: 'Licencia', checking: 'Comprobando tu licencia…',
       noneTitle: 'Extiende tu alfombra', noneLead: 'Pega la clave de licencia que recibiste al pagar. Tiene este aspecto: DC-XXXX-XXXX-XXXX-XXXX.',
@@ -167,6 +170,7 @@
     },
 
     de: {
+      c500Title: '500 Teppiche!', c500Sub: 'Desktop Carpet hat jetzt 500 Teppiche. Danke, dass du dabei bist.',
       s_doppi: 'Doppi-Kappen', s_ristan: 'Rischtan-Keramik', s_lale: 'Steppentulpen', s_elma: 'Äpfel aus Almaty', s_sayga: 'Saiga-Antilopen', s_non: 'Usbekisches Fladenbrot', s_otagici: 'In der Jurte', s_kokboru: 'Kok-Boru', s_kagit: 'Samarkand-Papier', s_lagman: 'Lagman-Nudeln', s_kumtepe: 'Die singende Düne', s_kurumeyve: 'Trockenobstmarkt', s_agra: 'Agra', s_ziegler: 'Ziegler Mahal', s_sanatzanaat: 'Arts and Crafts', s_viktorya: 'Viktorianische Rosen', s_regency: 'Regency-Lorbeerkranz', s_cindeko: 'Chinesisches Art déco', s_bauhaus: 'Bauhaus', s_ortamodern: 'Mid-Century Modern', s_yamaisi: 'Vintage-Patchwork', s_jut: 'Geflochtene Jute', s_hamptons: 'Hamptons-Streifen', s_findikkiran: 'Nussknacker', s_ponsetya: 'Weihnachtsstern', s_eldiven: 'Winterfäustlinge', s_kartanesi: 'Schneeflocken', s_kestane: 'Maronenverkäufer', s_kayakkulube: 'Skihütte', s_yilbasisofrasi: 'Neujahrstafel', s_kartilki: 'Fuchs im Schnee',
       license: 'Lizenz', checking: 'Lizenz wird geprüft…',
       noneTitle: 'Roll deinen Teppich aus', noneLead: 'Füge den Lizenzschlüssel ein, den du nach dem Kauf erhalten hast. Er sieht so aus: DC-XXXX-XXXX-XXXX-XXXX.',
@@ -216,6 +220,7 @@
     },
 
     fr: {
+      c500Title: '500 tapis !', c500Sub: 'Desktop Carpet compte désormais 500 tapis. Merci d’être là.',
       s_doppi: 'Calottes doppi', s_ristan: 'Céramique de Rishtan', s_lale: 'Tulipes des steppes', s_elma: 'Pommes d’Almaty', s_sayga: 'Antilopes saïgas', s_non: 'Pain ouzbek', s_otagici: 'Dans la yourte', s_kokboru: 'Kok-boru', s_kagit: 'Papier de Samarcande', s_lagman: 'Nouilles lagman', s_kumtepe: 'La dune chantante', s_kurumeyve: 'Marché aux fruits secs', s_agra: 'Agra', s_ziegler: 'Ziegler Mahal', s_sanatzanaat: 'Arts and Crafts', s_viktorya: 'Roses victoriennes', s_regency: 'Couronne de laurier Régence', s_cindeko: 'Art déco chinois', s_bauhaus: 'Bauhaus', s_ortamodern: 'Mid-century moderne', s_yamaisi: 'Patchwork vintage', s_jut: 'Jute tressé', s_hamptons: 'Rayures Hamptons', s_findikkiran: 'Casse-noisettes', s_ponsetya: 'Poinsettia', s_eldiven: 'Moufles d’hiver', s_kartanesi: 'Flocons de neige', s_kestane: 'Marchand de marrons', s_kayakkulube: 'Chalet de ski', s_yilbasisofrasi: 'Table du Nouvel An', s_kartilki: 'Renard dans la neige',
       license: 'Licence', checking: 'Vérification de ta licence…',
       noneTitle: 'Déroule ton tapis', noneLead: 'Colle la clé de licence reçue après le paiement. Elle ressemble à DC-XXXX-XXXX-XXXX-XXXX.',
@@ -265,6 +270,7 @@
     },
 
     pt: {
+      c500Title: '500 tapetes!', c500Sub: 'O Desktop Carpet agora tem 500 tapetes. Obrigado por estar aqui.',
       s_doppi: 'Gorros doppi', s_ristan: 'Cerâmica de Rishtan', s_lale: 'Tulipas da estepe', s_elma: 'Maçãs de Almaty', s_sayga: 'Antílopes-saiga', s_non: 'Pão uzbeque', s_otagici: 'Dentro da iurta', s_kokboru: 'Kok-boru', s_kagit: 'Papel de Samarcanda', s_lagman: 'Macarrão lagman', s_kumtepe: 'A duna que canta', s_kurumeyve: 'Mercado de frutas secas', s_agra: 'Agra', s_ziegler: 'Ziegler Mahal', s_sanatzanaat: 'Arts and Crafts', s_viktorya: 'Rosas vitorianas', s_regency: 'Coroa de louros Regência', s_cindeko: 'Art déco chinês', s_bauhaus: 'Bauhaus', s_ortamodern: 'Moderno de meados do século', s_yamaisi: 'Patchwork vintage', s_jut: 'Juta trançada', s_hamptons: 'Listras Hamptons', s_findikkiran: 'Quebra-nozes', s_ponsetya: 'Poinsétia', s_eldiven: 'Luvas de inverno', s_kartanesi: 'Flocos de neve', s_kestane: 'Vendedor de castanhas', s_kayakkulube: 'Chalé de esqui', s_yilbasisofrasi: 'Mesa de Ano-Novo', s_kartilki: 'Raposa na neve',
       license: 'Licença', checking: 'Verificando sua licença…',
       noneTitle: 'Estenda seu tapete', noneLead: 'Cole a chave de licença que você recebeu ao pagar. Ela se parece com DC-XXXX-XXXX-XXXX-XXXX.',
@@ -314,6 +320,7 @@
     },
 
     it: {
+      c500Title: '500 tappeti!', c500Sub: 'Desktop Carpet ora ha 500 tappeti. Grazie di essere qui.',
       s_doppi: 'Copricapi doppi', s_ristan: 'Ceramica di Rishtan', s_lale: 'Tulipani della steppa', s_elma: 'Mele di Almaty', s_sayga: 'Antilopi saiga', s_non: 'Pane uzbeko', s_otagici: 'Dentro la yurta', s_kokboru: 'Kok-boru', s_kagit: 'Carta di Samarcanda', s_lagman: 'Noodles lagman', s_kumtepe: 'La duna che canta', s_kurumeyve: 'Mercato della frutta secca', s_agra: 'Agra', s_ziegler: 'Ziegler Mahal', s_sanatzanaat: 'Arts and Crafts', s_viktorya: 'Rose vittoriane', s_regency: 'Corona d’alloro Regency', s_cindeko: 'Art déco cinese', s_bauhaus: 'Bauhaus', s_ortamodern: 'Modernismo di metà secolo', s_yamaisi: 'Patchwork vintage', s_jut: 'Iuta intrecciata', s_hamptons: 'Righe Hamptons', s_findikkiran: 'Schiaccianoci', s_ponsetya: 'Stella di Natale', s_eldiven: 'Muffole invernali', s_kartanesi: 'Fiocchi di neve', s_kestane: 'Caldarrostaio', s_kayakkulube: 'Chalet da sci', s_yilbasisofrasi: 'Tavola di Capodanno', s_kartilki: 'Volpe nella neve',
       license: 'Licenza', checking: 'Controllo della licenza…',
       noneTitle: 'Stendi il tuo tappeto', noneLead: 'Incolla la chiave di licenza ricevuta dopo il pagamento. Ha questo aspetto: DC-XXXX-XXXX-XXXX-XXXX.',
@@ -363,6 +370,7 @@
     },
 
     ru: {
+      c500Title: '500 ковриков!', c500Sub: 'В Desktop Carpet теперь 500 ковриков. Спасибо, что вы с нами.',
       s_doppi: 'Узбекские тюбетейки', s_ristan: 'Риштанская керамика', s_lale: 'Степные тюльпаны', s_elma: 'Алматинские яблоки', s_sayga: 'Сайгаки', s_non: 'Узбекская лепёшка', s_otagici: 'В юрте', s_kokboru: 'Кок-бору', s_kagit: 'Самаркандская бумага', s_lagman: 'Лагман', s_kumtepe: 'Поющий бархан', s_kurumeyve: 'Рынок сухофруктов', s_agra: 'Агра', s_ziegler: 'Циглер-Махал', s_sanatzanaat: 'Искусства и ремёсла', s_viktorya: 'Викторианские розы', s_regency: 'Лавровый венок регентства', s_cindeko: 'Китайское ар-деко', s_bauhaus: 'Баухаус', s_ortamodern: 'Модерн середины века', s_yamaisi: 'Винтажный пэчворк', s_jut: 'Плетёный джут', s_hamptons: 'Полосы в стиле Хэмптонс', s_findikkiran: 'Щелкунчики', s_ponsetya: 'Пуансеттия', s_eldiven: 'Зимние варежки', s_kartanesi: 'Снежинки', s_kestane: 'Продавец каштанов', s_kayakkulube: 'Лыжное шале', s_yilbasisofrasi: 'Новогодний стол', s_kartilki: 'Лиса в снегу',
       license: 'Лицензия', checking: 'Проверяем лицензию…',
       noneTitle: 'Расстелите свой ковёр', noneLead: 'Вставьте ключ лицензии, полученный после оплаты. Он выглядит так: DC-XXXX-XXXX-XXXX-XXXX.',
@@ -412,6 +420,7 @@
     },
 
     pl: {
+      c500Title: '500 dywanów!', c500Sub: 'Desktop Carpet ma już 500 dywanów. Dzięki, że jesteś z nami.',
       s_doppi: 'Uzbeckie tiubietiejki', s_ristan: 'Ceramika z Risztanu', s_lale: 'Stepowe tulipany', s_elma: 'Jabłka z Ałmaty', s_sayga: 'Suhaki', s_non: 'Chleb uzbecki', s_otagici: 'Wnętrze jurty', s_kokboru: 'Kok-boru', s_kagit: 'Papier z Samarkandy', s_lagman: 'Makaron lagman', s_kumtepe: 'Śpiewająca wydma', s_kurumeyve: 'Targ suszonych owoców', s_agra: 'Agra', s_ziegler: 'Ziegler Mahal', s_sanatzanaat: 'Arts and Crafts', s_viktorya: 'Wiktoriańskie róże', s_regency: 'Wieniec laurowy w stylu regencji', s_cindeko: 'Chińskie art déco', s_bauhaus: 'Bauhaus', s_ortamodern: 'Modernizm połowy wieku', s_yamaisi: 'Patchwork vintage', s_jut: 'Pleciona juta', s_hamptons: 'Paski Hamptons', s_findikkiran: 'Dziadki do orzechów', s_ponsetya: 'Gwiazda betlejemska', s_eldiven: 'Zimowe rękawiczki', s_kartanesi: 'Płatki śniegu', s_kestane: 'Sprzedawca kasztanów', s_kayakkulube: 'Domek narciarski', s_yilbasisofrasi: 'Stół noworoczny', s_kartilki: 'Lis na śniegu',
       license: 'Licencja', checking: 'Sprawdzamy licencję…',
       noneTitle: 'Rozłóż swój dywan', noneLead: 'Wklej klucz licencyjny otrzymany po zakupie. Wygląda tak: DC-XXXX-XXXX-XXXX-XXXX.',
@@ -461,6 +470,7 @@
     },
 
     ja: {
+      c500Title: 'ラグが500枚に！', c500Sub: 'Desktop Carpet のラグが500枚になりました。いつもありがとう。',
       s_doppi: 'ウズベクのドッピ帽', s_ristan: 'リシタンの陶器', s_lale: '草原のチューリップ', s_elma: 'アルマトイのりんご', s_sayga: 'サイガ', s_non: 'ウズベクのナン', s_otagici: 'ユルトの中', s_kokboru: 'コクボル', s_kagit: 'サマルカンドの紙', s_lagman: 'ラグマン', s_kumtepe: '歌う砂丘', s_kurumeyve: 'ドライフルーツの市場', s_agra: 'アグラ', s_ziegler: 'ジーグラー・マハル', s_sanatzanaat: 'アーツ・アンド・クラフツ', s_viktorya: 'ヴィクトリアンローズ', s_regency: 'リージェンシーの月桂冠', s_cindeko: '中国のアール・デコ', s_bauhaus: 'バウハウス', s_ortamodern: 'ミッドセンチュリーモダン', s_yamaisi: 'ヴィンテージパッチワーク', s_jut: '編み込みジュート', s_hamptons: 'ハンプトンズのストライプ', s_findikkiran: 'くるみ割り人形', s_ponsetya: 'ポインセチア', s_eldiven: '冬のミトン', s_kartanesi: '雪の結晶', s_kestane: '焼き栗売り', s_kayakkulube: 'スキーロッジ', s_yilbasisofrasi: '新年の食卓', s_kartilki: '雪の中のキツネ',
       license: 'ライセンス', checking: 'ライセンスを確認しています…',
       noneTitle: 'じゅうたんを広げよう', noneLead: '購入後に届いたライセンスキーを貼り付けてください。形式は DC-XXXX-XXXX-XXXX-XXXX です。',
@@ -510,6 +520,7 @@
     },
 
     zh: {
+      c500Title: '500 块地毯！', c500Sub: 'Desktop Carpet 现在有 500 块地毯了。感谢有你。',
       s_doppi: '乌兹别克小花帽', s_ristan: '里什坦陶瓷', s_lale: '草原郁金香', s_elma: '阿拉木图苹果', s_sayga: '高鼻羚羊', s_non: '乌兹别克馕', s_otagici: '毡房内景', s_kokboru: '叼羊', s_kagit: '撒马尔罕桑皮纸', s_lagman: '拉条子', s_kumtepe: '歌唱沙丘', s_kurumeyve: '干果市集', s_agra: '阿格拉', s_ziegler: '齐格勒马哈尔', s_sanatzanaat: '工艺美术风格', s_viktorya: '维多利亚玫瑰', s_regency: '摄政风月桂花环', s_cindeko: '中式装饰艺术', s_bauhaus: '包豪斯', s_ortamodern: '中世纪现代风', s_yamaisi: '复古拼布', s_jut: '黄麻编织', s_hamptons: '汉普顿条纹', s_findikkiran: '胡桃夹子', s_ponsetya: '一品红', s_eldiven: '冬日手套', s_kartanesi: '雪花', s_kestane: '烤栗子小贩', s_kayakkulube: '滑雪小屋', s_yilbasisofrasi: '新年餐桌', s_kartilki: '雪中狐狸',
       license: '许可证', checking: '正在检查许可证…',
       noneTitle: '铺开你的地毯', noneLead: '粘贴付款后收到的许可证密钥，格式为 DC-XXXX-XXXX-XXXX-XXXX。',
@@ -559,6 +570,7 @@
     },
 
     ko: {
+      c500Title: '러그 500장!', c500Sub: '이제 Desktop Carpet에 러그가 500장 있어요. 함께해 줘서 고마워요.',
       s_doppi: '도피 모자', s_ristan: '리시탄 도자기', s_lale: '초원의 튤립', s_elma: '알마티 사과', s_sayga: '사이가산양', s_non: '우즈베크 논', s_otagici: '유르트 안에서', s_kokboru: '콕보루', s_kagit: '사마르칸트 종이', s_lagman: '라그만', s_kumtepe: '노래하는 모래언덕', s_kurumeyve: '말린 과일 시장', s_agra: '아그라', s_ziegler: '지글러 마할', s_sanatzanaat: '아츠 앤드 크래프츠', s_viktorya: '빅토리아 시대 장미', s_regency: '리젠시 월계관', s_cindeko: '중국 아르데코', s_bauhaus: '바우하우스', s_ortamodern: '미드센추리 모던', s_yamaisi: '빈티지 패치워크', s_jut: '땋은 황마', s_hamptons: '햄프턴스 스트라이프', s_findikkiran: '호두까기 인형', s_ponsetya: '포인세티아', s_eldiven: '겨울 벙어리장갑', s_kartanesi: '눈송이', s_kestane: '군밤 장수', s_kayakkulube: '스키 산장', s_yilbasisofrasi: '새해 식탁', s_kartilki: '눈 속의 여우',
       license: '라이선스', checking: '라이선스를 확인하는 중…',
       noneTitle: '러그를 펼쳐 보세요', noneLead: '결제 후 받은 라이선스 키를 붙여 넣으세요. 형식은 DC-XXXX-XXXX-XXXX-XXXX입니다.',
@@ -607,6 +619,7 @@
       reasons: { not_found: '이 키를 찾을 수 없습니다. 오타가 없는지 확인하세요.', bad_key: 'Desktop Carpet 키가 아닌 것 같습니다 (DC-XXXX-XXXX-XXXX-XXXX).', revoked: '이 키는 취소되었습니다. 웹사이트로 문의해 주세요.', not_activated: '이 컴퓨터는 더 이상 활성화되어 있지 않습니다. 키를 다시 입력하세요.', bad_signature: '라이선스 서버의 응답을 확인할 수 없습니다.', offline: '서버에 연결할 수 없습니다. 연결을 확인하고 다시 시도하세요.', unknown: '문제가 발생했습니다. 잠시 후 다시 시도하세요.', trial_used: '이 컴퓨터는 이미 무료 체험을 사용했습니다. 러그를 유지하려면 플랜을 선택하세요.' },
     },
     ar: {
+      c500Title: '500 سجادة!', c500Sub: 'أصبح في Desktop Carpet الآن 500 سجادة. شكرًا لوجودك معنا.',
       s_doppi: 'قلنسوات دوبي', s_ristan: 'خزف رشتان', s_lale: 'توليب السهوب', s_elma: 'تفاح ألماتي', s_sayga: 'ظباء السايغا', s_non: 'الخبز الأوزبكي', s_otagici: 'داخل اليورت', s_kokboru: 'كوك بورو', s_kagit: 'ورق سمرقند', s_lagman: 'معكرونة اللغمان', s_kumtepe: 'الكثيب المغني', s_kurumeyve: 'سوق الفواكه المجففة', s_agra: 'أغرا', s_ziegler: 'زيغلر محل', s_sanatzanaat: 'الفنون والحرف', s_viktorya: 'الورود الفيكتورية', s_regency: 'إكليل الغار على طراز الريجنسي', s_cindeko: 'آرت ديكو الصيني', s_bauhaus: 'باوهاوس', s_ortamodern: 'حداثة منتصف القرن', s_yamaisi: 'باتشوورك عتيق', s_jut: 'جوت مضفور', s_hamptons: 'خطوط هامبتونز', s_findikkiran: 'كسارات البندق', s_ponsetya: 'بنت القنصل', s_eldiven: 'قفازات الشتاء', s_kartanesi: 'ندف الثلج', s_kestane: 'بائع الكستناء', s_kayakkulube: 'كوخ التزلج', s_yilbasisofrasi: 'مائدة رأس السنة', s_kartilki: 'ثعلب في الثلج',
       license: "الترخيص", checking: "جارٍ التحقق من ترخيصك…", noneTitle: "افرش سجادتك",
       noneLead: "الصق مفتاح الترخيص الذي وصلك بعد الدفع. شكله هكذا: DC-XXXX-XXXX-XXXX-XXXX.", keyLabel: "مفتاح الترخيص", activate: "تفعيل",

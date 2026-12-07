@@ -25,6 +25,9 @@ canvas{width:168px;height:96px;margin-bottom:8px}
 h1{margin:0;font:400 1.5rem/1.15 var(--f-display);letter-spacing:.01em;color:var(--ivory)}
 p{margin:0;max-width:30ch;font:500 .84rem/1.4 var(--f-body);color:rgba(242,230,204,.78)}
 .done h1{color:#f6d98e}
+.c500 canvas{width:220px;height:120px;margin-bottom:6px}
+.c500 h1{font-size:2rem;color:#f6d98e}
+.c500 p{max-width:34ch}
 .leaving{animation:out .45s ease-in both}
 @keyframes in{from{opacity:0;transform:translateY(6px) scale(.98)}}
 @keyframes out{to{opacity:0;transform:translateY(-4px)}}
