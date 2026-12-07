@@ -1025,13 +1025,21 @@ function currentAppBundle() {
 }
 
 // The small "updating" window: a rug being woven while the update goes in, and a finished one once the new version
-// is up (mode 'done'). Mode 'c500' celebrates the 500th rug once. It never takes focus.
+// is up (mode 'done'). Mode 'c500' celebrates the 500th rug once: it covers the whole screen (click-through, see-through)
+// so the rugs can fly across the desktop. It never takes focus.
 let splash = null;
+function celebrationRugs(n) {
+  try {
+    const all = fs.readdirSync(path.join(__dirname, '..', 'panel', 'thumbs')).filter((f) => /^[a-z0-9]+\.webp$/.test(f) && f !== 'gorunmez.webp').map((f) => f.slice(0, -5));
+    for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [all[i], all[j]] = [all[j], all[i]]; }
+    return all.slice(0, n).join(',');
+  } catch { return ''; }
+}
 function showSplash(mode, version) {
   try {
     if (splash && !splash.isDestroyed()) splash.destroy();
     const { x, y, width, height } = screen.getPrimaryDisplay().workArea;
-    const [w, h] = mode === 'c500' ? [460, 330] : [380, 250];
+    const big = mode === 'c500', [w, h] = big ? [width, height] : [380, 250];
     splash = new BrowserWindow({
       x: Math.round(x + (width - w) / 2), y: Math.round(y + (height - h) / 2), width: w, height: h,
       frame: false, transparent: true, backgroundColor: '#00000000', resizable: false, movable: false, minimizable: false, maximizable: false,
@@ -1041,7 +1049,7 @@ function showSplash(mode, version) {
     splash.setIgnoreMouseEvents(true);
     splash.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
     splash.webContents.on('will-navigate', (e) => e.preventDefault());
-    splash.loadFile(path.join(__dirname, '..', 'panel', 'splash.html'), { query: { mode, v: String(version || ''), lang: LANG() } });
+    splash.loadFile(path.join(__dirname, '..', 'panel', 'splash.html'), { query: { mode, v: String(version || ''), lang: LANG(), ...(big ? { rugs: celebrationRugs(140) } : {}) } });
     splash.once('ready-to-show', () => { if (splash && !splash.isDestroyed()) splash.showInactive(); });
     splash.on('closed', () => { splash = null; });
   } catch (e) { console.error('splash failed:', e.message); }
