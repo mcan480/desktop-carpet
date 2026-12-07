@@ -672,7 +672,7 @@ function openPanel() {
   if (panel && !panel.isDestroyed()) {
     if (panel.isMinimized()) panel.restore();
     if (IS_MAC) app.dock?.show();
-    panel.show(); panel.focus();
+    panel.show(); panel.focus(); splashToFront();
     return;
   }
   if (IS_MAC) app.dock?.show();
@@ -687,7 +687,7 @@ function openPanel() {
   });
   panel.setMenu(null);
   panel.loadFile(path.join(__dirname, '..', 'panel', 'index.html'));
-  panel.once('ready-to-show', () => { panel.show(); panel.moveTop(); panel.focus(); });
+  panel.once('ready-to-show', () => { panel.show(); panel.moveTop(); panel.focus(); splashToFront(); });
   // macOS: the app lives in the menu bar; the Dock icon is only there while the panel is open.
   panel.on('closed', () => { panel = null; if (IS_MAC) app.dock?.hide(); });
   // Links open in the real browser, never inside the app.
@@ -1050,10 +1050,15 @@ function showSplash(mode, version) {
     splash.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
     splash.webContents.on('will-navigate', (e) => e.preventDefault());
     splash.loadFile(path.join(__dirname, '..', 'panel', 'splash.html'), { query: { mode, v: String(version || ''), lang: LANG(), ...(big ? { rugs: celebrationRugs(140) } : {}) } });
-    splash.once('ready-to-show', () => { if (splash && !splash.isDestroyed()) splash.showInactive(); });
-    splash.on('closed', () => { splash = null; });
+    // In front of everything, the panel included (it opens right after and takes focus): the highest always-on-top
+    // level, set again once it's showing, and for the celebration put back on top every few hundred ms while it lasts.
+    const sw = splash, level = big ? 'screen-saver' : 'floating';
+    sw.once('ready-to-show', () => { if (sw.isDestroyed()) return; sw.showInactive(); sw.setAlwaysOnTop(true, level); sw.moveTop(); });
+    const keep = big ? setInterval(() => { if (sw.isDestroyed()) return clearInterval(keep); if (sw.isVisible()) sw.moveTop(); }, 300) : null;
+    sw.on('closed', () => { if (keep) clearInterval(keep); if (splash === sw) splash = null; });
   } catch (e) { console.error('splash failed:', e.message); }
 }
+function splashToFront() { if (splash && !splash.isDestroyed()) { splash.setAlwaysOnTop(true, 'screen-saver'); splash.moveTop(); } }
 function closeSplash(after = 0) {
   const w = splash;   // this window, not whichever one is showing by then
   setTimeout(() => {
