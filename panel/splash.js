@@ -155,20 +155,30 @@
     const back = document.createElement('canvas'), front = document.createElement('canvas');
     back.className = 'fx back'; front.className = 'fx front';
     document.body.insertBefore(back, card); document.body.appendChild(front);
-    const dpr = Math.min(1.5, window.devicePixelRatio || 1);
+    // Light mode for slower computers: half the rugs, knots and sparks, and the flying things drawn at 1x. It starts
+    // light on a computer with 2 cores or 4 GB or less, and switches to it if the first second runs below ~40 fps.
+    let lite = (navigator.hardwareConcurrency || 4) <= 2 || (navigator.deviceMemory || 8) <= 4, Q = lite ? 0.5 : 1;
+    let dpr = lite ? 1 : Math.min(1.25, window.devicePixelRatio || 1);
     let SW = 0, SH = 0;
     function fit() {
       SW = innerWidth; SH = innerHeight;
-      for (const c of [back, front]) { c.width = Math.round(SW * dpr); c.height = Math.round(SH * dpr); c.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0); }
+      // the rays are soft light, so their canvas is half resolution: a quarter of the pixels to fill, no visible loss
+      for (const [c, r] of [[back, 0.5], [front, dpr]]) { c.width = Math.round(SW * r); c.height = Math.round(SH * r); c.getContext('2d').setTransform(r, 0, 0, r, 0, 0); }
     }
     fit(); addEventListener('resize', fit);
+    function goLite() {   // also drops half of what's already flying, so it eases at once
+      if (lite) return; lite = true; Q = 0.5; dpr = 1; fit(); document.body.classList.add('lite');
+      for (const a of [parts, sparks]) { const keep = a.filter((_, i) => i % 2 === 0); a.length = 0; a.push(...keep); }
+    }
+    if (lite) document.body.classList.add('lite');
     const bx = back.getContext('2d'), fx = front.getContext('2d');
 
     // the app's own rugs (the main process picks them at random) for the confetti; little rugs drawn by hand until they load
-    const imgs = [];
-    for (const k of (q.get('rugs') || '').split(',').filter((k) => /^[a-z0-9]+$/.test(k))) {
-      const im = new Image(); im.decoding = 'async'; im.src = `./thumbs/${k}.webp`; imgs.push(im);
-    }
+    // decoded off the main thread before they're drawn, so the first burst doesn't stall; the rest only if not light
+    const imgs = [], keys = (q.get('rugs') || '').split(',').filter((k) => /^[a-z0-9]+$/.test(k));
+    const load = (ks) => { for (const k of ks) { const im = new Image(); im.src = `./thumbs/${k}.webp`; im.decode().then(() => { im.ok = true; }, () => {}); imgs.push(im); } };
+    load(keys.slice(0, 50));
+    setTimeout(() => { if (!lite) load(keys.slice(50)); }, 1100);
     const PAL = [['#8f1b1d', '#f2e6cc'], ['#26325e', '#e7ad3c'], ['#2f6b4f', '#f2e6cc'], ['#e7ad3c', '#8f1b1d'], ['#2f9e9a', '#211a1f'], ['#b0566a', '#f1e6d2'], ['#f2e6cc', '#26325e']];
     const BURST = ['#f6c443', '#ff5a4e', '#f6d98e', '#3fd0c4', '#ff8fb1', '#ffffff'];
     const KNOTS = ['#e7ad3c', '#f6d98e', '#8f1b1d', '#c0393b', '#26325e', '#3d5aa8', '#f2e6cc', '#2f9e9a', '#2f6b4f', '#b0566a'];
@@ -185,7 +195,7 @@
     }
     const sparks = [];   // the fireworks: knots thrown out in a ring, with a short trail
     function firework(px, py, born) {
-      const n = 70, col = BURST[Math.floor(rnd() * BURST.length)], sp = SH * (0.2 + rnd() * 0.08);
+      const n = Math.round(70 * Q), col = BURST[Math.floor(rnd() * BURST.length)], sp = SH * (0.2 + rnd() * 0.08);
       for (let i = 0; i < n; i++) {
         const a = (i / n) * Math.PI * 2 + rnd() * 0.08, v = sp * (0.75 + rnd() * 0.3);
         sparks.push({ x0: px, y0: py, vx: Math.cos(a) * v, vy: Math.sin(a) * v, col: i % 4 === 0 ? '#fff4d6' : col, born, r: 2.2 + rnd() * 1.6 });
@@ -204,24 +214,24 @@
       // the cannons in the bottom corners
       for (const side of [-1, 1]) {
         const cx0 = side < 0 ? -10 : SW + 10, cy0 = SH + 10;
-        for (let i = 0; i < 46; i++) {
+        for (let i = 0; i < 46 * Q; i++) {
           const a = -Math.PI / 2 - side * (0.06 + rnd() * 0.36), v = Math.sqrt(2 * G * SH * (0.6 + rnd() * 0.5)) * 1.3;   // up their own side of the screen, clear of the card
           rug(cx0, cy0, Math.cos(a) * v, Math.sin(a) * v, 46 + rnd() * 50, t + rnd() * 0.35);
         }
-        for (let i = 0; i < 90; i++) {
+        for (let i = 0; i < 90 * Q; i++) {
           const a = -Math.PI / 2 - side * (0.05 + rnd() * 0.42), v = Math.sqrt(2 * G * SH * (0.55 + rnd() * 0.5)) * 1.25;
           bit(cx0, cy0, Math.cos(a) * v, Math.sin(a) * v, t + rnd() * 0.35);
         }
       }
       // a ring of rugs and knots thrown outwards from the card's edge (never across its words)
       const edge = (a) => { const hw = b.w / 2 + 16, hh = (cardBox().cy - b.top) + 16, c = Math.cos(a), sn = Math.sin(a), m = 1 / Math.max(Math.abs(c) / hw, Math.abs(sn) / hh); return [b.cx + c * m, b.cy + sn * m]; };
-      for (let i = 0; i < 28; i++) { const a = rnd() * Math.PI * 2, v = SH * (0.7 + rnd() * 0.6), [ex, ey] = edge(a); rug(ex, ey, Math.cos(a) * v * 1.2, Math.sin(a) * v, 40 + rnd() * 34, t); }
-      for (let i = 0; i < 70; i++) { const a = rnd() * Math.PI * 2, v = SH * (0.6 + rnd() * 0.8), [ex, ey] = edge(a); bit(ex, ey, Math.cos(a) * v * 1.2, Math.sin(a) * v, t); }
+      for (let i = 0; i < 28 * Q; i++) { const a = rnd() * Math.PI * 2, v = SH * (0.7 + rnd() * 0.6), [ex, ey] = edge(a); rug(ex, ey, Math.cos(a) * v * 1.2, Math.sin(a) * v, 40 + rnd() * 34, t); }
+      for (let i = 0; i < 70 * Q; i++) { const a = rnd() * Math.PI * 2, v = SH * (0.6 + rnd() * 0.8), [ex, ey] = edge(a); bit(ex, ey, Math.cos(a) * v * 1.2, Math.sin(a) * v, t); }
       // fireworks above and around the card
       [[0.18, 0.2, 0.15], [0.82, 0.18, 0.45], [0.5, 0.1, 0.8], [0.12, 0.55, 1.2], [0.88, 0.52, 1.55], [0.3, 0.14, 1.95], [0.7, 0.12, 2.3], [0.2, 0.78, 2.7], [0.8, 0.8, 3.0]]
         .forEach(([fxp, fyp, d]) => firework(SW * fxp, SH * fyp, t + d));
       // then a slow rain of rugs from the top
-      for (let i = 0; i < 40; i++) {
+      for (let i = 0; i < 40 * Q; i++) {
         rug(rnd() * SW, -60 - rnd() * 80, (rnd() - 0.5) * 40, SH * (0.12 + rnd() * 0.1), 38 + rnd() * 40, t + 1.3 + rnd() * 3.2, { g: 0, drag: 0, sway: 30 + rnd() * 50, sw: 1.2 + rnd() * 1.6 });
       }
     }
@@ -243,7 +253,7 @@
         fx.scale(1, fl < 0 ? Math.min(-0.12, fl) : Math.max(0.12, fl));
         const w = p.w, h = p.h;
         fx.fillStyle = 'rgba(0,0,0,.28)'; fx.fillRect(-w / 2 + 2, -h / 2 + 3, w, h);
-        if (p.img && p.img.complete && p.img.naturalWidth) {
+        if (p.img && p.img.ok) {
           fx.drawImage(p.img, -w / 2, -h / 2, w, h);
           if (fl < 0) { fx.fillStyle = 'rgba(20,10,6,.3)'; fx.fillRect(-w / 2, -h / 2, w, h); }   // the back, a shade darker
         } else {   // a hand-drawn rug until the picture loads
@@ -304,16 +314,23 @@
       fx.globalAlpha = 1;
     }
 
-    const END = 9.1, t0 = performance.now();
+    const END = 9.1, t0 = performance.now(), gaps = [];
+    let prev = 0, rugKey = '';
     function frame(now) {
       const t = (now - t0) / 1000;
+      // how fast this computer draws it: if the last dozen frames ran below ~36 fps, go light
+      if (prev && t > 0.3 && !lite) {
+        gaps.push(now - prev); if (gaps.length > 12) gaps.shift();
+        if (gaps.length === 12 && [...gaps].sort((a, b) => a - b)[6] > 28) goLite();
+      }
+      prev = now;
       const ff = Math.max(0, Math.min(1, (END - t) / 1.0));   // everything fades out over the last second
       // the counter, quick at first and slowing towards 500, with rugs thrown out of the card as it runs
       if (t >= COUNT0 && !boomed) {
         const k = Math.min(1, (t - COUNT0) / COUNT), n = Math.round(500 * (1 - (1 - k) ** 2));
         if (Math.floor(n / 100) > lastHundred) { lastHundred = Math.floor(n / 100); pulse = 0.6; }
         count = n;
-        if (t - lastEmit > 0.035) {
+        if (t - lastEmit > 0.035 / Q) {
           lastEmit = t; const b = cardBox();
           const side = rnd() < 0.5 ? -1 : 1;   // out of the top of the card and off to one side, so they land clear of it
           rug(b.cx + side * rnd() * b.w * 0.4, b.top, side * SH * (0.45 + rnd() * 0.7), -SH * (0.75 + rnd() * 0.55), 34 + rnd() * 30, t);
@@ -321,7 +338,8 @@
         }
         if (k >= 1) boom(t);
       }
-      drawRug(COLS * Math.min(1, 1 - (1 - Math.min(1, t / WEAVE)) ** 2));
+      const cols = COLS * Math.min(1, 1 - (1 - Math.min(1, t / WEAVE)) ** 2), key = cols.toFixed(2) + '/' + count;
+      if (key !== rugKey) { rugKey = key; drawRug(cols); }   // only when a knot changes
       pulse *= 0.86;
       cv.style.transform = `scale(${1 + pulse * 0.07})`;
       drawRays(t, ff);
