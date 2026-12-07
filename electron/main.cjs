@@ -1331,6 +1331,21 @@ async function runSmoke() {
   await wait(2600);
   await shot(splash, 'splash-500.png');
   closeSplash();
+  // The celebration as people see it at launch: it starts, then the panel opens and takes focus. It must stay in front.
+  await wait(800);
+  showSplash('c500', '1.0.2');
+  await wait(300);
+  panel.show(); panel.moveTop(); panel.focus();
+  await wait(2800);
+  try {
+    if (IS_MAC) require('child_process').execFileSync('/usr/sbin/screencapture', ['-x', path.join(out, 'screen-500.png')]);
+    else {
+      const d = screen.getPrimaryDisplay(), src = (await desktopCapturer.getSources({ types: ['screen'], thumbnailSize: { width: d.size.width, height: d.size.height } }))[0];
+      fs.writeFileSync(path.join(out, 'screen-500.png'), src.thumbnail.toPNG());
+    }
+  } catch (e) { console.log('SMOKE screen-500 failed', e.message); }
+  closeSplash();
+  await wait(600);
   console.log('SMOKE license', JSON.stringify(license), 'rugVisible', win.isVisible(), 'lang', LANG());
   await shot(panel, 'panel-locked.png');
   if (process.env.DC_SMOKE_KEY) {
