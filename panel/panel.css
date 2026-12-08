@@ -259,6 +259,7 @@ h2{margin:0 0 8px;font:600 .84rem/1.3 var(--f-body);color:var(--saffron)}
 .own-actions{margin:10px 0 0}
 .own-actions .linkish{font:600 .8rem/1 var(--f-body);color:rgba(242,230,204,.7);background:none;border:0;padding:4px 0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .own-actions .linkish:hover{color:var(--ivory)}
+.coll[data-coll="russia"]{--a1:#b3261e;--a2:#16110f;--a3:#f3e7cf;--a4:#d6a03a}
 .coll[data-coll="centralasia"]{--a1:#c0393b;--a2:#211a1f;--a3:#f1e4cc;--a4:#2f9e9a}
 .coll[data-coll="caucasus"]{--a1:#a8443a;--a2:#3a2a2e;--a3:#f2e6d4;--a4:#d98a3a}
 .coll[data-coll="jordan"]{--a1:#c8705a;--a2:#3a2a3a;--a3:#f2e6d4;--a4:#8a6cb4}
@@ -382,7 +383,7 @@ h2{margin:0 0 8px;font:600 .84rem/1.3 var(--f-body);color:var(--saffron)}
 @media (max-width:860px){
   .layout{grid-template-columns:1fr;grid-auto-rows:max-content;overflow:auto}
   .side,.gallery{overflow:visible;min-height:auto}
-  .shelves{position:static;gap:0;grid-template-columns:repeat(5,minmax(0,1fr))}   /* three rows of five when the panel is narrow */
+  .shelves{position:static;gap:0;grid-template-columns:repeat(4,minmax(0,1fr))}   /* four rows of four when the panel is narrow */
   .shelves button{font-size:.68rem}
   .shelves img{width:46px}
   .grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
