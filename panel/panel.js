@@ -17,6 +17,7 @@
     $$('[data-t]').forEach((el) => { const v = T[el.dataset.t]; if (typeof v === 'string') el.textContent = v; });
     $$('[data-tp]').forEach((el) => { const v = T[el.dataset.tp]; if (typeof v === 'string') el.placeholder = v; });
     $('#findInput').placeholder = T.searchPh(RUG_COUNT);
+    $('#partySub').textContent = T.partySub(RUG_COUNT);
     $$('.coll[data-coll]').forEach((c) => { if (c.querySelector('.pack-count')) c.querySelector('.pack-count').textContent = T.found(new Set([...c.querySelectorAll('[data-style]')].map((b) => b.dataset.style)).size); });
     $$('#swatches .grid button[data-style]').forEach((b) => {
       const from = T['o_' + b.dataset.style] || '';
@@ -290,6 +291,26 @@
 
   // ---- the last few rugs used, to go back to one in a click (kept on this computer) ----
   let recent = [];
+  // 500 rugs: a band above the tabs, until it's closed; a small knotted rug with 500 in saffron knots
+  (() => {
+    const band = $('#party');
+    let gone = false;
+    try { gone = localStorage.getItem('dc-party500') === '1'; } catch {}
+    if (gone) return;
+    band.hidden = false;
+    $('#partyX').addEventListener('click', () => { band.hidden = true; try { localStorage.setItem('dc-party500', '1'); } catch {} });
+    const G = { 5: ['#####', '#....', '#....', '####.', '....#', '....#', '....#', '#...#', '.###.'], 0: ['.###.', '#...#', '#...#', '#...#', '#...#', '#...#', '#...#', '#...#', '.###.'] };
+    const cv = $('#partyRug'), x = cv.getContext('2d'), C = 33, R = 17, K = 6, ox = (cv.width - C * K) / 2, oy = (cv.height - R * K) / 2;
+    const lit = (c, r) => { const gc = c - 7, gr = r - 4; if (gr < 0 || gr > 8 || gc < 0 || gc > 18) return false; const i = Math.floor(gc / 7), o = gc - i * 7; return o < 5 && G['500'[i]][gr][o] === '#'; };
+    x.strokeStyle = '#e3d2ad'; x.lineWidth = 1.5;
+    for (let r = 0; r < R; r++) { const y = oy + r * K + K / 2; x.beginPath(); x.moveTo(1, y); x.lineTo(ox, y); x.moveTo(ox + C * K, y); x.lineTo(cv.width - 1, y); x.stroke(); }
+    for (let c = 0; c < C; c++) for (let r = 0; r < R; r++) {
+      const edge = c < 2 || r < 2 || c >= C - 2 || r >= R - 2, line = c === 2 || r === 2 || c === C - 3 || r === R - 3;
+      x.fillStyle = edge ? ((c + r) % 2 ? '#f2e6cc' : '#e3d2ad') : line ? '#22130c' : lit(c, r) ? ((c + r) % 2 ? '#e7ad3c' : '#c98a22')
+        : lit(c - 1, r - 1) ? '#22130c' : (c === 4 || c === C - 5) && r % 3 === 1 ? '#26325e' : (c + r) % 2 ? '#8f1b1d' : '#7a1618';
+      x.beginPath(); x.roundRect(ox + c * K + 0.5, oy + r * K + 0.5, K - 1, K - 1, 2); x.fill();
+    }
+  })();
   try { recent = JSON.parse(localStorage.getItem('dc-recent') || '[]').filter((k) => typeof k === 'string'); } catch {}
   function remember(k) {
     recent = [k, ...recent.filter((x) => x !== k)].filter((x) => $(`#swatches [data-style="${x}"]`)).slice(0, 6);

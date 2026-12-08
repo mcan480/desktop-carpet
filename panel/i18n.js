@@ -20,6 +20,7 @@
 
   const STR = {
     en: {
+      partyTitle: 'We’ve passed 500 rugs!', partySub: (n) => `Desktop Carpet now has ${n} rugs. Thanks for being here.`, partyClose: 'Close',
       russia: 'Russia', russiaTag: 'Khokhloma gold, Gzhel blue and a troika in the snow, one rug at a time.', s_hohloma: 'Khokhloma', s_gjel: 'Gzhel Blue', s_posadsal: 'Pavlovo Posad Shawl', s_matruska: 'Matryoshka Dolls', s_mezen: 'Mezen Horses', s_atesku: 'The Firebird', s_baykal: 'Baikal Ice', s_troyka: 'Troika', s_kamcatka: 'Kamchatka Bear', s_izba: 'Wooden Izba', s_kugugolu: 'Swan Lake', s_rusyakart: 'Greetings from Russia',
       c500Title: '500 rugs!', c500Sub: 'Desktop Carpet now has 500 rugs. Thanks for being here.',
       s_doppi: 'Doppi Skullcaps', s_ristan: 'Rishtan Pottery', s_lale: 'Steppe Tulips', s_elma: 'Almaty Apples', s_sayga: 'Saiga Antelopes', s_non: 'Uzbek Non Bread', s_otagici: 'Inside the Yurt', s_kokboru: 'Kok-Boru', s_kagit: 'Samarkand Paper', s_lagman: 'Lagman Noodles', s_kumtepe: 'The Singing Dune', s_kurumeyve: 'Dried Fruit Market', s_agra: 'Agra', s_ziegler: 'Ziegler Mahal', s_sanatzanaat: 'Arts and Crafts', s_viktorya: 'Victorian Roses', s_regency: 'Regency Laurel Wreath', s_cindeko: 'Chinese Art Deco', s_bauhaus: 'Bauhaus', s_ortamodern: 'Mid-Century Modern', s_yamaisi: 'Vintage Patchwork', s_jut: 'Braided Jute', s_hamptons: 'Hamptons Stripes', s_findikkiran: 'Nutcrackers', s_ponsetya: 'Poinsettia', s_eldiven: 'Winter Mittens', s_kartanesi: 'Snowflakes', s_kestane: 'Chestnut Seller', s_kayakkulube: 'Ski Chalet', s_yilbasisofrasi: 'New Year’s Table', s_kartilki: 'Fox in the Snow',
@@ -71,6 +72,7 @@
     },
 
     tr: {
+      partyTitle: '500 halıyı geçtik!', partySub: (n) => `Desktop Carpet’te artık ${n} halı var. İyi ki buradasın.`, partyClose: 'Kapat',
       russia: 'Rusya', russiaTag: 'Hohloma altını, Gjel mavisi ve karda bir troyka; halı halı.', s_hohloma: 'Hohloma', s_gjel: 'Gjel Mavisi', s_posadsal: 'Pavlovo Posad Şalı', s_matruska: 'Matruşkalar', s_mezen: 'Mezen Atları', s_atesku: 'Ateş Kuşu', s_baykal: 'Baykal Buzu', s_troyka: 'Troyka', s_kamcatka: 'Kamçatka Ayısı', s_izba: 'Ahşap İzba', s_kugugolu: 'Kuğu Gölü', s_rusyakart: 'Rusya’dan Selamlar',
       c500Title: '500 halı!', c500Sub: 'Desktop Carpet’te artık 500 halı var. İyi ki buradasın.',
       s_doppi: 'Doppi Takkeleri', s_ristan: 'Riştan Seramiği', s_lale: 'Bozkır Laleleri', s_elma: 'Almatı Elmaları', s_sayga: 'Saygalar', s_non: 'Özbek Nanı', s_otagici: 'Otağın İçi', s_kokboru: 'Kökbörü', s_kagit: 'Semerkant Kâğıdı', s_lagman: 'Lağman', s_kumtepe: 'Şarkı Söyleyen Kum Tepesi', s_kurumeyve: 'Kuru Meyve Pazarı', s_agra: 'Agra', s_ziegler: 'Ziegler Mahal', s_sanatzanaat: 'Sanat ve Zanaat', s_viktorya: 'Viktorya Gülleri', s_regency: 'Regency Defne Çelengi', s_cindeko: 'Çin Art Deco’su', s_bauhaus: 'Bauhaus', s_ortamodern: 'Yüzyıl Ortası Modern', s_yamaisi: 'Yama İşi Antika', s_jut: 'Jüt Örgü', s_hamptons: 'Hamptons Çizgileri', s_findikkiran: 'Fındıkkıranlar', s_ponsetya: 'Ponsetya', s_eldiven: 'Kış Eldivenleri', s_kartanesi: 'Kar Taneleri', s_kestane: 'Kestaneci', s_kayakkulube: 'Kayak Kulübesi', s_yilbasisofrasi: 'Yılbaşı Sofrası', s_kartilki: 'Karda Tilki',
@@ -122,6 +124,7 @@
     },
 
     es: {
+      partyTitle: '¡Ya pasamos las 500 alfombras!', partySub: (n) => `Desktop Carpet ya tiene ${n} alfombras. Gracias por estar aquí.`, partyClose: 'Cerrar',
       russia: 'Rusia', russiaTag: 'Oro de Jojloma, azul de Gzhel y una troika en la nieve, alfombra a alfombra.', s_hohloma: 'Jojloma', s_gjel: 'Azul de Gzhel', s_posadsal: 'Chal de Pávlovski Posad', s_matruska: 'Matrioskas', s_mezen: 'Caballos de Mezén', s_atesku: 'El pájaro de fuego', s_baykal: 'Hielo del Baikal', s_troyka: 'Troika', s_kamcatka: 'Oso de Kamchatka', s_izba: 'Isba de madera', s_kugugolu: 'El lago de los cisnes', s_rusyakart: 'Saludos desde Rusia',
       c500Title: '¡500 alfombras!', c500Sub: 'Desktop Carpet ya tiene 500 alfombras. Gracias por estar aquí.',
       s_doppi: 'Gorros doppi', s_ristan: 'Cerámica de Rishtan', s_lale: 'Tulipanes de la estepa', s_elma: 'Manzanas de Almaty', s_sayga: 'Antílopes saiga', s_non: 'Pan uzbeko', s_otagici: 'Dentro de la yurta', s_kokboru: 'Kok-boru', s_kagit: 'Papel de Samarcanda', s_lagman: 'Fideos lagman', s_kumtepe: 'La duna que canta', s_kurumeyve: 'Mercado de fruta seca', s_agra: 'Agra', s_ziegler: 'Ziegler Mahal', s_sanatzanaat: 'Arts and Crafts', s_viktorya: 'Rosas victorianas', s_regency: 'Corona de laurel Regencia', s_cindeko: 'Art déco chino', s_bauhaus: 'Bauhaus', s_ortamodern: 'Moderno de mediados de siglo', s_yamaisi: 'Patchwork vintage', s_jut: 'Yute trenzado', s_hamptons: 'Rayas Hamptons', s_findikkiran: 'Cascanueces', s_ponsetya: 'Flor de Pascua', s_eldiven: 'Manoplas de invierno', s_kartanesi: 'Copos de nieve', s_kestane: 'Castañero', s_kayakkulube: 'Cabaña de esquí', s_yilbasisofrasi: 'Mesa de Año Nuevo', s_kartilki: 'Zorro en la nieve',
@@ -173,6 +176,7 @@
     },
 
     de: {
+      partyTitle: 'Über 500 Teppiche!', partySub: (n) => `Desktop Carpet hat jetzt ${n} Teppiche. Schön, dass du da bist.`, partyClose: 'Schließen',
       russia: 'Russland', russiaTag: 'Chochloma-Gold, Gschel-Blau und eine Troika im Schnee, Teppich für Teppich.', s_hohloma: 'Chochloma', s_gjel: 'Gschel-Blau', s_posadsal: 'Pawlowo-Possad-Tuch', s_matruska: 'Matroschkas', s_mezen: 'Mesen-Pferde', s_atesku: 'Der Feuervogel', s_baykal: 'Baikal-Eis', s_troyka: 'Troika', s_kamcatka: 'Kamtschatka-Bär', s_izba: 'Holzhaus Isba', s_kugugolu: 'Schwanensee', s_rusyakart: 'Grüße aus Russland',
       c500Title: '500 Teppiche!', c500Sub: 'Desktop Carpet hat jetzt 500 Teppiche. Danke, dass du dabei bist.',
       s_doppi: 'Doppi-Kappen', s_ristan: 'Rischtan-Keramik', s_lale: 'Steppentulpen', s_elma: 'Äpfel aus Almaty', s_sayga: 'Saiga-Antilopen', s_non: 'Usbekisches Fladenbrot', s_otagici: 'In der Jurte', s_kokboru: 'Kok-Boru', s_kagit: 'Samarkand-Papier', s_lagman: 'Lagman-Nudeln', s_kumtepe: 'Die singende Düne', s_kurumeyve: 'Trockenobstmarkt', s_agra: 'Agra', s_ziegler: 'Ziegler Mahal', s_sanatzanaat: 'Arts and Crafts', s_viktorya: 'Viktorianische Rosen', s_regency: 'Regency-Lorbeerkranz', s_cindeko: 'Chinesisches Art déco', s_bauhaus: 'Bauhaus', s_ortamodern: 'Mid-Century Modern', s_yamaisi: 'Vintage-Patchwork', s_jut: 'Geflochtene Jute', s_hamptons: 'Hamptons-Streifen', s_findikkiran: 'Nussknacker', s_ponsetya: 'Weihnachtsstern', s_eldiven: 'Winterfäustlinge', s_kartanesi: 'Schneeflocken', s_kestane: 'Maronenverkäufer', s_kayakkulube: 'Skihütte', s_yilbasisofrasi: 'Neujahrstafel', s_kartilki: 'Fuchs im Schnee',
@@ -224,6 +228,7 @@
     },
 
     fr: {
+      partyTitle: 'Plus de 500 tapis !', partySub: (n) => `Desktop Carpet compte maintenant ${n} tapis. Merci d’être là.`, partyClose: 'Fermer',
       russia: 'Russie', russiaTag: 'L’or de Khokhloma, le bleu de Gjel et une troïka dans la neige, tapis après tapis.', s_hohloma: 'Khokhloma', s_gjel: 'Bleu de Gjel', s_posadsal: 'Châle de Pavlovski Possad', s_matruska: 'Matriochkas', s_mezen: 'Chevaux de Mezen', s_atesku: 'L’Oiseau de feu', s_baykal: 'Glace du Baïkal', s_troyka: 'Troïka', s_kamcatka: 'Ours du Kamtchatka', s_izba: 'Isba en bois', s_kugugolu: 'Le Lac des cygnes', s_rusyakart: 'Bons baisers de Russie',
       c500Title: '500 tapis !', c500Sub: 'Desktop Carpet compte désormais 500 tapis. Merci d’être là.',
       s_doppi: 'Calottes doppi', s_ristan: 'Céramique de Rishtan', s_lale: 'Tulipes des steppes', s_elma: 'Pommes d’Almaty', s_sayga: 'Antilopes saïgas', s_non: 'Pain ouzbek', s_otagici: 'Dans la yourte', s_kokboru: 'Kok-boru', s_kagit: 'Papier de Samarcande', s_lagman: 'Nouilles lagman', s_kumtepe: 'La dune chantante', s_kurumeyve: 'Marché aux fruits secs', s_agra: 'Agra', s_ziegler: 'Ziegler Mahal', s_sanatzanaat: 'Arts and Crafts', s_viktorya: 'Roses victoriennes', s_regency: 'Couronne de laurier Régence', s_cindeko: 'Art déco chinois', s_bauhaus: 'Bauhaus', s_ortamodern: 'Mid-century moderne', s_yamaisi: 'Patchwork vintage', s_jut: 'Jute tressé', s_hamptons: 'Rayures Hamptons', s_findikkiran: 'Casse-noisettes', s_ponsetya: 'Poinsettia', s_eldiven: 'Moufles d’hiver', s_kartanesi: 'Flocons de neige', s_kestane: 'Marchand de marrons', s_kayakkulube: 'Chalet de ski', s_yilbasisofrasi: 'Table du Nouvel An', s_kartilki: 'Renard dans la neige',
@@ -275,6 +280,7 @@
     },
 
     pt: {
+      partyTitle: 'Passamos dos 500 tapetes!', partySub: (n) => `O Desktop Carpet agora tem ${n} tapetes. Obrigado por estar aqui.`, partyClose: 'Fechar',
       russia: 'Rússia', russiaTag: 'Ouro de Khokhloma, azul de Gzhel e uma troica na neve, tapete a tapete.', s_hohloma: 'Khokhloma', s_gjel: 'Azul de Gzhel', s_posadsal: 'Xale de Pavlovo Posad', s_matruska: 'Matrioscas', s_mezen: 'Cavalos de Mezen', s_atesku: 'O Pássaro de Fogo', s_baykal: 'Gelo do Baikal', s_troyka: 'Troica', s_kamcatka: 'Urso de Kamtchatka', s_izba: 'Isbá de madeira', s_kugugolu: 'O Lago dos Cisnes', s_rusyakart: 'Saudações da Rússia',
       c500Title: '500 tapetes!', c500Sub: 'O Desktop Carpet agora tem 500 tapetes. Obrigado por estar aqui.',
       s_doppi: 'Gorros doppi', s_ristan: 'Cerâmica de Rishtan', s_lale: 'Tulipas da estepe', s_elma: 'Maçãs de Almaty', s_sayga: 'Antílopes-saiga', s_non: 'Pão uzbeque', s_otagici: 'Dentro da iurta', s_kokboru: 'Kok-boru', s_kagit: 'Papel de Samarcanda', s_lagman: 'Macarrão lagman', s_kumtepe: 'A duna que canta', s_kurumeyve: 'Mercado de frutas secas', s_agra: 'Agra', s_ziegler: 'Ziegler Mahal', s_sanatzanaat: 'Arts and Crafts', s_viktorya: 'Rosas vitorianas', s_regency: 'Coroa de louros Regência', s_cindeko: 'Art déco chinês', s_bauhaus: 'Bauhaus', s_ortamodern: 'Moderno de meados do século', s_yamaisi: 'Patchwork vintage', s_jut: 'Juta trançada', s_hamptons: 'Listras Hamptons', s_findikkiran: 'Quebra-nozes', s_ponsetya: 'Poinsétia', s_eldiven: 'Luvas de inverno', s_kartanesi: 'Flocos de neve', s_kestane: 'Vendedor de castanhas', s_kayakkulube: 'Chalé de esqui', s_yilbasisofrasi: 'Mesa de Ano-Novo', s_kartilki: 'Raposa na neve',
@@ -326,6 +332,7 @@
     },
 
     it: {
+      partyTitle: 'Abbiamo superato i 500 tappeti!', partySub: (n) => `Desktop Carpet ora ha ${n} tappeti. Grazie di essere qui.`, partyClose: 'Chiudi',
       russia: 'Russia', russiaTag: 'Oro di Chochloma, blu di Gžel e una troika nella neve, un tappeto alla volta.', s_hohloma: 'Chochloma', s_gjel: 'Blu di Gžel', s_posadsal: 'Scialle di Pavlovskij Posad', s_matruska: 'Matrioske', s_mezen: 'Cavalli di Mezen', s_atesku: 'L’uccello di fuoco', s_baykal: 'Ghiaccio del Bajkal', s_troyka: 'Troika', s_kamcatka: 'Orso della Kamčatka', s_izba: 'Isba di legno', s_kugugolu: 'Il lago dei cigni', s_rusyakart: 'Saluti dalla Russia',
       c500Title: '500 tappeti!', c500Sub: 'Desktop Carpet ora ha 500 tappeti. Grazie di essere qui.',
       s_doppi: 'Copricapi doppi', s_ristan: 'Ceramica di Rishtan', s_lale: 'Tulipani della steppa', s_elma: 'Mele di Almaty', s_sayga: 'Antilopi saiga', s_non: 'Pane uzbeko', s_otagici: 'Dentro la yurta', s_kokboru: 'Kok-boru', s_kagit: 'Carta di Samarcanda', s_lagman: 'Noodles lagman', s_kumtepe: 'La duna che canta', s_kurumeyve: 'Mercato della frutta secca', s_agra: 'Agra', s_ziegler: 'Ziegler Mahal', s_sanatzanaat: 'Arts and Crafts', s_viktorya: 'Rose vittoriane', s_regency: 'Corona d’alloro Regency', s_cindeko: 'Art déco cinese', s_bauhaus: 'Bauhaus', s_ortamodern: 'Modernismo di metà secolo', s_yamaisi: 'Patchwork vintage', s_jut: 'Iuta intrecciata', s_hamptons: 'Righe Hamptons', s_findikkiran: 'Schiaccianoci', s_ponsetya: 'Stella di Natale', s_eldiven: 'Muffole invernali', s_kartanesi: 'Fiocchi di neve', s_kestane: 'Caldarrostaio', s_kayakkulube: 'Chalet da sci', s_yilbasisofrasi: 'Tavola di Capodanno', s_kartilki: 'Volpe nella neve',
@@ -377,6 +384,7 @@
     },
 
     ru: {
+      partyTitle: 'Уже больше 500 ковриков!', partySub: (n) => `В Desktop Carpet теперь ${n} ковриков. Спасибо, что вы с нами.`, partyClose: 'Закрыть',
       russia: 'Россия', russiaTag: 'Хохломское золото, гжельская синь и тройка в снегу — коврик за ковриком.', s_hohloma: 'Хохлома', s_gjel: 'Гжель', s_posadsal: 'Павловопосадский платок', s_matruska: 'Матрёшки', s_mezen: 'Мезенские кони', s_atesku: 'Жар-птица', s_baykal: 'Лёд Байкала', s_troyka: 'Тройка', s_kamcatka: 'Камчатский медведь', s_izba: 'Деревянная изба', s_kugugolu: 'Лебединое озеро', s_rusyakart: 'Привет из России',
       c500Title: '500 ковриков!', c500Sub: 'В Desktop Carpet теперь 500 ковриков. Спасибо, что вы с нами.',
       s_doppi: 'Узбекские тюбетейки', s_ristan: 'Риштанская керамика', s_lale: 'Степные тюльпаны', s_elma: 'Алматинские яблоки', s_sayga: 'Сайгаки', s_non: 'Узбекская лепёшка', s_otagici: 'В юрте', s_kokboru: 'Кок-бору', s_kagit: 'Самаркандская бумага', s_lagman: 'Лагман', s_kumtepe: 'Поющий бархан', s_kurumeyve: 'Рынок сухофруктов', s_agra: 'Агра', s_ziegler: 'Циглер-Махал', s_sanatzanaat: 'Искусства и ремёсла', s_viktorya: 'Викторианские розы', s_regency: 'Лавровый венок регентства', s_cindeko: 'Китайское ар-деко', s_bauhaus: 'Баухаус', s_ortamodern: 'Модерн середины века', s_yamaisi: 'Винтажный пэчворк', s_jut: 'Плетёный джут', s_hamptons: 'Полосы в стиле Хэмптонс', s_findikkiran: 'Щелкунчики', s_ponsetya: 'Пуансеттия', s_eldiven: 'Зимние варежки', s_kartanesi: 'Снежинки', s_kestane: 'Продавец каштанов', s_kayakkulube: 'Лыжное шале', s_yilbasisofrasi: 'Новогодний стол', s_kartilki: 'Лиса в снегу',
@@ -428,6 +436,7 @@
     },
 
     pl: {
+      partyTitle: 'Mamy już ponad 500 dywanów!', partySub: (n) => `Desktop Carpet ma teraz ${n} dywanów. Dzięki, że jesteś z nami.`, partyClose: 'Zamknij',
       russia: 'Rosja', russiaTag: 'Złoto Chochłomy, błękit Gżeli i trojka w śniegu, dywan po dywanie.', s_hohloma: 'Chochłoma', s_gjel: 'Błękit z Gżeli', s_posadsal: 'Chusta z Pawłowskiego Posadu', s_matruska: 'Matrioszki', s_mezen: 'Konie z Mezenia', s_atesku: 'Żar-ptak', s_baykal: 'Lód Bajkału', s_troyka: 'Trojka', s_kamcatka: 'Niedźwiedź z Kamczatki', s_izba: 'Drewniana izba', s_kugugolu: 'Jezioro łabędzie', s_rusyakart: 'Pozdrowienia z Rosji',
       c500Title: '500 dywanów!', c500Sub: 'Desktop Carpet ma już 500 dywanów. Dzięki, że jesteś z nami.',
       s_doppi: 'Uzbeckie tiubietiejki', s_ristan: 'Ceramika z Risztanu', s_lale: 'Stepowe tulipany', s_elma: 'Jabłka z Ałmaty', s_sayga: 'Suhaki', s_non: 'Chleb uzbecki', s_otagici: 'Wnętrze jurty', s_kokboru: 'Kok-boru', s_kagit: 'Papier z Samarkandy', s_lagman: 'Makaron lagman', s_kumtepe: 'Śpiewająca wydma', s_kurumeyve: 'Targ suszonych owoców', s_agra: 'Agra', s_ziegler: 'Ziegler Mahal', s_sanatzanaat: 'Arts and Crafts', s_viktorya: 'Wiktoriańskie róże', s_regency: 'Wieniec laurowy w stylu regencji', s_cindeko: 'Chińskie art déco', s_bauhaus: 'Bauhaus', s_ortamodern: 'Modernizm połowy wieku', s_yamaisi: 'Patchwork vintage', s_jut: 'Pleciona juta', s_hamptons: 'Paski Hamptons', s_findikkiran: 'Dziadki do orzechów', s_ponsetya: 'Gwiazda betlejemska', s_eldiven: 'Zimowe rękawiczki', s_kartanesi: 'Płatki śniegu', s_kestane: 'Sprzedawca kasztanów', s_kayakkulube: 'Domek narciarski', s_yilbasisofrasi: 'Stół noworoczny', s_kartilki: 'Lis na śniegu',
@@ -479,6 +488,7 @@
     },
 
     ja: {
+      partyTitle: '500枚を超えました！', partySub: (n) => `Desktop Carpetのラグは${n}枚になりました。いつもありがとう。`, partyClose: '閉じる',
       russia: 'ロシア', russiaTag: 'ホフロマの金、グジェリの青、雪の中のトロイカ、ラグを一枚ずつ。', s_hohloma: 'ホフロマ', s_gjel: 'グジェリの青', s_posadsal: 'パヴロフスキー・ポサードのショール', s_matruska: 'マトリョーシカ', s_mezen: 'メゼニの馬', s_atesku: '火の鳥', s_baykal: 'バイカル湖の氷', s_troyka: 'トロイカ', s_kamcatka: 'カムチャツカのヒグマ', s_izba: '木造のイズバ', s_kugugolu: '白鳥の湖', s_rusyakart: 'ロシアからこんにちは',
       c500Title: 'ラグが500枚に！', c500Sub: 'Desktop Carpet のラグが500枚になりました。いつもありがとう。',
       s_doppi: 'ウズベクのドッピ帽', s_ristan: 'リシタンの陶器', s_lale: '草原のチューリップ', s_elma: 'アルマトイのりんご', s_sayga: 'サイガ', s_non: 'ウズベクのナン', s_otagici: 'ユルトの中', s_kokboru: 'コクボル', s_kagit: 'サマルカンドの紙', s_lagman: 'ラグマン', s_kumtepe: '歌う砂丘', s_kurumeyve: 'ドライフルーツの市場', s_agra: 'アグラ', s_ziegler: 'ジーグラー・マハル', s_sanatzanaat: 'アーツ・アンド・クラフツ', s_viktorya: 'ヴィクトリアンローズ', s_regency: 'リージェンシーの月桂冠', s_cindeko: '中国のアール・デコ', s_bauhaus: 'バウハウス', s_ortamodern: 'ミッドセンチュリーモダン', s_yamaisi: 'ヴィンテージパッチワーク', s_jut: '編み込みジュート', s_hamptons: 'ハンプトンズのストライプ', s_findikkiran: 'くるみ割り人形', s_ponsetya: 'ポインセチア', s_eldiven: '冬のミトン', s_kartanesi: '雪の結晶', s_kestane: '焼き栗売り', s_kayakkulube: 'スキーロッジ', s_yilbasisofrasi: '新年の食卓', s_kartilki: '雪の中のキツネ',
@@ -530,6 +540,7 @@
     },
 
     zh: {
+      partyTitle: '地毯已超过500块！', partySub: (n) => `Desktop Carpet 现在有 ${n} 块地毯。谢谢你一直在这里。`, partyClose: '关闭',
       russia: '俄罗斯', russiaTag: '霍赫洛马的金、格热利的蓝与雪中的三驾马车，一块地毯接一块。', s_hohloma: '霍赫洛马彩绘', s_gjel: '格热利蓝', s_posadsal: '帕夫洛沃波萨德披肩', s_matruska: '套娃', s_mezen: '梅津彩绘马', s_atesku: '火鸟', s_baykal: '贝加尔湖冰', s_troyka: '三驾马车', s_kamcatka: '堪察加棕熊', s_izba: '木屋伊兹巴', s_kugugolu: '天鹅湖', s_rusyakart: '来自俄罗斯的问候',
       c500Title: '500 块地毯！', c500Sub: 'Desktop Carpet 现在有 500 块地毯了。感谢有你。',
       s_doppi: '乌兹别克小花帽', s_ristan: '里什坦陶瓷', s_lale: '草原郁金香', s_elma: '阿拉木图苹果', s_sayga: '高鼻羚羊', s_non: '乌兹别克馕', s_otagici: '毡房内景', s_kokboru: '叼羊', s_kagit: '撒马尔罕桑皮纸', s_lagman: '拉条子', s_kumtepe: '歌唱沙丘', s_kurumeyve: '干果市集', s_agra: '阿格拉', s_ziegler: '齐格勒马哈尔', s_sanatzanaat: '工艺美术风格', s_viktorya: '维多利亚玫瑰', s_regency: '摄政风月桂花环', s_cindeko: '中式装饰艺术', s_bauhaus: '包豪斯', s_ortamodern: '中世纪现代风', s_yamaisi: '复古拼布', s_jut: '黄麻编织', s_hamptons: '汉普顿条纹', s_findikkiran: '胡桃夹子', s_ponsetya: '一品红', s_eldiven: '冬日手套', s_kartanesi: '雪花', s_kestane: '烤栗子小贩', s_kayakkulube: '滑雪小屋', s_yilbasisofrasi: '新年餐桌', s_kartilki: '雪中狐狸',
@@ -581,6 +592,7 @@
     },
 
     ko: {
+      partyTitle: '러그 500장을 넘었어요!', partySub: (n) => `Desktop Carpet에 이제 러그가 ${n}장 있어요. 함께해 줘서 고마워요.`, partyClose: '닫기',
       russia: '러시아', russiaTag: '호흘로마의 금빛, 그젤의 푸른빛, 눈 속의 트로이카, 러그 한 장씩.', s_hohloma: '호흘로마', s_gjel: '그젤 블루', s_posadsal: '파블로보 포사드 숄', s_matruska: '마트료시카', s_mezen: '메젠의 말', s_atesku: '불새', s_baykal: '바이칼 호수의 얼음', s_troyka: '트로이카', s_kamcatka: '캄차카 불곰', s_izba: '나무집 이즈바', s_kugugolu: '백조의 호수', s_rusyakart: '러시아에서 보내는 인사',
       c500Title: '러그 500장!', c500Sub: '이제 Desktop Carpet에 러그가 500장 있어요. 함께해 줘서 고마워요.',
       s_doppi: '도피 모자', s_ristan: '리시탄 도자기', s_lale: '초원의 튤립', s_elma: '알마티 사과', s_sayga: '사이가산양', s_non: '우즈베크 논', s_otagici: '유르트 안에서', s_kokboru: '콕보루', s_kagit: '사마르칸트 종이', s_lagman: '라그만', s_kumtepe: '노래하는 모래언덕', s_kurumeyve: '말린 과일 시장', s_agra: '아그라', s_ziegler: '지글러 마할', s_sanatzanaat: '아츠 앤드 크래프츠', s_viktorya: '빅토리아 시대 장미', s_regency: '리젠시 월계관', s_cindeko: '중국 아르데코', s_bauhaus: '바우하우스', s_ortamodern: '미드센추리 모던', s_yamaisi: '빈티지 패치워크', s_jut: '땋은 황마', s_hamptons: '햄프턴스 스트라이프', s_findikkiran: '호두까기 인형', s_ponsetya: '포인세티아', s_eldiven: '겨울 벙어리장갑', s_kartanesi: '눈송이', s_kestane: '군밤 장수', s_kayakkulube: '스키 산장', s_yilbasisofrasi: '새해 식탁', s_kartilki: '눈 속의 여우',
@@ -631,6 +643,7 @@
       reasons: { not_found: '이 키를 찾을 수 없습니다. 오타가 없는지 확인하세요.', bad_key: 'Desktop Carpet 키가 아닌 것 같습니다 (DC-XXXX-XXXX-XXXX-XXXX).', revoked: '이 키는 취소되었습니다. 웹사이트로 문의해 주세요.', not_activated: '이 컴퓨터는 더 이상 활성화되어 있지 않습니다. 키를 다시 입력하세요.', bad_signature: '라이선스 서버의 응답을 확인할 수 없습니다.', offline: '서버에 연결할 수 없습니다. 연결을 확인하고 다시 시도하세요.', unknown: '문제가 발생했습니다. 잠시 후 다시 시도하세요.', trial_used: '이 컴퓨터는 이미 무료 체험을 사용했습니다. 러그를 유지하려면 플랜을 선택하세요.' },
     },
     ar: {
+      partyTitle: 'تجاوزنا 500 سجادة!', partySub: (n) => `أصبح في Desktop Carpet الآن ${n} سجادة. شكرًا لوجودك معنا.`, partyClose: 'إغلاق',
       russia: 'روسيا', russiaTag: 'ذهب خوخلوما وأزرق غجيل وترويكا في الثلج، سجادة تلو سجادة.', s_hohloma: 'خوخلوما', s_gjel: 'أزرق غجيل', s_posadsal: 'شال بافلوفو بوساد', s_matruska: 'دمى ماتريوشكا', s_mezen: 'خيول ميزين', s_atesku: 'طائر النار', s_baykal: 'جليد بايكال', s_troyka: 'ترويكا', s_kamcatka: 'دب كامتشاتكا', s_izba: 'كوخ الإيزبا الخشبي', s_kugugolu: 'بحيرة البجع', s_rusyakart: 'تحيات من روسيا',
       c500Title: '500 سجادة!', c500Sub: 'أصبح في Desktop Carpet الآن 500 سجادة. شكرًا لوجودك معنا.',
       s_doppi: 'قلنسوات دوبي', s_ristan: 'خزف رشتان', s_lale: 'توليب السهوب', s_elma: 'تفاح ألماتي', s_sayga: 'ظباء السايغا', s_non: 'الخبز الأوزبكي', s_otagici: 'داخل اليورت', s_kokboru: 'كوك بورو', s_kagit: 'ورق سمرقند', s_lagman: 'معكرونة اللغمان', s_kumtepe: 'الكثيب المغني', s_kurumeyve: 'سوق الفواكه المجففة', s_agra: 'أغرا', s_ziegler: 'زيغلر محل', s_sanatzanaat: 'الفنون والحرف', s_viktorya: 'الورود الفيكتورية', s_regency: 'إكليل الغار على طراز الريجنسي', s_cindeko: 'آرت ديكو الصيني', s_bauhaus: 'باوهاوس', s_ortamodern: 'حداثة منتصف القرن', s_yamaisi: 'باتشوورك عتيق', s_jut: 'جوت مضفور', s_hamptons: 'خطوط هامبتونز', s_findikkiran: 'كسارات البندق', s_ponsetya: 'بنت القنصل', s_eldiven: 'قفازات الشتاء', s_kartanesi: 'ندف الثلج', s_kestane: 'بائع الكستناء', s_kayakkulube: 'كوخ التزلج', s_yilbasisofrasi: 'مائدة رأس السنة', s_kartilki: 'ثعلب في الثلج',

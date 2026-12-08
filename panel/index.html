@@ -182,6 +182,12 @@
   <section class="panel gallery" aria-labelledby="galleryTitle">
     <h2 class="sr" id="galleryTitle" data-t="pattern">Pattern</h2>
       <div class="lock" id="lockNote" hidden><span data-t="locked">Activate a license to lay down the carpet.</span></div>
+    <!-- 500 rugs: a band that thanks people once, until they close it -->
+    <div class="party" id="party" hidden>
+      <canvas class="party-rug" id="partyRug" width="212" height="112" aria-hidden="true"></canvas>
+      <p class="party-text"><b data-t="partyTitle">We’ve passed 500 rugs!</b><span id="partySub"></span></p>
+      <button type="button" class="party-x" id="partyX"><span aria-hidden="true">×</span><span class="sr" data-t="partyClose">Close</span></button>
+    </div>
     <!-- Search results: every rug that matches, from any pack -->
     <div class="results" id="results" hidden>
       <p class="results-head" id="resultsHead" role="status"></p>
