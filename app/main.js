@@ -349,16 +349,24 @@ function setOver(v, force = false) {
 // Cursor position and left-button state polled by the main process. Windows sometimes stops
 // sending mouse events to a click-through window (after a menu, an overlay or a focus change), so
 // hover, dragging and letting go all keep working from this even when those events are missing.
-let polledDown = false, pendingStart = 0, pollSeesButton = false;
+let polledDown = false, pendingStart = 0, pollSeesButton = false, lastEvent = 0;
 function onCursor(p) {
+  const moved = p.x !== mouse.x || p.y !== mouse.y;
   mouse = { x: p.x, y: p.y };
   const down = p.down, wasDown = polledDown;
   if (down !== null && down !== undefined) polledDown = down;
   if (down) pollSeesButton = true; // only trust "button up" from a poll that has ever seen it down
   if (grab) {
+    const now = performance.now();
     // Let go when the button is up. Ignore the first moments of a grab: the poll can lag behind
     // the pointerdown event that started it.
-    if (down === false && pollSeesButton && performance.now() - grab.at > 150) endGrab(); else wake();
+    if (down === false && pollSeesButton && now - grab.at > 150) { endGrab(); return; }
+    // A grab that a pointerdown started gets pointer events for as long as the button is held (the window has the
+    // pointer captured). If they stop while the cursor moves and the button doesn't read as down, the mouse-up went
+    // somewhere else (seen on macOS with a trackpad, where the button state may never read as down): let go, or the
+    // rug would stay stuck to the cursor.
+    if (grab.byEvent && moved && down !== true && now - grab.at > 250 && now - lastEvent > 300) { endGrab(); return; }
+    wake();
     return;
   }
   const hit = hitTest(p.x, p.y);
@@ -372,6 +380,7 @@ function onCursor(p) {
 }
 
 window.addEventListener('pointermove', (e) => {
+  lastEvent = performance.now();
   mouse = { x: e.clientX, y: e.clientY };
   if (grab && e.buttons === 0) { endGrab(); return; } // missed a mouse-up
   if (grab) { wake(); return; }
@@ -379,9 +388,13 @@ window.addEventListener('pointermove', (e) => {
 });
 
 window.addEventListener('pointerdown', (e) => {
+  lastEvent = performance.now();
   if (e.button !== 0) return;
   mouse = { x: e.clientX, y: e.clientY };
+  // Pressing while the rug is still held means its mouse-up was missed: this click puts it down.
+  if (grab && performance.now() - grab.at > 200) { endGrab(); return; }
   if (!startGrab(e.clientX, e.clientY)) return;
+  grab.byEvent = true;
   try { e.target.setPointerCapture?.(e.pointerId); } catch {}
 });
 
@@ -425,7 +438,7 @@ function endGrab() {
   setOver(!!hitTest(mouse.x, mouse.y));
   wake();
 }
-window.addEventListener('pointerup', endGrab);
+window.addEventListener('pointerup', () => { lastEvent = performance.now(); endGrab(); });
 window.addEventListener('pointercancel', endGrab);
 window.addEventListener('blur', endGrab);
 
@@ -608,8 +621,8 @@ function command(cmd, arg) {
   switch (cmd) {
     case 'style': if (STYLES[arg]) { state.style = arg; buildRug(); } break;
     case 'size': if (SIZES[arg]) { state.size = arg; buildRug(); } break;
-    case 'flatten': flatten(); break;
-    case 'center': center(); break;
+    case 'flatten': endGrab(); flatten(); break;
+    case 'center': endGrab(); center(); break;
     case 'hide': state.hidden = true; applyHidden(); break;
     case 'show': state.hidden = false; applyHidden(); ensureOnScreen(); break;
     case 'weight': if (WEIGHTS[arg]) { state.weight = arg; cloth.setWeight(W8()); } break;
