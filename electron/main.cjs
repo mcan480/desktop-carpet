@@ -1,5 +1,5 @@
 // Desktop Carpet: a cloth rug that lies on the Windows or macOS desktop, unlocked by a desktopcarpet.com license.
-const { app, BrowserWindow, ipcMain, Menu, Tray, Notification, nativeImage, screen, shell, powerMonitor, desktopCapturer } = require('electron');
+const { app, BrowserWindow, ipcMain, Menu, Tray, Notification, nativeImage, screen, shell, powerMonitor, desktopCapturer, MessageChannelMain } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
@@ -100,11 +100,11 @@ function loadMac() {
 
 // macOS: put the rug window one level above Finder's desktop icons (kCGDesktopIconWindowLevel + 1), so it sits
 // on the icons but under every app window, on every Space, and stays put in Mission Control and "Show Desktop".
-function pinToDesktopMac() {
+function pinToDesktopMac(w) {
   const m = loadMac();
-  if (!m || !win || win.isDestroyed()) return;
+  if (!m || !w || w.isDestroyed()) return;
   try {
-    const view = Number(win.getNativeWindowHandle().readBigUInt64LE(0)); // NSView*
+    const view = Number(w.getNativeWindowHandle().readBigUInt64LE(0)); // NSView*
     const nswin = m.sendId(view, m.sel('window'));
     if (!nswin) return;
     m.sendLong(nswin, m.sel('setLevel:'), m.levelForKey(18) + 1); // 18 = kCGDesktopIconWindowLevelKey
@@ -113,12 +113,14 @@ function pinToDesktopMac() {
   } catch (e) { console.error('pinToDesktopMac failed:', e.message); }
 }
 
-function pinToDesktop() {
-  if (IS_MAC) return pinToDesktopMac();
+// The rug window and its mirrors (see "the rug on more than one screen").
+function pinToDesktop() { pinWindow(win); for (const m of mirrors.values()) pinWindow(m); }
+function pinWindow(w) {
+  if (IS_MAC) return pinToDesktopMac(w);
   const u = loadUser32();
-  if (!u || !win || win.isDestroyed()) return;
+  if (!u || !w || w.isDestroyed()) return;
   try {
-    const buf = win.getNativeWindowHandle();
+    const buf = w.getNativeWindowHandle();
     const hwnd = Number(buf.length >= 8 ? buf.readBigUInt64LE(0) : buf.readUInt32LE(0));
     const progman = u.FindWindowW('Progman', null);
     // GWLP_HWNDPARENT = -8: Progman (the desktop) becomes our owner, so the rug stays above the
@@ -174,16 +176,106 @@ function rugDisplay() {
 // without, it's brought to the middle of the new screen.
 function moveRugTo(d, keep) {
   if (!win || win.isDestroyed()) return;
+  if (mirrors.has(d.id)) {
+    swapTo(d).then((ok) => { if (ok && !keep) setTimeout(() => send('center'), 150); });
+    return;
+  }
   const old = win.getBounds(), a = d.workArea;
   settings.display = rugOn = d.id;
   writeJson(SETTINGS_FILE(), settings);
   win.setBounds({ x: a.x, y: a.y, width: a.width, height: a.height });
+  send('bounds', a);
   if (keep) send('shift', { dx: old.x - a.x, dy: old.y - a.y });
   else setTimeout(() => send('center'), 200);   // after the page has taken the new size
   if (!settings.onTop) pinToDesktop();
   refreshTransparency();
   if (rugState.style === 'gorunmez') sendWallpaper(true);
   refreshMenus();
+}
+
+// ---------- the rug on more than one screen ----------
+// Every screen has a rug window. The one on the rug's screen (win) runs the rug: physics, mouse, saving. The others are
+// mirrors: each draws the part of the rug that lies on its screen, from the positions the rug's window sends it every
+// frame over a MessagePort, through the same camera, so a rug lying across two screens shows on both, 30% here and
+// 70% there. A mirror never takes the mouse. When the rug comes to rest with its middle on another screen, the two
+// windows swap roles (the rug's state is handed over): no window moves, so nothing jumps or flickers.
+const mirrors = new Map();   // display id -> mirror window
+let swapping = false, handover = null;
+function syncMirrors() {
+  if (!win || win.isDestroyed()) return;
+  const want = screen.getAllDisplays().filter((d) => d.id !== rugOn);
+  for (const [id, m] of mirrors) {
+    const d = want.find((x) => x.id === id);
+    if (!d || m.isDestroyed()) { if (!m.isDestroyed()) m.destroy(); mirrors.delete(id); continue; }
+    m.setBounds(d.workArea);
+    if (m.dcLoaded) m.webContents.send('command', 'bounds', d.workArea);
+  }
+  for (const d of want) if (!mirrors.has(d.id)) {
+    const m = newRugWindow(d.workArea, { role: 'mirror' });
+    m.setIgnoreMouseEvents(true);
+    mirrors.set(d.id, m);
+    m.webContents.once('did-finish-load', () => {
+      if (m.isDestroyed()) return;
+      m.dcLoaded = true;
+      m.webContents.send('command', 'bounds', d.workArea);
+      connectMirrors();
+    });
+    m.once('ready-to-show', () => {
+      if (m.isDestroyed() || !win || win.isDestroyed()) return;
+      if (win.isVisible()) { m.showInactive(); if (settings.onTop) m.setAlwaysOnTop(true, 'floating'); else pinWindow(m); refreshTransparency(m); }
+    });
+  }
+  connectMirrors();
+}
+// A fresh MessagePort from the rug's window to each mirror (after a swap or a change of screens).
+function connectMirrors() {
+  if (!win || win.isDestroyed() || !win.dcLoaded) return;
+  win.webContents.send('command', 'ports-reset');
+  for (const m of mirrors.values()) {
+    if (m.isDestroyed() || !m.dcLoaded) continue;
+    const { port1, port2 } = new MessageChannelMain();
+    win.webContents.postMessage('mirror-port', null, [port1]);
+    m.webContents.postMessage('mirror-port', null, [port2]);
+  }
+}
+const fromRug = (e) => win && !win.isDestroyed() && e.sender === win.webContents;
+// The rug's window hands the rug to the mirror on screen d, and becomes a mirror itself.
+async function swapTo(d) {
+  const m = mirrors.get(d.id);
+  if (swapping || !m || m.isDestroyed() || !m.dcLoaded || !win || win.isDestroyed()) return false;
+  swapping = true;
+  const old = win, oldId = rugOn;
+  const state = await new Promise((ok) => {
+    const t = setTimeout(() => { handover = null; ok(null); }, 2000);
+    handover = (s) => { clearTimeout(t); handover = null; ok(s); };
+    old.webContents.send('command', 'demote');
+  });
+  if (!state || old.isDestroyed() || m.isDestroyed()) {
+    if (!old.isDestroyed()) old.webContents.send('command', 'resume');
+    swapping = false;
+    return false;
+  }
+  mirrors.delete(d.id);
+  mirrors.set(oldId, old);
+  old.setIgnoreMouseEvents(true);
+  win = m; rugOn = d.id; settings.display = d.id;
+  win.setIgnoreMouseEvents(true, { forward: true });
+  win.webContents.send('command', 'promote', state);
+  connectMirrors();
+  writeJson(SETTINGS_FILE(), settings);
+  if (rugState.style === 'gorunmez') sendWallpaper(true);
+  refreshMenus();
+  swapping = false;
+  return true;
+}
+ipcMain.on('handover', (e, s) => { if (handover && fromRug(e)) handover(s); });
+// Mirrors show and hide with the rug.
+function showMirrors(show) {
+  for (const m of mirrors.values()) {
+    if (m.isDestroyed()) continue;
+    if (show && !m.isVisible()) { m.showInactive(); if (settings.onTop) m.setAlwaysOnTop(true, 'floating'); else pinWindow(m); }
+    else if (!show && m.isVisible()) m.hide();
+  }
 }
 
 // The next screen after the rug's own, in left-to-right order.
@@ -193,36 +285,43 @@ function nextDisplay() {
   return all[(i + 1) % all.length];
 }
 
-function createRugWindow() {
-  const d0 = rugDisplay();
-  rugOn = d0.id;
-  const { x, y, width, height } = d0.workArea;
-  win = new BrowserWindow({
-    x, y, width, height, frame: false, transparent: true, backgroundColor: '#00000000',
+// A see-through window over one screen's work area for the rug's page (the rug's own window, or a mirror).
+function newRugWindow(a, query) {
+  const w = new BrowserWindow({
+    x: a.x, y: a.y, width: a.width, height: a.height, frame: false, transparent: true, backgroundColor: '#00000000',
     resizable: false, movable: false, minimizable: false, maximizable: false, fullscreenable: false,
     skipTaskbar: true, focusable: false, hasShadow: false, show: false, acceptFirstMouse: true,
     webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false },
   });
   // The rug only ever shows its own page: no pop-ups, no navigating away.
-  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
-  win.webContents.on('will-navigate', (e) => e.preventDefault());
+  w.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  w.webContents.on('will-navigate', (e) => e.preventDefault());
   // The last error from the rug's page and a crash of it, for the "Help with the app" report.
-  win.webContents.on('console-message', (ev, level, message) => {
+  w.webContents.on('console-message', (ev, level, message) => {
     const lvl = ev?.level ?? level, msg = ev?.message ?? message;
     if (lvl === 'error' || lvl === 3) rugError = String(msg).slice(0, 160);
   });
-  win.webContents.on('render-process-gone', (_e, d) => { rugError = `page gone: ${d?.reason}`; });
+  w.webContents.on('render-process-gone', (_e, d) => { rugError = `page gone: ${d?.reason}`; });
+  w.on('show', statsVisibility);
+  w.on('hide', statsVisibility);
+  if (IS_MAC) w.setHiddenInMissionControl?.(true);
+  w.loadFile(path.join(__dirname, '..', 'app', 'index.html'), query ? { query } : undefined);
+  return w;
+}
+
+function createRugWindow() {
+  const d0 = rugDisplay();
+  rugOn = d0.id;
+  win = newRugWindow(d0.workArea);
   win.setIgnoreMouseEvents(true, { forward: true });
-  if (IS_MAC) win.setHiddenInMissionControl?.(true);
-  win.loadFile(path.join(__dirname, '..', 'app', 'index.html'));
-  win.on('show', statsVisibility);
-  win.on('hide', statsVisibility);
+  const w0 = win;
+  w0.webContents.once('did-finish-load', () => { w0.dcLoaded = true; w0.webContents.send('command', 'bounds', d0.workArea); syncMirrors(); });
   win.once('ready-to-show', () => {
     rugReady = true; updateRugVisibility();
     global.dcBoot?.ok?.();   // this version starts fine: an app update is kept (electron/boot.cjs)
     if (showUpdated) closeSplash(2600);
   });
-  setInterval(() => { if (!settings.onTop && win.isVisible()) pinToDesktop(); }, 15000);
+  setInterval(() => { if (!settings.onTop && win && !win.isDestroyed() && win.isVisible()) pinToDesktop(); }, 15000);
 
   // Poll the cursor and the left mouse button. Windows sometimes stops sending mouse events to a
   // transparent click-through window (after menus, overlays like the NVIDIA one, focus changes),
@@ -258,13 +357,14 @@ function updateRugVisibility() {
     fitToScreen();
     win.setIgnoreMouseEvents(true, { forward: true });
     win.showInactive();
+    showMirrors(true);
     if (settings.onTop) win.setAlwaysOnTop(true, 'floating'); else pinToDesktop();
     refreshTransparency();
     send('show');
     send('reset-input');
   } else if (!want && win.isVisible()) {
     send('hide');
-    setTimeout(() => { if (!(unlocked() && !userHidden)) win.hide(); }, 50);
+    setTimeout(() => { if (!(unlocked() && !userHidden)) { win.hide(); showMirrors(false); } }, 50);
   }
   refreshMenus();
   broadcast();
@@ -272,16 +372,18 @@ function updateRugVisibility() {
 
 // Windows sometimes shows a transparent window with an opaque gray background. Re-applying the
 // clear background and nudging the size makes DWM rebuild the surface with transparency.
-function refreshTransparency() {
+function refreshTransparency(only) {
   if (process.platform !== 'win32') return;
   const nudge = () => {
-    if (!win || win.isDestroyed() || !win.isVisible()) return;
-    win.setBackgroundColor('#00000000');
-    const b = win.getBounds();
-    win.setBounds({ ...b, height: b.height - 1 });
-    win.setBounds(b);
-    win.webContents.invalidate();
-    send('redraw');
+    for (const w of only ? [only] : [win, ...mirrors.values()]) {
+      if (!w || w.isDestroyed() || !w.isVisible()) continue;
+      w.setBackgroundColor('#00000000');
+      const b = w.getBounds();
+      w.setBounds({ ...b, height: b.height - 1 });
+      w.setBounds(b);
+      w.webContents.invalidate();
+      w.webContents.send('command', 'redraw');
+    }
   };
   [60, 400, 1200].forEach((ms) => setTimeout(nudge, ms));
 }
@@ -291,9 +393,11 @@ function fitToScreen() {
   const d = rugDisplay();
   const { x, y, width, height } = d.workArea;
   win.setBounds({ x, y, width, height });
+  send('bounds', d.workArea);
   send('layout');
   // Its screen was unplugged: the rug comes over to the main screen.
   if (rugOn !== d.id) { rugOn = d.id; setTimeout(() => send('center'), 200); }
+  syncMirrors();
   if (rugState.style === 'gorunmez') sendWallpaper();
 }
 
@@ -431,6 +535,11 @@ async function sendWallpaper(force = false) {
 function send(cmd, arg) {
   if (win && !win.isDestroyed()) win.webContents.send('command', cmd, arg);
 }
+// To the rug's window and the mirrors (the user's own picture, which they draw too).
+function sendAll(cmd, arg) {
+  send(cmd, arg);
+  for (const m of mirrors.values()) if (!m.isDestroyed() && m.dcLoaded) m.webContents.send('command', cmd, arg);
+}
 
 // ---------- rug commands (from panel, menus) ----------
 // While the Invisible rug is out, notice wallpaper changes (slideshows, the user picking a new one).
@@ -453,6 +562,7 @@ function applySetting(name, value) {
     writeJson(SETTINGS_FILE(), settings);
     if (win && !win.isDestroyed()) {
       win.setAlwaysOnTop(settings.onTop, 'floating');
+      for (const m of mirrors.values()) if (!m.isDestroyed()) m.setAlwaysOnTop(settings.onTop, 'floating');
       if (!settings.onTop) pinToDesktop();
     }
   } else if (name === 'lang') {
@@ -1151,56 +1261,24 @@ let launchSettled = false;
 app.on('activate', () => { if (launchSettled) openPanel(); });
 
 // ---------- IPC: rug window ----------
-ipcMain.on('ignore-mouse', (_e, ignore) => { if (win && !win.isDestroyed()) win.setIgnoreMouseEvents(!!ignore, { forward: true }); });
-// Where the middle of a dragged rug is (in window coordinates), while it's carried (held) and when it's let go: on
-// another screen, the window follows it there. While it's carried the move is kept light: only the window moves (in
-// step with the page, see carryMove in app/main.js); saving the screen, the desktop pinning, the transparency
-// refresh (which resizes the window, so the rug flickered) and the menus wait until the rug is let go. A carried rug
-// changes screens only once its middle is well past the edge, so it doesn't flip back and forth along the border.
-let carryTo = null, carrySettle = false;
-ipcMain.on('rug-at', (_e, x, y, held) => {
-  if (!win || win.isDestroyed() || !Number.isFinite(x) || !Number.isFinite(y)) return;
-  const b = win.getBounds(), p = { x: Math.round(b.x + x), y: Math.round(b.y + y) };
-  const cur = rugDisplay(), d = screen.getDisplayNearestPoint(p);
-  if (d.id === cur.id) { if (!held && carrySettle) settleCarry(); return; }
-  if (carryTo) return;   // a move is under way
-  if (held) {
-    const a = cur.bounds;
-    const out = Math.hypot(Math.max(a.x - p.x, 0, p.x - (a.x + a.width)), Math.max(a.y - p.y, 0, p.y - (a.y + a.height)));
-    if (out < Math.max(60, d.workArea.width * 0.04)) return;
-  }
-  carryTo = { d, held: !!held };
-  const a = d.workArea;
-  send('carry-move', { dx: b.x - a.x, dy: b.y - a.y });
-  setTimeout(() => { if (carryTo?.d === d) finishCarry(); }, 300);   // the page didn't answer: move anyway
+ipcMain.on('ignore-mouse', (e, ignore) => { if (fromRug(e)) win.setIgnoreMouseEvents(!!ignore, { forward: true }); });
+// Where the middle of the rug is (in window coordinates), while it's carried (held), when it's let go and when it has
+// come to rest. While it's carried nothing moves: the mirrors show what's past the edge of its screen. Once it's down
+// with its middle on another screen, that screen's window takes the rug over (or, with no mirror there, the window
+// moves over, keeping the rug where it is).
+ipcMain.on('rug-at', (e, x, y, held) => {
+  if (!fromRug(e) || held || swapping || !Number.isFinite(x) || !Number.isFinite(y)) return;
+  const b = win.getBounds();
+  const d = screen.getDisplayNearestPoint({ x: Math.round(b.x + x), y: Math.round(b.y + y) });
+  if (d.id === rugDisplay().id) return;
+  if (mirrors.has(d.id)) swapTo(d); else moveRugTo(d, true);
 });
-ipcMain.on('move-ready', () => { if (carryTo) finishCarry(); });
-function finishCarry() {
-  const { d, held } = carryTo;
-  carryTo = null;
-  if (!win || win.isDestroyed()) return;
-  const a = d.workArea;
-  settings.display = rugOn = d.id;
-  win.setBounds({ x: a.x, y: a.y, width: a.width, height: a.height });
-  win.setBackgroundColor('#00000000');   // keeps the window see-through on the new screen (the full refresh waits)
-  send('moved');
-  if (rugState.style === 'gorunmez') sendWallpaper(true);   // the Invisible rug shows the new screen's wallpaper
-  carrySettle = true;
-  if (!held) setTimeout(settleCarry, 300);
-}
-function settleCarry() {
-  carrySettle = false;
-  if (!win || win.isDestroyed()) return;
-  writeJson(SETTINGS_FILE(), settings);
-  if (!settings.onTop) pinToDesktop();
-  refreshTransparency();
-  refreshMenus();
-}
-ipcMain.on('show-menu', () => {
-  if (!win || !win.isVisible()) return;
+ipcMain.on('show-menu', (e) => {
+  if (!fromRug(e) || !win.isVisible()) return;
   buildMenu().popup({ callback: () => setTimeout(() => send('reset-input'), 50) });
 });
-ipcMain.on('report-state', (_e, s) => {
+ipcMain.on('report-state', (e, s) => {
+  if (!fromRug(e)) return;
   const wasInvisible = rugState.style === 'gorunmez';
   rugState = { ...rugState, style: s.style ?? rugState.style, size: s.size ?? rugState.size, weight: s.weight ?? rugState.weight };
   if (rugState.style === 'gorunmez' && !wasInvisible) sendWallpaper(true);
@@ -1209,7 +1287,7 @@ ipcMain.on('report-state', (_e, s) => {
   refreshMenus();
   broadcast();
 });
-ipcMain.on('save-state', (_e, s) => writeJson(STATE_FILE(), s));
+ipcMain.on('save-state', (e, s) => { if (fromRug(e)) writeJson(STATE_FILE(), s); });
 ipcMain.handle('load-state', () => readJson(STATE_FILE(), null));
 
 // ---------- IPC: panel ----------
@@ -1236,7 +1314,7 @@ ipcMain.handle('own-set', (e, bytes) => {
   if (b.length < 100 || b.length > 12e6 || b[0] !== 0xff || b[1] !== 0xd8) return false;   // a JPEG, as the panel makes them
   try { fs.writeFileSync(OWN_FILE(), b); } catch { return false; }
   ownThumbs = null;
-  send('own', b);
+  sendAll('own', b);
   rugCommand('style', rugState.style === 'kendih' ? 'kendih' : 'kendi');
   return true;
 });
@@ -1244,7 +1322,7 @@ ipcMain.handle('own-clear', (e) => {
   if (!panel || e.sender !== panel.webContents) return false;
   try { fs.unlinkSync(OWN_FILE()); } catch {}
   ownThumbs = null;
-  send('own', null);
+  sendAll('own', null);
   if (rugState.style === 'kendi' || rugState.style === 'kendih') rugCommand('style', 'klasik');
   refreshMenus();
   broadcast();

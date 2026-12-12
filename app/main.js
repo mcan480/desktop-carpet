@@ -3,6 +3,10 @@ import { Cloth } from './cloth.js';
 import { makeRugCanvases, STYLES, loadRugFonts, setOwnPicture } from './rugTexture.js';
 
 const api = window.halim || null; // provided by Electron preload; absent in a plain browser
+// 'mirror': this window only draws the part of the rug that lies on its screen, from positions the rug's own window
+// sends (see "the rug on more than one screen" in electron/main.cjs). It can be promoted to the rug's window.
+let role = new URLSearchParams(location.search).get('role') === 'mirror' ? 'mirror' : 'rug';
+const mirror = () => role === 'mirror';
 if (!api) {
   document.body.classList.add('preview');
   document.body.style.background =
@@ -62,21 +66,35 @@ const floor = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShadowMate
 floor.receiveShadow = true;
 scene.add(floor);
 
+// The window's place on the desktop (sent by the main process), and for a mirror the rug window's size and place.
+let myBounds = { x: 0, y: 0, width: window.innerWidth, height: window.innerHeight }, view = null;
 function layout() {
   W = window.innerWidth; H = window.innerHeight;
   renderer.setPixelRatio(pixelRatio());
   renderer.setSize(W, H);
-  camera.aspect = W / H;
-  camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(H / 2 / CAM_D));
+  // The rug window's camera; a mirror uses the same one, shifted to look at its own screen (setViewOffset), so the
+  // two halves of a rug across two screens meet, folds and all.
+  const fw = mirror() && view ? view.W : W, fh = mirror() && view ? view.H : H;
+  camera.aspect = fw / fh;
+  camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(fh / 2 / CAM_D));
   camera.position.set(0, 0, CAM_D);
   camera.lookAt(0, 0, 0);
+  // the middle of this window, in the rug window's world (0,0 for the rug window itself)
+  let cx = 0, cy = 0;
+  if (mirror() && view) {
+    const ox = myBounds.x - view.x, oy = myBounds.y - view.y;
+    camera.setViewOffset(fw, fh, ox, oy, W, H);
+    cx = ox + W / 2 - fw / 2; cy = fh / 2 - (oy + H / 2);
+  } else camera.clearViewOffset();
   camera.updateProjectionMatrix();
+  floor.position.set(cx, cy, 0);
   floor.scale.set(W * 1.2, H * 1.2, 1);
   const half = Math.max(W, H) * 0.6;
   Object.assign(sun.shadow.camera, { left: -half, right: half, top: half, bottom: -half, near: 10, far: 6000 });
   sun.shadow.camera.updateProjectionMatrix();
-  sun.position.set(-260, 420, 2000);
-  sun.target.position.set(0, 0, 0);
+  sun.position.set(cx - 260, cy + 420, 2000);
+  sun.target.position.set(cx, cy, 0);
+  sun.target.updateMatrixWorld();
 }
 layout();
 
@@ -155,7 +173,7 @@ async function setOwn(bytes) {
   if (bytes) { try { img = await createImageBitmap(new Blob([bytes])); } catch (e) { console.error('own picture', e); } }
   setOwnPicture(img);
   if (cloth && STYLES[state.style]?.own) buildRug();
-  if (!api) return;
+  if (!api || mirror()) return;
   if (!img) { api.ownThumbs(null); return; }
   setTimeout(() => {                             // after the rug is down: it shouldn't wait for the previews
     const thumbs = {};
@@ -300,7 +318,7 @@ function buildRug({ keepPose = true, saved = null } = {}) {
 
 function syncGeometry() {
   const arr = geom.attributes.position.array, p = cloth.pos;
-  const hw = W / 2, hh = H / 2;
+  const hw = (mirror() && view ? view.W : W) / 2, hh = (mirror() && view ? view.H : H) / 2;
   for (let i = 0; i < cloth.n; i++) {
     const k = i * 3;
     arr[k] = p[k] - hw;
@@ -340,6 +358,7 @@ let over = false;
 let mouse = { x: -1, y: -1 };
 
 function setOver(v, force = false) {
+  if (mirror()) return;
   if (v === over && !force) return;
   over = v;
   document.body.classList.toggle('over', v);
@@ -351,7 +370,6 @@ function setOver(v, force = false) {
 // hover, dragging and letting go all keep working from this even when those events are missing.
 let polledDown = false, pendingStart = 0, pollSeesButton = false, lastEvent = 0;
 function onCursor(p) {
-  if (carrying) return;   // the window is moving to another screen
   const moved = p.x !== mouse.x || p.y !== mouse.y;
   mouse = { x: p.x, y: p.y };
   const down = p.down, wasDown = polledDown;
@@ -382,7 +400,6 @@ function onCursor(p) {
 
 window.addEventListener('pointermove', (e) => {
   lastEvent = performance.now();
-  if (carrying) return;   // the window is moving to another screen: this event is in the old screen's coordinates
   mouse = { x: e.clientX, y: e.clientY };
   if (grab && e.buttons === 0) { endGrab(); return; } // missed a mouse-up
   if (grab) { wake(); return; }
@@ -425,32 +442,10 @@ function startGrab(mx, my) {
 // it onto another screen.
 let placeSent = 0;
 function reportPlace() {
+  if (mirror()) return;
   placeSent = performance.now();
   const { x, y } = cloth.centroid();
   api?.rugAt?.(x, y, !!grab);
-}
-
-// The window moves to the screen the rug is being carried onto. So that the rug never shows in the wrong place (the
-// window moving before the page has drawn the rug at its new coordinates), the page hides it, shifts the rug and
-// the hand by the window's offset, says it's ready, and shows it again once it has drawn it in the moved window:
-// the rug is gone for two or three frames, where before it jumped and the window flickered.
-let carrying = false, carryTimer = 0;
-function carryMove({ dx, dy }) {
-  carrying = true;
-  renderer.domElement.style.visibility = 'hidden';
-  cloth.translate(dx, dy);
-  if (grab) { grab.x += dx; grab.y += dy; }
-  mouse = { x: mouse.x + dx, y: mouse.y + dy };
-  requestAnimationFrame(() => requestAnimationFrame(() => api?.moveReady?.()));
-  clearTimeout(carryTimer);
-  carryTimer = setTimeout(carryDone, 600);   // in case the window never moves
-}
-function carryDone() {
-  clearTimeout(carryTimer);
-  requestAnimationFrame(() => {
-    layout(); syncGeometry(); renderer.render(scene, camera); wake();
-    requestAnimationFrame(() => { renderer.domElement.style.visibility = ''; carrying = false; });
-  });
 }
 
 function endGrab() {
@@ -486,7 +481,7 @@ window.addEventListener('wheel', (e) => {
 
 window.addEventListener('contextmenu', (e) => {
   e.preventDefault();
-  if (hitTest(e.clientX, e.clientY)) api?.showMenu();
+  if (!mirror() && hitTest(e.clientX, e.clientY)) api?.showMenu();
 });
 
 // Every point is a number and every thread between neighbours is about its own length.
@@ -537,6 +532,7 @@ const LOW_SPEED = 1500, LOW_MAX = 0.6;
 const SETTLE_AFTER = 800, SETTLE_KEEP = 0.6, CALM = 0.5, CALM_MS = 300, REST_BY = 3000;
 
 function wake() {
+  if (mirror()) { drawMirror(); return; }
   still = 0;
   restlessSince = performance.now();
   if (!awake) { awake = true; last = restlessSince; requestAnimationFrame(frame); }
@@ -565,6 +561,7 @@ function watchFps(interval) {
 }
 
 function frame(now) {
+  if (mirror()) { awake = false; return; }   // handed the rug over: no more physics here
   const interval = now - last;
   let elapsed = Math.min(0.05, interval / 1000);
   last = now;
@@ -599,6 +596,7 @@ function frame(now) {
   }
   syncGeometry();
   renderer.render(scene, camera);
+  postFrame();
 
   if (grab) { restlessSince = now; if (now - placeSent > 100) reportPlace(); }
   if (!grab && moved < 0.02) still++; else still = 0;
@@ -615,6 +613,7 @@ function frame(now) {
   if (still > 45) {
     awake = false;
     save();
+    reportPlace();   // at rest: on another screen, the window there takes the rug over
     return;
   }
   requestAnimationFrame(frame);
@@ -623,7 +622,7 @@ function frame(now) {
 // ---------- persistence & commands ----------
 let saveTimer = 0;
 function save() {
-  if (!api) return;
+  if (!api || mirror()) return;
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
     api.saveState({ ...state, pos: Array.from(cloth.pos, (v) => Math.round(v * 10) / 10), screen: [W, H] });
@@ -643,6 +642,7 @@ function ensureOnScreen() {
 }
 
 function command(cmd, arg) {
+  if (mirror() && !['bounds', 'ports-reset', 'promote', 'redraw', 'layout', 'own'].includes(cmd)) return;
   switch (cmd) {
     case 'style': if (STYLES[arg]) { state.style = arg; buildRug(); } break;
     case 'size': if (SIZES[arg]) { state.size = arg; buildRug(); } break;
@@ -661,11 +661,15 @@ function command(cmd, arg) {
       if (grab) { grab.x += arg.dx; grab.y += arg.dy; }
       mouse = { x: mouse.x + arg.dx, y: mouse.y + arg.dy };
       wake(); return;
-    case 'carry-move': carryMove(arg); return;
-    case 'moved': carryDone(); return;
     case 'redraw': wake(); return;
+    case 'bounds': myBounds = arg; layout(); if (cloth) syncGeometry(); wake(); return;
+    case 'ports-reset': for (const p of ports) p.close(); ports = []; if (srcPort) { srcPort.close(); srcPort = null; } return;
+    case 'demote': demote(); return;
+    case 'resume': role = 'rug'; layout(); wake(); return;
+    case 'promote': promote(arg); return;
     case 'reset-input': endGrab(); setOver(!!hitTest(mouse.x, mouse.y), true); return;
   }
+  if (mirror()) return;
   save();
   api?.reportState({ style: state.style, size: state.size, weight: state.weight });
 }
@@ -676,7 +680,97 @@ window.addEventListener('resize', () => command('layout'));
 loadRugFonts().then(() => { if (STYLES[state.style]?.fonts && cloth) buildRug(); });
 if (!api) window.__dcCommand = command; // plain-browser preview: lets a test page drive the rug
 
+// ---------- the rug on more than one screen ----------
+// The rug's window sends every drawn frame (where each point of the rug is, and its own size and place on the desktop)
+// to each mirror; a mirror draws it when any of it reaches its screen.
+let ports = [], srcPort = null, drawPending = false, mirrorEmpty = true;
+window.addEventListener('message', (e) => {
+  if (e.source !== window || e.data !== 'dc-mirror-port' || !e.ports?.[0]) return;
+  const port = e.ports[0];
+  if (mirror()) { srcPort = port; port.onmessage = (m) => onMirrorFrame(m.data); port.start(); }
+  else { ports.push(port); port.start(); postFrame(); }
+});
+function postFrame() {
+  if (mirror() || !ports.length || !cloth) return;
+  const msg = { style: state.style, size: state.size, hidden: state.hidden, pos: cloth.pos.slice(), W, H, x: myBounds.x, y: myBounds.y };
+  for (const p of ports) { try { p.postMessage(msg); } catch {} }
+}
+function onMirrorFrame(f) {
+  if (!mirror() || !f?.pos) return;
+  const rebuild = !cloth || f.style !== state.style || f.size !== state.size;
+  state.style = f.style; state.size = f.size; state.hidden = !!f.hidden;
+  const v = { W: f.W, H: f.H, x: f.x, y: f.y };
+  const moved = !view || view.W !== v.W || view.H !== v.H || view.x !== v.x || view.y !== v.y;
+  view = v;
+  if (moved) layout();
+  if (rebuild) buildRug({ keepPose: false });
+  if (cloth.pos.length !== f.pos.length) return;   // being rebuilt
+  cloth.pos.set(f.pos);
+  drawMirror();
+}
+// Draw what reaches this screen (with room for a lifted corner and the shadow); clear once when nothing does.
+function drawMirror() {
+  if (!mirror() || !cloth || !view || drawPending) return;
+  drawPending = true;
+  requestAnimationFrame(() => {
+    drawPending = false;
+    if (!cloth || !view) return;
+    const ox = myBounds.x - view.x, oy = myBounds.y - view.y, p = cloth.pos, m = 160;
+    let hit = false;
+    for (let k = 0; k < p.length && !hit; k += 3) {
+      const x = p[k] - ox, y = p[k + 1] - oy;
+      if (x > -m && x < W + m && y > -m && y < H + m) hit = true;
+    }
+    const invisible = state.style === 'gorunmez';   // the Invisible rug needs this screen's wallpaper: not drawn here
+    if ((!hit || invisible) && mirrorEmpty) return;
+    if (front) front.visible = back.visible = hit && !invisible && !state.hidden;
+    syncGeometry();
+    renderer.render(scene, camera);
+    mirrorEmpty = !hit || invisible;
+  });
+}
+// The rug moves to the mirror on the screen where it came to rest: this window hands it over and becomes a mirror.
+function demote() {
+  endGrab(); setOver(false, true);
+  document.body.classList.remove('over', 'grabbing');
+  const s = { style: state.style, size: state.size, weight: state.weight, hidden: state.hidden, pos: Array.from(cloth.pos), prev: Array.from(cloth.prev), x: myBounds.x, y: myBounds.y };
+  role = 'mirror'; awake = false; view = { W, H, x: myBounds.x, y: myBounds.y }; mirrorEmpty = false;
+  api?.handover(s);
+}
+// This mirror takes the rug over: same rug, same pose, now in this window's coordinates.
+function promote(s) {
+  role = 'rug'; view = null; mirrorEmpty = true;
+  for (const p of ports) p.close(); ports = [];
+  if (srcPort) { srcPort.close(); srcPort = null; }
+  layout();
+  if (STYLES[s.style]) state.style = s.style;
+  if (SIZES[s.size]) state.size = s.size;
+  if (WEIGHTS[s.weight]) state.weight = s.weight;
+  state.hidden = !!s.hidden;
+  const dx = s.x - myBounds.x, dy = s.y - myBounds.y;
+  const shift = (a) => Float32Array.from(a, (v, i) => v + (i % 3 === 0 ? dx : i % 3 === 1 ? dy : 0));
+  if (cloth && cloth.pos.length === s.pos.length && front) {
+    // already woven here (as a mirror): only the pose changes hands
+    cloth.pos.set(shift(s.pos));
+    cloth.prev.set(shift(s.prev));
+    cloth.setWeight(W8());
+    syncGeometry();
+  } else {
+    buildRug({ keepPose: false, saved: shift(s.pos) });
+    if (cloth.prev.length === s.prev.length) cloth.prev.set(shift(s.prev));
+  }
+  applyHidden();
+  save();
+  api?.reportState({ style: state.style, size: state.size, weight: state.weight });
+}
+
 (async () => {
+  if (mirror()) {
+    // A mirror: the user's own picture (for that rug), then it waits for the rug's window
+    try { const b = await api?.loadOwn?.(); if (b) await setOwn(b); } catch {}
+    api?.onCommand(command);
+    return;
+  }
   let saved = null;
   if (api) {
     try { saved = await api.loadState(); } catch {}
@@ -702,4 +796,4 @@ if (!api) window.__dcCommand = command; // plain-browser preview: lets a test pa
 })();
 
 // test hooks for automated preview
-window.__halim = { command, get cloth() { return cloth; }, wake };
+window.__halim = { command, get cloth() { return cloth; }, wake, get role() { return role; } };
