@@ -1,0 +1,7 @@
+version 1.31.3 patch none shell e44.7.0-k3.3.2-s1
+koffi ok
+rugVisible true
+rugDiag shown, window 0,0 1024x720 on main screen, on desktop
+gallery rugs 514 search 16
+feedback ok visible true notify 6 done no
+wallpaper {"src":"C:\\Users\\runneradmin\\AppData\\Roaming\\Microsoft\\Windows\\Themes\\TranscodedWallpaper","mode":"fill","bytes":112551,"anchor":0.5}
