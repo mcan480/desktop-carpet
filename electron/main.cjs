@@ -1152,13 +1152,50 @@ app.on('activate', () => { if (launchSettled) openPanel(); });
 
 // ---------- IPC: rug window ----------
 ipcMain.on('ignore-mouse', (_e, ignore) => { if (win && !win.isDestroyed()) win.setIgnoreMouseEvents(!!ignore, { forward: true }); });
-// Where the middle of a dragged rug is (in window coordinates): on another screen, the window follows it there.
-ipcMain.on('rug-at', (_e, x, y) => {
+// Where the middle of a dragged rug is (in window coordinates), while it's carried (held) and when it's let go: on
+// another screen, the window follows it there. While it's carried the move is kept light: only the window moves (in
+// step with the page, see carryMove in app/main.js); saving the screen, the desktop pinning, the transparency
+// refresh (which resizes the window, so the rug flickered) and the menus wait until the rug is let go. A carried rug
+// changes screens only once its middle is well past the edge, so it doesn't flip back and forth along the border.
+let carryTo = null, carrySettle = false;
+ipcMain.on('rug-at', (_e, x, y, held) => {
   if (!win || win.isDestroyed() || !Number.isFinite(x) || !Number.isFinite(y)) return;
-  const b = win.getBounds();
-  const d = screen.getDisplayNearestPoint({ x: Math.round(b.x + x), y: Math.round(b.y + y) });
-  if (d.id !== rugDisplay().id) moveRugTo(d, true);
+  const b = win.getBounds(), p = { x: Math.round(b.x + x), y: Math.round(b.y + y) };
+  const cur = rugDisplay(), d = screen.getDisplayNearestPoint(p);
+  if (d.id === cur.id) { if (!held && carrySettle) settleCarry(); return; }
+  if (carryTo) return;   // a move is under way
+  if (held) {
+    const a = cur.bounds;
+    const out = Math.hypot(Math.max(a.x - p.x, 0, p.x - (a.x + a.width)), Math.max(a.y - p.y, 0, p.y - (a.y + a.height)));
+    if (out < Math.max(60, d.workArea.width * 0.04)) return;
+  }
+  carryTo = { d, held: !!held };
+  const a = d.workArea;
+  send('carry-move', { dx: b.x - a.x, dy: b.y - a.y });
+  setTimeout(() => { if (carryTo?.d === d) finishCarry(); }, 300);   // the page didn't answer: move anyway
 });
+ipcMain.on('move-ready', () => { if (carryTo) finishCarry(); });
+function finishCarry() {
+  const { d, held } = carryTo;
+  carryTo = null;
+  if (!win || win.isDestroyed()) return;
+  const a = d.workArea;
+  settings.display = rugOn = d.id;
+  win.setBounds({ x: a.x, y: a.y, width: a.width, height: a.height });
+  win.setBackgroundColor('#00000000');   // keeps the window see-through on the new screen (the full refresh waits)
+  send('moved');
+  if (rugState.style === 'gorunmez') sendWallpaper(true);   // the Invisible rug shows the new screen's wallpaper
+  carrySettle = true;
+  if (!held) setTimeout(settleCarry, 300);
+}
+function settleCarry() {
+  carrySettle = false;
+  if (!win || win.isDestroyed()) return;
+  writeJson(SETTINGS_FILE(), settings);
+  if (!settings.onTop) pinToDesktop();
+  refreshTransparency();
+  refreshMenus();
+}
 ipcMain.on('show-menu', () => {
   if (!win || !win.isVisible()) return;
   buildMenu().popup({ callback: () => setTimeout(() => send('reset-input'), 50) });

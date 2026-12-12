@@ -351,6 +351,7 @@ function setOver(v, force = false) {
 // hover, dragging and letting go all keep working from this even when those events are missing.
 let polledDown = false, pendingStart = 0, pollSeesButton = false, lastEvent = 0;
 function onCursor(p) {
+  if (carrying) return;   // the window is moving to another screen
   const moved = p.x !== mouse.x || p.y !== mouse.y;
   mouse = { x: p.x, y: p.y };
   const down = p.down, wasDown = polledDown;
@@ -381,6 +382,7 @@ function onCursor(p) {
 
 window.addEventListener('pointermove', (e) => {
   lastEvent = performance.now();
+  if (carrying) return;   // the window is moving to another screen: this event is in the old screen's coordinates
   mouse = { x: e.clientX, y: e.clientY };
   if (grab && e.buttons === 0) { endGrab(); return; } // missed a mouse-up
   if (grab) { wake(); return; }
@@ -425,7 +427,30 @@ let placeSent = 0;
 function reportPlace() {
   placeSent = performance.now();
   const { x, y } = cloth.centroid();
-  api?.rugAt?.(x, y);
+  api?.rugAt?.(x, y, !!grab);
+}
+
+// The window moves to the screen the rug is being carried onto. So that the rug never shows in the wrong place (the
+// window moving before the page has drawn the rug at its new coordinates), the page hides it, shifts the rug and
+// the hand by the window's offset, says it's ready, and shows it again once it has drawn it in the moved window:
+// the rug is gone for two or three frames, where before it jumped and the window flickered.
+let carrying = false, carryTimer = 0;
+function carryMove({ dx, dy }) {
+  carrying = true;
+  renderer.domElement.style.visibility = 'hidden';
+  cloth.translate(dx, dy);
+  if (grab) { grab.x += dx; grab.y += dy; }
+  mouse = { x: mouse.x + dx, y: mouse.y + dy };
+  requestAnimationFrame(() => requestAnimationFrame(() => api?.moveReady?.()));
+  clearTimeout(carryTimer);
+  carryTimer = setTimeout(carryDone, 600);   // in case the window never moves
+}
+function carryDone() {
+  clearTimeout(carryTimer);
+  requestAnimationFrame(() => {
+    layout(); syncGeometry(); renderer.render(scene, camera); wake();
+    requestAnimationFrame(() => { renderer.domElement.style.visibility = ''; carrying = false; });
+  });
 }
 
 function endGrab() {
@@ -636,6 +661,8 @@ function command(cmd, arg) {
       if (grab) { grab.x += arg.dx; grab.y += arg.dy; }
       mouse = { x: mouse.x + arg.dx, y: mouse.y + arg.dy };
       wake(); return;
+    case 'carry-move': carryMove(arg); return;
+    case 'moved': carryDone(); return;
     case 'redraw': wake(); return;
     case 'reset-input': endGrab(); setOver(!!hitTest(mouse.x, mouse.y), true); return;
   }
