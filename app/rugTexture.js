@@ -539,6 +539,18 @@ export const STYLES = {
   izba:       { name: 'Ahşap İzba', russia: 'izba', hooked: true },
   kugugolu:   { name: 'Kuğu Gölü', russia: 'swanlake', hooked: true },
   rusyakart:  { name: 'Rusya’dan Selamlar', russia: 'postcard', fonts: true, hooked: true },
+  gorodets:   { name: 'Gorodets Horozları', russia: 'gorodets' },
+  dimkovo:    { name: 'Dımkovo Oyuncakları', russia: 'dymkovo' },
+  torjok:     { name: 'Torjok Altın İşi', russia: 'torzhok' },
+  ayaz:       { name: 'Pencerede Ayaz', russia: 'frost' },
+  icigi:      { name: 'Tatar Deri Nakışı', russia: 'ichigi' },
+  bogorodsk:  { name: 'Bogorodsk Ayıları', russia: 'bogorodsk' },
+  amurkaplan: { name: 'Amur Kaplanı', russia: 'amurtiger', hooked: true },
+  altay:      { name: 'Altay’da Katun', russia: 'altai', hooked: true },
+  blini:      { name: 'Blini Sofrası', russia: 'blini', hooked: true },
+  mantar:     { name: 'Mantar Toplama', russia: 'mushrooms', hooked: true },
+  transsibir: { name: 'Trans-Sibirya Treni', russia: 'transsib', hooked: true },
+  satranc:    { name: 'Parkta Satranç', russia: 'chess', hooked: true },
   // Shows whatever wallpaper is behind it, so the desktop icons underneath seem to vanish.
   gorunmez:{ name: 'Görünmez',      invisible: true },
 };
@@ -42187,6 +42199,1106 @@ const RUS_POSTCARD_SCENES = [
 // a golden autumn wood and a green meadow.
 function rusPostcard(ctx, W, H) { americaPostcard(ctx, W, H, 'RUSSIA', RUS_POSTCARD_SCENES, 24, 50, { hills: ['#d4a83a', '#6a9440'] }); }
 
+// ---- Russia, second round: twelve more rugs ----
+
+// Knot-grid kit for the second round of Russian knotted rugs: crisp shapes (sweInk), rectangles, mirrored drawing
+// and a few path helpers, all in knot units.
+function rusKnotKit(x, cols, rows) {
+  const TAU = Math.PI * 2;
+  const F = (a, b, w, h, col) => { x.fillStyle = col; x.fillRect(a, b, w, h); };
+  const ink = (col, f) => sweInk(x, col, f);
+  const frame = (o, col, w = 1) => { F(o, o, cols - 2 * o, w, col); F(o, rows - o - w, cols - 2 * o, w, col); F(o, o, w, rows - 2 * o, col); F(cols - o - w, o, w, rows - 2 * o, col); };
+  const path = (c, pts) => { c.beginPath(); pts.forEach(([a, b], i) => (i ? c.lineTo(a, b) : c.moveTo(a, b))); c.closePath(); };
+  // a smooth closed shape through the points
+  const blob = (c, pts) => {
+    const n = pts.length, mid = (i) => [(pts[i % n][0] + pts[(i + 1) % n][0]) / 2, (pts[i % n][1] + pts[(i + 1) % n][1]) / 2];
+    c.beginPath(); let m = mid(n - 1); c.moveTo(m[0], m[1]);
+    for (let i = 0; i < n; i++) { m = mid(i); c.quadraticCurveTo(pts[i][0], pts[i][1], m[0], m[1]); }
+    c.closePath();
+  };
+  // a smooth open stroke through the points
+  const curve = (c, pts) => {
+    c.beginPath(); c.moveTo(pts[0][0], pts[0][1]);
+    if (pts.length === 2) c.lineTo(pts[1][0], pts[1][1]);
+    for (let i = 1; i < pts.length - 1; i++) { const last = i === pts.length - 2, ex = last ? pts[i + 1][0] : (pts[i][0] + pts[i + 1][0]) / 2, ey = last ? pts[i + 1][1] : (pts[i][1] + pts[i + 1][1]) / 2; c.quadraticCurveTo(pts[i][0], pts[i][1], ex, ey); }
+  };
+  // run f once per transform: draw a motif and its mirror images in one ink pass
+  const each = (tfs, f) => (c) => { for (const t of tfs) { c.save(); c.transform(...t); f(c); c.restore(); } };
+  const mirrorX = (cx) => [[1, 0, 0, 1, 0, 0], [-1, 0, 0, 1, 2 * cx, 0]];
+  const mirror4 = (cx, cy) => [[1, 0, 0, 1, 0, 0], [-1, 0, 0, 1, 2 * cx, 0], [1, 0, 0, -1, 0, 2 * cy], [-1, 0, 0, -1, 2 * cx, 2 * cy]];
+  const disc = (c, a, b, r) => { c.beginPath(); c.arc(a, b, r, 0, TAU); c.fill(); };
+  const ell = (c, a, b, rx, ry, rot = 0) => { c.beginPath(); c.ellipse(a, b, rx, ry, rot, 0, TAU); c.fill(); };
+  return { TAU, F, ink, frame, path, blob, curve, each, mirrorX, mirror4, disc, ell };
+}
+
+// Drawing kit shared by the second round of Russian picture rugs: a space 100 high (and about 172 wide) that undoes
+// the squeeze of the hooking, and a few shape helpers in it. Callers wrap their drawing in ctx.save()/scale(kx, 1).
+function rusPicKit(ctx, W, H, seed) {
+  const u = H / 100, X = (v) => v * u, TAU = Math.PI * 2, rnd = rng(seed);
+  const p = H / HOOK_ROWS, kx = ((H - 2 * HOOK_EDGE * p) / H) / ((W - 2 * HOOK_EDGE * W / Math.round(W / p)) / W), VW = W / u / kx;
+  const path = (pts) => { ctx.beginPath(); pts.forEach(([a, b], i) => (i ? ctx.lineTo(X(a), X(b)) : ctx.moveTo(X(a), X(b)))); ctx.closePath(); };
+  const poly = (pts, col) => { ctx.fillStyle = col; path(pts); ctx.fill(); };
+  const rect = (a, b, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(X(a), X(b), X(w), X(h)); };
+  const disc = (a, b, r, col) => { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(X(a), X(b), X(r), 0, TAU); ctx.fill(); };
+  const ell = (a, b, rx, ry, col, rot = 0) => { ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(X(a), X(b), X(rx), X(ry), rot, 0, TAU); ctx.fill(); };
+  const line = (pts, w, col) => { ctx.strokeStyle = col; ctx.lineWidth = X(w); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath(); pts.forEach(([a, b], i) => (i ? ctx.lineTo(X(a), X(b)) : ctx.moveTo(X(a), X(b)))); ctx.stroke(); };
+  // a smooth closed shape through the points (quadratic curves through the midpoints)
+  const blob = (pts, col) => {
+    ctx.fillStyle = col; ctx.beginPath(); const n = pts.length, mid = (i) => [(pts[i % n][0] + pts[(i + 1) % n][0]) / 2, (pts[i % n][1] + pts[(i + 1) % n][1]) / 2];
+    let m = mid(n - 1); ctx.moveTo(X(m[0]), X(m[1]));
+    for (let i = 0; i < n; i++) { m = mid(i); ctx.quadraticCurveTo(X(pts[i][0]), X(pts[i][1]), X(m[0]), X(m[1])); }
+    ctx.closePath(); ctx.fill();
+  };
+  // a smooth open stroke through the points
+  const curve = (pts, w, col) => {
+    ctx.strokeStyle = col; ctx.lineWidth = X(w); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(X(pts[0][0]), X(pts[0][1]));
+    for (let i = 1; i < pts.length - 1; i++) { const mx = (pts[i][0] + pts[i + 1][0]) / 2, my = (pts[i][1] + pts[i + 1][1]) / 2; ctx.quadraticCurveTo(X(pts[i][0]), X(pts[i][1]), X(i === pts.length - 2 ? pts[i + 1][0] : mx), X(i === pts.length - 2 ? pts[i + 1][1] : my)); }
+    if (pts.length === 2) ctx.lineTo(X(pts[1][0]), X(pts[1][1]));
+    ctx.stroke();
+  };
+  const vgrad = (y0, y1, stops) => { const g = ctx.createLinearGradient(0, X(y0), 0, X(y1)); stops.forEach(([t, c]) => g.addColorStop(t, c)); return g; };
+  const ridge = (pts, floor, col) => {
+    ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(X(pts[0][0]), X(floor)); ctx.lineTo(X(pts[0][0]), X(pts[0][1]));
+    for (let k = 1; k < pts.length; k++) { const [a0, b0] = pts[k - 1], [a1, b1] = pts[k]; ctx.bezierCurveTo(X((a0 + a1) / 2), X(b0), X((a0 + a1) / 2), X(b1), X(a1), X(b1)); }
+    ctx.lineTo(X(pts[pts.length - 1][0]), X(floor)); ctx.closePath(); ctx.fill();
+  };
+  return { u, X, TAU, rnd, kx, VW, path, poly, rect, disc, ell, line, blob, curve, vgrad, ridge };
+}
+
+// Gorodets painting: two black roosters with fountain tails face each other across a bouquet of kupavka flowers on
+// a deep red board, standing on a garland; small kupavkas and leaves run round a black border. Every shape carries
+// the white "ozhivka" strokes that bring Gorodets work to life.
+function rusGorodets(ctx, W, H) {
+  const C = { black: '#17100c', red: '#9c1d18', scarlet: '#e2412a', ochre: '#e3a83c', ochre2: '#b77826', white: '#f6eee0', pink: '#ee918c', rose: '#c2414a',
+    blue: '#2d60ae', sky: '#8cb8e6', green: '#2c7438', leaf: '#62a848' };
+  weavePicture(ctx, W, H, 128, Object.values(C), (x, cols, rows) => {
+    const { TAU, F, ink, frame, blob, curve, each, mirrorX, disc, ell } = rusKnotKit(x, cols, rows);
+    const BD = 12, cx = cols / 2;
+    F(0, 0, cols, rows, C.black); F(BD, BD, cols - 2 * BD, rows - 2 * BD, C.red);
+    frame(2, C.ochre); frame(BD - 2, C.ochre);
+    // a kupavka: a round flower of scalloped petals, a darker cup over a golden heart, white strokes on each petal
+    const kupavka = (c, a, b, r, base, cup) => ({ a, b, r, base, cup });
+    const flowers = [];
+    const flower = (a, b, r, base, cup) => flowers.push([a, b, r, base, cup]);
+    const drawFlowers = () => {
+      for (const [col, part] of [[null, 'petals'], [null, 'cup'], [C.ochre, 'heart'], [C.white, 'strokes']]) {
+        const groups = new Map();
+        for (const f of flowers) { const k = part === 'petals' ? f[3] : part === 'cup' ? f[4] : col; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(f); }
+        for (const [k, fs] of groups) ink(k, (c) => {
+          for (const [a, b, r] of fs) {
+            if (part === 'petals') { c.beginPath(); for (let i = 0; i <= 180; i++) { const t = i / 180 * TAU, rr = r * (0.9 + 0.1 * Math.abs(Math.cos(t * 4.5))); c.lineTo(a + Math.cos(t) * rr, b + Math.sin(t) * rr); } c.fill(); }
+            else if (part === 'cup') { c.beginPath(); c.ellipse(a, b - r * 0.12, r * 0.62, r * 0.55, 0, 0, TAU); c.fill(); }
+            else if (part === 'heart') { c.beginPath(); c.ellipse(a, b + r * 0.24, r * 0.34, r * 0.26, 0, 0, TAU); c.fill(); }
+            else {
+              c.lineWidth = Math.max(0.9, r * 0.09);
+              for (let i = 0; i < 9; i++) { const t = (i + 0.5) / 9 * TAU; if (Math.sin(t) < -0.5 && r > 6) continue; c.beginPath(); c.moveTo(a + Math.cos(t) * r * 0.72, b + Math.sin(t) * r * 0.72); c.lineTo(a + Math.cos(t) * r * 0.9, b + Math.sin(t) * r * 0.9); c.stroke(); }
+              c.beginPath(); c.arc(a, b - r * 0.12, r * 0.5, Math.PI * 1.15, Math.PI * 1.85); c.stroke();
+            }
+          }
+        });
+      }
+      flowers.length = 0;
+    };
+    // leaves: pointed drops in pairs, a white vein stroke on each
+    const leaves = [];
+    const leaf = (a, b, len, ang, col = C.green) => leaves.push([a, b, len, ang, col]);
+    const drawLeaves = () => {
+      for (const col of [C.green, C.leaf]) ink(col, (c) => { for (const [a, b, len, ang, lc] of leaves) if (lc === col) { c.save(); c.translate(a, b); c.rotate(ang); c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(len * 0.5, -len * 0.42, len, 0); c.quadraticCurveTo(len * 0.5, len * 0.42, 0, 0); c.fill(); c.restore(); } });
+      ink(C.white, (c) => { c.lineWidth = 0.9; for (const [a, b, len, ang] of leaves) if (len > 5) { c.save(); c.translate(a, b); c.rotate(ang); c.beginPath(); c.moveTo(len * 0.2, 0); c.quadraticCurveTo(len * 0.55, -len * 0.12, len * 0.85, 0); c.stroke(); c.restore(); } });
+      leaves.length = 0;
+    };
+    // ---- the border: small kupavkas between pairs of leaves, all round
+    const bm = BD / 2;
+    const along = (len, step) => { const n = Math.max(1, Math.round(len / step)); return [n, len / n]; };
+    { const [n, d] = along(cols - 2 * bm, 22); for (let k = 0; k <= n; k++) for (const y of [bm, rows - bm]) { const a = bm + k * d; flower(a, y, 3.8, k % 2 ? C.pink : C.sky, k % 2 ? C.rose : C.blue); if (k < n) { leaf(a + d * 0.3, y, 6, -0.25, C.leaf); leaf(a + d * 0.7, y, 6, Math.PI + 0.25, C.leaf); } } }
+    { const [n, d] = along(rows - 2 * bm, 22); for (let k = 1; k < n; k++) for (const xx of [bm, cols - bm]) { const b = bm + k * d; flower(xx, b, 3.8, k % 2 ? C.pink : C.sky, k % 2 ? C.rose : C.blue); } for (let k = 0; k < n; k++) for (const xx of [bm, cols - bm]) { const b = bm + k * d; leaf(xx, b + d * 0.3, 6, Math.PI / 2 - 0.25, C.leaf); leaf(xx, b + d * 0.7, 6, -Math.PI / 2 + 0.25, C.leaf); } }
+    drawLeaves(); drawFlowers();
+    // ---- the garland along the bottom of the field: a curling stem with leaves and buds
+    const gy = rows - BD - 9;
+    ink(C.green, (c) => { c.lineWidth = 2; c.beginPath(); for (let a = BD + 4; a <= cols - BD - 4; a += 2) { const y = gy + Math.sin((a - BD) / 18) * 2.4; a === BD + 4 ? c.moveTo(a, y) : c.lineTo(a, y); } c.stroke(); });
+    for (let a = BD + 12; a < cols - BD - 8; a += 14) { const y = gy + Math.sin((a - BD) / 18) * 2.4; leaf(a, y, 9, -0.6 - (a % 28 ? 0 : 0.4)); leaf(a + 5, y, 8, 0.7); }
+    // ---- the bouquet in the middle: stems from the garland, a big kupavka, two smaller ones, buds and leaves
+    ink(C.green, (c) => { c.lineWidth = 1.8; for (const [ex, ey] of [[cx, 48], [cx - 13, 70], [cx + 13, 70], [cx - 7, 28], [cx + 7, 28]]) { c.beginPath(); c.moveTo(cx, gy); c.quadraticCurveTo(cx + (ex - cx) * 0.2, (gy + ey) / 2, ex, ey); c.stroke(); } });
+    for (const [a, b, len, ang] of [[cx, 84, 13, -2.3], [cx, 84, 13, -0.84], [cx, 92, 11, -2.7], [cx, 92, 11, -0.44], [cx - 4, 66, 10, -2.4], [cx + 4, 66, 10, -0.74], [cx - 2, 36, 8, -2.6], [cx + 2, 36, 8, -0.54]]) leaf(a, b, len, ang);
+    drawLeaves();
+    flower(cx, 48, 14, C.pink, C.rose); flower(cx - 13, 72, 8, C.sky, C.blue); flower(cx + 13, 72, 8, C.sky, C.blue);
+    flower(cx - 7, 26, 5, C.ochre, C.ochre2); flower(cx + 7, 26, 5, C.ochre, C.ochre2);
+    // and a kupavka in each upper corner of the field
+    flower(BD + 14, BD + 14, 8, C.sky, C.blue); flower(cols - BD - 14, BD + 14, 8, C.sky, C.blue);
+    leaf(BD + 22, BD + 18, 9, 0.5); leaf(BD + 16, BD + 23, 8, 1.3); leaf(cols - BD - 22, BD + 18, 9, Math.PI - 0.5); leaf(cols - BD - 16, BD + 23, 8, Math.PI - 1.3);
+    flower(cx - 44, BD + 13, 5.4, C.ochre, C.ochre2); flower(cx + 44, BD + 13, 5.4, C.ochre, C.ochre2);
+    leaf(cx - 38, BD + 16, 8, 0.4); leaf(cx - 50, BD + 16, 8, Math.PI - 0.4); leaf(cx + 38, BD + 16, 8, Math.PI - 0.4); leaf(cx + 50, BD + 16, 8, 0.4);
+    drawLeaves(); drawFlowers();
+    // ---- the roosters, the left one facing right, the right one its mirror image
+    const s = 1.05, ox = BD + 37 * s + 2, oy = gy - 25 * s;
+    const R = (f) => each(mirrorX(cx), (c) => { c.translate(ox, oy); c.scale(s, s); f(c); });
+    const tail = [
+      [[-10, -2], [-14, -26], [-26, -32], [-33, -22], [-28, -15]],
+      [[-10, -1], [-18, -20], [-30, -23], [-36, -13], [-31, -8]],
+      [[-10, 0], [-20, -12], [-32, -13], [-37, -3], [-32, 1]],
+      [[-10, 2], [-22, -4], [-32, -2], [-34, 6], [-29, 8]],
+      [[-10, 4], [-19, 5], [-26, 10], [-26, 16], [-21, 16]],
+    ];
+    const tcol = [C.sky, C.ochre, C.pink, C.blue, C.ochre];
+    for (const col of [...new Set(tcol)]) ink(col, R((c) => { c.lineWidth = 4.6; c.lineCap = 'round'; tail.forEach((p, k) => { if (tcol[k] === col) { curve(c, p); c.stroke(); } }); }));
+    ink(C.white, R((c) => { c.lineWidth = 0.9; tail.forEach((p) => { curve(c, p.slice(1).map(([a, b]) => [a + 1.2, b + 1])); c.stroke(); }); }));
+    // legs and toes
+    ink(C.ochre, R((c) => { c.lineWidth = 1.8; for (const [a0, a1] of [[-1, -2], [6, 8]]) { c.beginPath(); c.moveTo(a0, 9); c.lineTo(a1, 23); c.stroke(); c.lineWidth = 1.3; for (const d of [-3.4, 0, 3.4]) { c.beginPath(); c.moveTo(a1, 23); c.lineTo(a1 + d + 1.4, 25); c.stroke(); } c.lineWidth = 1.8; } }));
+    // body, neck and head in black
+    ink(C.black, R((c) => {
+      blob(c, [[-13, -3], [-7, -11], [5, -10], [12, -7], [15, 2], [9, 11], [-4, 13], [-12, 7]]); c.fill();
+      blob(c, [[5, -8], [9, -19], [13, -27], [20, -28], [24, -22], [20, -15], [15, -5]]); c.fill();
+    }));
+    // comb and wattle, the breast
+    ink(C.scarlet, R((c) => { disc(c, 13.4, -29, 2.6); disc(c, 17, -31, 2.8); disc(c, 20.6, -29.4, 2.4); ell(c, 22.4, -17.6, 2, 3.2); ell(c, 11.4, -2, 3.6, 6, -0.3); }));
+    // the wing: a golden fan of feathers on the body
+    ink(C.ochre, R((c) => { blob(c, [[-7, -6], [6, -7], [10, 0], [3, 8], [-8, 5]]); c.fill(); }));
+    ink(C.red, R((c) => { c.lineWidth = 1.2; for (const [r, y] of [[10, 0], [7, 3], [4, 6]]) { c.beginPath(); for (let k = 0; k < 4; k++) c.arc(-5 + k * r * 0.5 + (10 - r) * 0.3, y, r * 0.25, 0, Math.PI); c.stroke(); } }));
+    ink(C.ochre, R((c) => { c.beginPath(); c.moveTo(24, -25); c.lineTo(30, -22.4); c.lineTo(24, -20.4); c.closePath(); c.fill(); }));
+    // white life strokes on body, neck and head, and the eye
+    ink(C.white, R((c) => {
+      c.lineWidth = 0.9;
+      curve(c, [[-11, -4], [-6, -9.6], [3, -9]]); c.stroke();
+      curve(c, [[7, -10], [10, -19], [14, -25]]); c.stroke();
+      curve(c, [[-10, 8], [-3, 11.4], [6, 10]]); c.stroke();
+      disc(c, 19, -24, 1.9);
+    }));
+    ink(C.black, R((c) => disc(c, 19.4, -24, 0.9)));
+  });
+}
+
+// Dymkovo toys: four painted clay toys in a row, a turkey with a great fan of a tail, a lady in a bell skirt and a
+// tall headdress, a dappled horse and a goat with golden horns, chalk white and covered in rings, dots and
+// wavy lines, on soft blue inside a pink border of rings.
+function rusDymkovo(ctx, W, H) {
+  const C = { blue0: '#a9c9ea', blue1: '#8eb4e0', pink: '#f2b6c6', pink2: '#e48aa2', white: '#fbf8f1', red: '#d9302a', orange: '#f28c2a', yellow: '#f5ca3c',
+    blue: '#2a58b2', green: '#3a984a', black: '#1e1a1a', gold: '#d6a640' };
+  weavePicture(ctx, W, H, 128, Object.values(C), (x, cols, rows) => {
+    const { TAU, F, ink, frame, path, blob, curve, each, disc, ell } = rusKnotKit(x, cols, rows);
+    const BD = 12;
+    F(0, 0, cols, rows, C.pink); F(BD, BD, cols - 2 * BD, rows - 2 * BD, C.blue0);
+    frame(1, C.pink2); frame(BD - 1, C.pink2);
+    // the border: blue rings with a red dot, small orange dots between
+    const along = (len, step) => { const n = Math.max(1, Math.round(len / step)); return [n, len / n]; };
+    const bm = BD / 2, rings = [], dots = [];
+    { const [n, d] = along(cols - 2 * bm, 12); for (let k = 0; k <= n; k++) for (const y of [bm, rows - bm]) { rings.push([bm + k * d, y]); if (k < n) dots.push([bm + (k + 0.5) * d, y]); } }
+    { const [n, d] = along(rows - 2 * bm, 12); for (let k = 1; k < n; k++) for (const a of [bm, cols - bm]) rings.push([a, bm + k * d]); for (let k = 0; k < n; k++) for (const a of [bm, cols - bm]) dots.push([a, bm + (k + 0.5) * d]); }
+    ink(C.blue, (c) => { c.lineWidth = 1.4; for (const [a, b] of rings) { c.beginPath(); c.arc(a, b, 3, 0, TAU); c.stroke(); } });
+    ink(C.red, (c) => { for (const [a, b] of rings) disc(c, a, b, 1.1); });
+    ink(C.orange, (c) => { for (const [a, b] of dots) disc(c, a, b, 1); });
+    // a soft blue checker of faint dots over the field, and a pink floor the toys stand on
+    ink(C.blue1, (c) => { for (let b = BD + 5; b < rows - BD - 16; b += 8) for (let a = BD + 5 + ((b / 8) % 2) * 4; a < cols - BD - 3; a += 8) disc(c, a, b, 0.9); });
+    const gy = rows - BD - 12;
+    F(BD, gy, cols - 2 * BD, rows - BD - gy, C.pink);
+    ink(C.pink2, (c) => { c.lineWidth = 1.2; c.beginPath(); for (let a = BD; a <= cols - BD; a += 1) c.lineTo(a, gy + 6 + Math.sin(a / 3) * 1.6); c.stroke(); });
+    // ring-and-dot ornaments, the stuff of all Dymkovo painting
+    let T = [1, 0, 0, 1, 0, 0];
+    const inkT = (col, f) => ink(col, (c) => { c.save(); c.transform(...T); f(c); c.restore(); });
+    const at = (k, ax, ay) => { T = [k, 0, 0, k, ax * (1 - k), ay * (1 - k)]; };
+    const ringsAt = (pts, r, rc, dc, lw = 1.2) => { inkT(rc, (c) => { c.lineWidth = lw; for (const [a, b] of pts) { c.beginPath(); c.arc(a, b, r, 0, TAU); c.stroke(); } }); if (dc) inkT(dc, (c) => { for (const [a, b] of pts) disc(c, a, b, Math.max(0.8, r * 0.38)); }); };
+    const dotsAt = (pts, r, col) => inkT(col, (c) => { for (const [a, b] of pts) disc(c, a, b, r); });
+    const wave = (a0, a1, y, amp, per, col, lw = 1.2) => inkT(col, (c) => { c.lineWidth = lw; c.beginPath(); for (let a = a0; a <= a1; a += 0.5) c.lineTo(a, y + Math.sin((a - a0) / per * TAU) * amp); c.stroke(); });
+    // ---- the turkey (left): a round fan of a tail behind a small white body
+    const tx = 42, tb = gy;
+    at(0.98, tx, tb);
+    const fx = tx - 3, fy = tb - 37, fr = 24;
+    inkT(C.orange, (c) => { c.beginPath(); for (let i = 0; i <= 240; i++) { const t = i / 240 * TAU, rr = fr * (0.93 + 0.07 * Math.abs(Math.cos(t * 8))); c.lineTo(fx + Math.cos(t) * rr, fy + Math.sin(t) * rr * 0.92); } c.fill(); });
+    inkT(C.white, (c) => { c.beginPath(); c.ellipse(fx, fy, fr * 0.84, fr * 0.78, 0, 0, TAU); c.fill(); });
+    ringsAt(Array.from({ length: 16 }, (_, k) => { const t = (k + 0.5) / 16 * TAU; return [fx + Math.cos(t) * 16.4, fy + Math.sin(t) * 15.1]; }), 2.3, C.blue, C.red);
+    inkT(C.green, (c) => { c.lineWidth = 1.2; c.beginPath(); for (let i = 0; i <= 200; i++) { const t = i / 200 * TAU, rr = 11 + Math.sin(t * 16) * 0.9; c.lineTo(fx + Math.cos(t) * rr, fy + Math.sin(t) * rr * 0.92); } c.stroke(); });
+    inkT(C.red, (c) => { c.beginPath(); c.ellipse(fx, fy, 8.4, 7.7, 0, 0, TAU); c.fill(); });
+    inkT(C.yellow, (c) => { c.beginPath(); c.ellipse(fx, fy, 6, 5.5, 0, 0, TAU); c.fill(); });
+    inkT(C.blue, (c) => { c.beginPath(); c.ellipse(fx, fy, 3.6, 3.3, 0, 0, TAU); c.fill(); });
+    dotsAt(Array.from({ length: 30 }, (_, k) => { const t = (k + 0.5) / 30 * TAU; return [fx + Math.cos(t) * 21.2, fy + Math.sin(t) * 19.5]; }), 0.9, C.blue);
+    // the body and neck stand in front of the fan, edged in orange so they part from it
+    inkT(C.orange, (c) => { c.beginPath(); c.ellipse(tx, tb - 17, 12.4, 10.4, 0, 0, TAU); c.fill(); blob(c, [[tx + 3.6, tb - 22], [tx + 7.8, tb - 37], [tx + 13, tb - 42], [tx + 17.4, tb - 37], [tx + 13.4, tb - 21]]); c.fill(); });
+    inkT(C.orange, (c) => { c.lineWidth = 1.8; for (const d of [-3, 3]) { c.beginPath(); c.moveTo(tx + d, tb - 10); c.lineTo(tx + d, tb - 1); c.stroke(); } });
+    inkT(C.white, (c) => { c.beginPath(); c.ellipse(tx, tb - 17, 11, 9, 0, 0, TAU); c.fill(); blob(c, [[tx + 5, tb - 22], [tx + 9, tb - 36], [tx + 13, tb - 40], [tx + 16, tb - 36], [tx + 12, tb - 22]]); c.fill(); });
+    ringsAt([[tx - 5, tb - 18], [tx + 2, tb - 13], [tx + 3, tb - 22]], 2.2, C.red, C.blue);
+    wave(tx - 9, tx + 8, tb - 9.6, 0.9, 4, C.blue);
+    inkT(C.red, (c) => { ell(c, tx + 15.6, tb - 33, 1.8, 3.4); disc(c, tx + 13, tb - 42, 1.6); });
+    inkT(C.gold, (c) => { path(c, [[tx + 15, tb - 39], [tx + 19, tb - 38], [tx + 15, tb - 37]]); c.fill(); });
+    dotsAt([[tx + 13.4, tb - 38.4]], 0.7, C.black);
+    // ---- the lady: a bell skirt in rows of rings, puffed sleeves, a muff, a tall red headdress
+    const lx = 85, lb = gy + 2;
+    at(1, lx, lb);
+    ink(C.white, (c) => {
+      c.beginPath(); c.moveTo(lx - 7, lb - 42); c.bezierCurveTo(lx - 12, lb - 30, lx - 21, lb - 16, lx - 21, lb - 2); c.quadraticCurveTo(lx, lb + 2, lx + 21, lb - 2); c.bezierCurveTo(lx + 21, lb - 16, lx + 12, lb - 30, lx + 7, lb - 42); c.closePath(); c.fill();
+      path(c, [[lx - 7, lb - 42], [lx - 6, lb - 56], [lx + 6, lb - 56], [lx + 7, lb - 42]]); c.fill();
+    });
+    ink(C.red, (c) => { c.lineWidth = 2.2; c.beginPath(); c.moveTo(lx - 20.6, lb - 3.4); c.quadraticCurveTo(lx, lb + 0.4, lx + 20.6, lb - 3.4); c.stroke(); });
+    ringsAt([[lx - 12, lb - 10], [lx - 4, lb - 9], [lx + 4, lb - 9], [lx + 12, lb - 10], [lx - 9, lb - 21], [lx, lb - 21], [lx + 9, lb - 21], [lx - 5, lb - 32], [lx + 5, lb - 32]], 2.5, C.blue, C.orange);
+    wave(lx - 15, lx + 15, lb - 15, 0.9, 5, C.green); wave(lx - 10, lx + 10, lb - 26.4, 0.8, 4, C.green);
+    ink(C.orange, (c) => { ell(c, lx - 8.4, lb - 50, 4.4, 5.6, 0.3); ell(c, lx + 8.4, lb - 50, 4.4, 5.6, -0.3); });
+    dotsAt([[lx - 9, lb - 52], [lx - 7.6, lb - 48], [lx + 9, lb - 52], [lx + 7.6, lb - 48]], 0.9, C.red);
+    ink(C.blue, (c) => { ell(c, lx, lb - 43, 6.4, 3.4); });
+    dotsAt([[lx - 3, lb - 43], [lx, lb - 43], [lx + 3, lb - 43]], 0.8, C.white);
+    dotsAt([[lx, lb - 53.4], [lx - 2.4, lb - 50], [lx + 2.4, lb - 50]], 0.9, C.red);
+    ink(C.red, (c) => { c.beginPath(); c.moveTo(lx - 7.6, lb - 60); c.quadraticCurveTo(lx - 9, lb - 74, lx, lb - 76); c.quadraticCurveTo(lx + 9, lb - 74, lx + 7.6, lb - 60); c.closePath(); c.fill(); });
+    dotsAt([[lx - 4, lb - 70], [lx, lb - 72.4], [lx + 4, lb - 70], [lx - 5.4, lb - 65], [lx + 5.4, lb - 65]], 0.9, C.yellow);
+    ink(C.white, (c) => ell(c, lx, lb - 60.6, 4.4, 5));
+    ink(C.black, (c) => { c.beginPath(); c.ellipse(lx, lb - 63, 4.6, 2.6, 0, Math.PI, TAU); c.fill(); });
+    dotsAt([[lx - 2.4, lb - 59], [lx + 2.4, lb - 59]], 0.9, C.red);
+    // ---- the horse (right of centre, facing left): a stocky white horse dappled with rings, a red and yellow mane
+    const hx = 130, hb = gy;
+    at(1.1, hx, hb);
+    const HZ = (f) => (c) => { c.save(); c.transform(...T); c.transform(-1, 0, 0, 1, 2 * hx, 0); f(c); c.restore(); };
+    ink(C.red, HZ((c) => { c.lineWidth = 3.4; c.lineCap = 'round'; curve(c, [[hx - 15, hb - 27], [hx - 21, hb - 22], [hx - 20, hb - 12]]); c.stroke(); curve(c, [[hx + 9, hb - 34], [hx + 12, hb - 41], [hx + 15, hb - 45]]); c.stroke(); }));
+    ink(C.yellow, HZ((c) => { c.lineWidth = 1.4; curve(c, [[hx - 15.6, hb - 25], [hx - 19.4, hb - 21], [hx - 19.4, hb - 14]]); c.stroke(); }));
+    ink(C.white, HZ((c) => {
+      c.beginPath(); c.ellipse(hx, hb - 22, 16, 8, 0, 0, TAU); c.fill();
+      for (const a of [-11, -5, 6, 12]) { c.fillRect(a + hx - 2, hb - 22, 4.2, 20); }
+      blob(c, [[hx + 8, hb - 26], [hx + 12, hb - 40], [hx + 18, hb - 46], [hx + 26, hb - 40], [hx + 25, hb - 36], [hx + 19, hb - 37], [hx + 17, hb - 26]]); c.fill();
+      path(c, [[hx + 15, hb - 45], [hx + 16, hb - 50], [hx + 19, hb - 46]]); c.fill();
+    }));
+    ink(C.black, HZ((c) => { for (const a of [-11, -5, 6, 12]) c.fillRect(a + hx - 2, hb - 3, 4.2, 2.4); disc(c, hx + 19, hb - 42, 0.9); }));
+    ink(C.red, HZ((c) => { c.fillRect(hx - 7, hb - 30, 13, 9); }));
+    ink(C.yellow, HZ((c) => { c.lineWidth = 1.2; c.beginPath(); for (let a = hx - 7; a <= hx + 6; a += 0.5) c.lineTo(a, hb - 22.4 + Math.abs(Math.sin((a - hx) / 2.2)) * 1.6); c.stroke(); }));
+    ringsAt([[hx - 12, hb - 22], [hx + 10.4, hb - 20], [hx - 4, hb - 17], [2 * hx - (hx + 14), hb - 33]], 2.2, C.orange, C.blue);
+    dotsAt([[2 * hx - (hx + 22), hb - 39.6], [hx - 11, hb - 10], [hx + 11, hb - 10], [hx - 5, hb - 7], [hx + 5, hb - 7]], 0.9, C.red);
+    inkT(C.green, (c) => { c.lineWidth = 1.1; for (const a of [hx - 11, hx - 5, hx + 5, hx + 11]) { c.beginPath(); c.moveTo(a - 2, hb - 13); c.lineTo(a + 2, hb - 13); c.stroke(); } });
+    // ---- the goat (right): golden horns, a beard, white with rings and a striped side
+    const gx = 173, gb = gy;
+    at(1.1, gx, gb);
+    inkT(C.white, (c) => {
+      c.beginPath(); c.ellipse(gx, gb - 20, 12, 7.4, 0, 0, TAU); c.fill();
+      for (const a of [-9, -4, 4, 9]) c.fillRect(gx + a - 1.6, gb - 20, 3.2, 19);
+      blob(c, [[gx - 6, gb - 24], [gx - 10, gb - 34], [gx - 14, gb - 38], [gx - 20, gb - 35], [gx - 19, gb - 31], [gx - 13, gb - 30], [gx - 11, gb - 22]]); c.fill();
+      path(c, [[gx - 15, gb - 31], [gx - 17, gb - 25], [gx - 13, gb - 30]]); c.fill();
+      path(c, [[gx + 11, gb - 24], [gx + 15, gb - 29], [gx + 13, gb - 22]]); c.fill();
+    });
+    inkT(C.gold, (c) => { c.lineWidth = 2.2; c.lineCap = 'round'; for (const d of [0, 3.4]) { c.beginPath(); c.moveTo(gx - 13 + d, gb - 37); c.bezierCurveTo(gx - 10 + d, gb - 46, gx - 2 + d, gb - 46, gx - 3 + d, gb - 39); c.stroke(); } });
+    inkT(C.black, (c) => { for (const a of [-9, -4, 4, 9]) c.fillRect(gx + a - 1.6, gb - 2.6, 3.2, 2.2); disc(c, gx - 15, gb - 34, 0.8); });
+    wave(gx - 6, gx + 6, gb - 23, 0.9, 3.4, C.blue); wave(gx - 7, gx + 7, gb - 17, 0.9, 3.4, C.blue);
+    ringsAt([[gx - 8, gb - 20], [gx + 9, gb - 20], [gx - 13, gb - 28]], 2, C.red, C.orange);
+    dotsAt([[gx - 9, gb - 9], [gx - 4, gb - 9], [gx + 4, gb - 9], [gx + 9, gb - 9]], 0.9, C.green);
+    // tufts of grass between the toys
+    T = [1, 0, 0, 1, 0, 0];
+    ink(C.green, (c) => { c.lineWidth = 1; for (const a of [16, 62, 108, 155, 188]) for (const d of [-2, 0, 2]) { c.beginPath(); c.moveTo(a, gy + 1); c.lineTo(a + d, gy - 3); c.stroke(); } });
+  });
+}
+
+// Torzhok gold embroidery: raised gold work on emerald velvet, a central medallion of a gold rosette with a ruby
+// heart in a ring of pearls, four great curling acanthus scrolls round it inside a lobed gold cord, leafy sprays in
+// the corners and a border of a running gold vine between twisted cords.
+function rusTorzhok(ctx, W, H) {
+  const C = { em: '#0f5a3c', em2: '#0a432d', em3: '#17704f', gold: '#e1b24a', gold2: '#a9782a', gold3: '#f7df90', pearl: '#f3eee0', ruby: '#a51c2e' };
+  weavePicture(ctx, W, H, 128, Object.values(C), (x, cols, rows) => {
+    const { TAU, F, ink, frame, path, blob, curve, each, mirror4, disc, ell } = rusKnotKit(x, cols, rows);
+    const BD = 14, cx = cols / 2, cy = rows / 2;
+    // ---- the velvet: deep emerald with a soft sheen in long diagonal bands
+    F(0, 0, cols, rows, C.em);
+    ink(C.em3, (c) => { c.beginPath(); c.ellipse(cx, cy, 70, 46, 0, 0, TAU); c.fill(); });
+    ink(C.em, (c) => { c.beginPath(); c.ellipse(cx, cy, 64, 42, 0, 0, TAU); c.fill(); });
+    ink(C.em2, (c) => { c.fillRect(0, 0, cols, BD); c.fillRect(0, rows - BD, cols, BD); c.fillRect(0, 0, BD, rows); c.fillRect(cols - BD, 0, BD, rows); });
+    // raised gold: a dark under-edge, the gold itself, and the slant of the couched threads in light and dark
+    const gold = (shapes) => {
+      ink(C.gold2, (c) => { c.translate(0.9, 1); shapes(c); });
+      ink(C.gold, shapes);
+      for (const [col, off] of [[C.gold2, 0], [C.gold3, 1.5]]) ink(col, (c) => { shapes(c); c.globalCompositeOperation = 'source-in'; c.lineWidth = 1; c.beginPath(); for (let a = -rows + off; a < cols; a += 3) { c.moveTo(a, 0); c.lineTo(a + rows, rows); } c.stroke(); });
+    };
+    // a twisted cord: a band of gold with short slanting dark marks
+    const cordPath = (c, pts, w) => { c.lineWidth = w; c.lineJoin = 'round'; c.beginPath(); pts.forEach(([a, b], i) => (i ? c.lineTo(a, b) : c.moveTo(a, b))); c.stroke(); };
+    const cord = (pts, w = 2) => {
+      ink(C.gold, (c) => cordPath(c, pts, w));
+      ink(C.gold2, (c) => { cordPath(c, pts, w); c.globalCompositeOperation = 'source-in'; c.lineWidth = 0.9; c.beginPath(); for (let a = -rows; a < cols; a += 2.6) { c.moveTo(a, 0); c.lineTo(a + rows * 0.7, rows); } c.stroke(); });
+    };
+    const rectPts = (o) => [[o, o], [cols - o, o], [cols - o, rows - o], [o, rows - o], [o, o]];
+    // ---- the border: cords at both edges, a running vine of leaves and curls between
+    cord(rectPts(2.6), 2.2); cord(rectPts(BD - 2), 2.2);
+    const vine = (len, place) => {
+      const n = Math.max(2, Math.round(len / 18)), d = len / n, P = [];
+      for (let k = 0; k <= n * 12; k++) { const t = k / 12; P.push([t * d, Math.sin(t * Math.PI) * 2.6]); }
+      return { n, d, P, place };
+    };
+    const bm = BD / 2;
+    const runs = [[[1, 0, 0, 1, BD, bm], cols - 2 * BD], [[-1, 0, 0, -1, cols - BD, rows - bm], cols - 2 * BD], [[0, 1, -1, 0, cols - bm, BD], rows - 2 * BD], [[0, -1, 1, 0, bm, rows - BD], rows - 2 * BD]];
+    gold((c) => {
+      for (const [tf, len] of runs) {
+        c.save(); c.transform(...tf);
+        const n = Math.max(2, Math.round(len / 18)), d = len / n;
+        c.lineWidth = 1.3; c.beginPath(); for (let k = 0; k <= n * 12; k++) { const t = k / 12; c.lineTo(t * d, Math.sin(t * Math.PI) * 2.4); } c.stroke();
+        for (let k = 0; k < n; k++) {
+          const a = (k + 0.5) * d, up = k % 2 ? -1 : 1;
+          c.save(); c.translate(a, up * 2.4); c.scale(1, up);
+          c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(3, -3.4, 6.4, -1.6); c.quadraticCurveTo(3.4, 0.4, 0, 0); c.fill();
+          c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(-3, -3.4, -6.4, -1.6); c.quadraticCurveTo(-3.4, 0.4, 0, 0); c.fill();
+          c.restore();
+        }
+        c.restore();
+      }
+    });
+    ink(C.pearl, (c) => { for (const [tf, len] of runs) { c.save(); c.transform(...tf); const n = Math.max(2, Math.round(len / 18)), d = len / n; for (let k = 0; k <= n; k++) disc(c, k * d, 0, 0.9); c.restore(); } });
+    // ---- the medallion: a lobed cord, four acanthus scrolls, the rosette
+    const MX = 62, MY = 40;
+    const lobes = []; for (let i = 0; i <= 360; i++) { const t = i / 360 * TAU, r = 1 + 0.045 * Math.cos(t * 16); lobes.push([cx + Math.cos(t) * MX * r, cy + Math.sin(t) * MY * r]); }
+    cord(lobes, 2);
+    ink(C.pearl, (c) => { for (let k = 0; k < 16; k++) { const t = (k + 0.5) / 16 * TAU; disc(c, cx + Math.cos(t) * MX * 1.06, cy + Math.sin(t) * MY * 1.06, 1); } });
+    // one quarter of the scrolls, mirrored four ways: a stem sweeping out from the rosette, curling at its end, with
+    // lobed acanthus leaves along it and a spray of small leaves and pearls
+    const spiral = (c, a, b, r0, turns, dir, ang0) => { c.beginPath(); for (let i = 0; i <= 60; i++) { const t = i / 60, ang = ang0 + dir * t * turns * TAU, r = r0 * (1 - t * 0.8); c.lineTo(a + Math.cos(ang) * r, b + Math.sin(ang) * r); } c.stroke(); };
+    const acanthus = (c, a, b, len, ang, w) => {
+      c.save(); c.translate(a, b); c.rotate(ang);
+      c.beginPath(); c.moveTo(0, 0);
+      for (let k = 1; k <= 4; k++) { const t = k / 4, xx = t * len, ww = w * Math.sin(t * Math.PI) * (k % 2 ? 1 : 0.7); c.quadraticCurveTo(xx - len / 8, -ww - 0.8, xx, -ww * 0.6); }
+      c.lineTo(len, 0);
+      for (let k = 4; k >= 1; k--) { const t = (k - 0.5) / 4, xx = t * len, ww = w * 0.5 * Math.sin(t * Math.PI); c.quadraticCurveTo(xx + len / 8, ww + 0.6, xx, ww * 0.4); }
+      c.closePath(); c.fill(); c.restore();
+    };
+    const ep = (t, rx, ry) => [cx + Math.cos(t) * rx, cy - Math.sin(t) * ry];
+    const quarter = (c) => {
+      c.lineCap = 'round';
+      // the wreath round the rosette: leaves laid along an oval, each pointing on round it
+      for (const t of [0.12, 0.52, 0.92, 1.32]) { const [a, b] = ep(t, 30, 21), [a2, b2] = ep(t + 0.3, 30, 21); acanthus(c, a, b, 11, Math.atan2(b2 - b, a2 - a), 3.4); }
+      c.lineWidth = 1.3; c.beginPath(); for (let i = 0; i <= 30; i++) { const [a, b] = ep(i / 30 * Math.PI / 2, 27, 18.6); c.lineTo(a, b); } c.stroke();
+      // the outer scrolls: a stem leaving the wreath, then running round inside the cord both ways and curling in
+      c.lineWidth = 2.2;
+      const outer = []; for (let i = 0; i <= 24; i++) { const t = 0.22 + i / 24 * 1.12; outer.push(ep(t, 50, 31)); }
+      curve(c, [ep(0.78, 31, 22), ep(0.8, 42, 28), outer[11], outer[12]]); c.stroke();
+      c.beginPath(); outer.forEach(([a, b], i) => (i ? c.lineTo(a, b) : c.moveTo(a, b))); c.stroke();
+      const [e0x, e0y] = outer[0], [e1x, e1y] = outer[24];
+      spiral(c, e0x - 3.6, e0y + 1.4, 4.2, 0.85, -1, 0.3); spiral(c, e1x + 1.2, e1y + 3.6, 4, 0.85, 1, -1.6);
+      for (const [i, sg] of [[5, 1], [9, -1], [16, 1], [20, -1]]) { const [a, b] = outer[i], [a2, b2] = outer[i + 1]; const ang = Math.atan2(b2 - b, a2 - a); acanthus(c, a, b, 8.4, ang + sg * 0.6 + (sg < 0 ? Math.PI : 0), 2.8); }
+    };
+    gold((c) => each(mirror4(cx, cy), quarter)(c));
+    ink(C.pearl, each(mirror4(cx, cy), (c) => { for (const t of [0.32, 0.78, 1.24]) { const [a, b] = ep(t, 40, 26); disc(c, a, b, 1.1); } }));
+    // the rosette: a ring of round gold petals, a pale inner ring, a ruby heart in a ring of pearls
+    gold((c) => { c.beginPath(); for (let i = 0; i <= 240; i++) { const t = i / 240 * TAU, r = 13.6 * (0.84 + 0.16 * Math.abs(Math.cos(t * 5))); c.lineTo(cx + Math.cos(t) * r * 1.25, cy + Math.sin(t) * r); } c.fill(); });
+    ink(C.em2, (c) => { c.lineWidth = 0.9; for (let k = 0; k < 10; k++) { const t = (k + 0.5) / 10 * TAU; c.beginPath(); c.moveTo(cx + Math.cos(t) * 7.4 * 1.25, cy + Math.sin(t) * 7.4); c.lineTo(cx + Math.cos(t) * 11 * 1.25, cy + Math.sin(t) * 11); c.stroke(); } });
+    ink(C.gold3, (c) => ell(c, cx, cy, 8.4, 6.8));
+    ink(C.ruby, (c) => ell(c, cx, cy, 5.6, 4.4));
+    ink(C.pearl, (c) => { for (let k = 0; k < 12; k++) { const t = k / 12 * TAU; disc(c, cx + Math.cos(t) * 7.2, cy + Math.sin(t) * 5.6, 0.85); } disc(c, cx - 1.6, cy - 1.2, 1); });
+    // ---- the corners: a quarter rosette in each, with leaves and a curl
+    const corner = (c) => {
+      const a = BD + 4, b = BD + 4;
+      c.lineWidth = 1.6; c.lineCap = 'round';
+      curve(c, [[a, b], [a + 14, b + 4], [a + 26, b + 3]]); c.stroke(); spiral(c, a + 26, b + 6.4, 3.2, 0.85, 1, -1.5);
+      curve(c, [[a, b], [a + 4, b + 12], [a + 3, b + 20]]); c.stroke(); spiral(c, a + 6.2, b + 20, 3, 0.85, -1, 3.1);
+      acanthus(c, a + 10, b + 3.4, 9, -0.5, 2.8); acanthus(c, a + 3.6, b + 9, 9, 2.1, 2.8); acanthus(c, a + 2, b + 2, 10, 0.62, 3);
+    };
+    gold((c) => each(mirror4(cx, cy), corner)(c));
+    ink(C.ruby, each(mirror4(cx, cy), (c) => ell(c, BD + 4, BD + 4, 2.4, 2.2)));
+  });
+}
+
+// Frost on the window: a winter night through a two-paned window, fern frost growing over the glass from its edges
+// in feathery fronds, a pale moon in a clear patch; round it, a white carved window frame of scallops and drilled holes.
+function rusFrost(ctx, W, H) {
+  const C = { night: '#0b1838', night2: '#142a5c', night3: '#22417e', frost: '#e2f0fb', frost2: '#a9c9ec', frost3: '#6890c6', wood: '#f3f0e8', wood2: '#c9c4ba', wood3: '#8c867c', moon: '#f4f0d6' };
+  weavePicture(ctx, W, H, 140, Object.values(C), (x, cols, rows) => {
+    const { TAU, F, ink, frame, path, blob, curve, each, mirror4, disc, ell } = rusKnotKit(x, cols, rows);
+    const R = rng(4127);
+    const BD = 22, MW = 6, cx = cols / 2;
+    // ---- the glass: night, lifting to a lighter blue low down where the frost catches the light
+    // an ordered dither carries the night smoothly down into the lighter blue
+    const BAY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+    for (let b = 0; b < rows; b++) for (let a = 0; a < cols; a++) { const t = (b / rows) * 2.2 - 0.25, th = (BAY[(b & 3) * 4 + (a & 3)] + 0.5) / 16; F(a, b, 1, 1, t > 1 + th ? C.night3 : t > th ? C.night2 : C.night); }
+    // the moon, high in the right pane, with a faint ring
+    const mx = cx + 40, my = BD + 24;
+    ink(C.night2, (c) => disc(c, mx, my, 12)); ink(C.night3, (c) => disc(c, mx, my, 8.4)); ink(C.moon, (c) => disc(c, mx, my, 5.6));
+    const panes = [[BD, BD, cx - MW / 2 - BD, rows - 2 * BD], [cx + MW / 2, BD, cols - BD - cx - MW / 2, rows - 2 * BD]];
+    // ---- frost: a ragged rim along every pane edge, thick at the bottom, and fern fronds growing in from it
+    const rim = (c, [px, py, pw, ph], depthBottom, depthSide, depthTop) => {
+      c.beginPath(); c.moveTo(px, py);
+      for (let a = px; a <= px + pw; a += 2) c.lineTo(a, py + depthTop * (0.4 + R() * 0.9));
+      for (let b = py; b <= py + ph; b += 2) c.lineTo(px + pw - depthSide * (0.4 + R()) * (0.5 + (b - py) / ph), b);
+      for (let a = px + pw; a >= px; a -= 2) c.lineTo(a, py + ph - depthBottom * (0.5 + R() * 0.8) * (0.7 + 0.3 * Math.cos((a - px) / pw * TAU)));
+      for (let b = py + ph; b >= py; b -= 2) c.lineTo(px + depthSide * (0.4 + R()) * (0.5 + (b - py) / ph), b);
+      c.lineTo(px, py - 50); c.lineTo(px + pw + 50, py - 50); c.lineTo(px + pw + 50, py + ph + 50); c.lineTo(px - 50, py + ph + 50); c.lineTo(px - 50, py - 50); c.lineTo(px, py - 50); c.closePath();
+      c.fill('evenodd');
+    };
+    ink(C.frost3, (c) => { for (const p of panes) { c.save(); c.beginPath(); c.rect(p[0], p[1], p[2], p[3]); c.clip(); rim(c, p, 16, 7, 5); c.restore(); } });
+    ink(C.frost2, (c) => { for (const p of panes) { c.save(); c.beginPath(); c.rect(p[0], p[1], p[2], p[3]); c.clip(); rim(c, p, 10, 4.4, 3); c.restore(); } });
+    // fronds: a curving stem with leaflets on both sides, each leaflet a smaller frond, shrinking to the tip
+    const fronds = [];
+    const frond = (a, b, len, ang, bend, depth, out) => {
+      const n = Math.max(2, Math.round(len / (depth === 2 ? 4.6 : 3)));
+      let px = a, py = b, th = ang;
+      const stem = [[px, py]];
+      for (let k = 1; k <= n; k++) {
+        const t = k / n, step = len / n;
+        th += bend / n; px += Math.cos(th) * step; py += Math.sin(th) * step; stem.push([px, py]);
+        if (depth > 0 && k < n) {
+          const ll = len * (depth === 2 ? 0.36 : 0.4) * (1 - t) ** 0.8 + 1.2;
+          for (const sg of [-1, 1]) if (ll > 1.8) frond(px, py, ll * (sg === 1 ? 1 : 0.85), th + sg * 0.62, -sg * 0.5, ll > 8 ? depth - 1 : 0, out);
+        }
+      }
+      out.push([stem, depth]);
+    };
+    const grow = (p, list) => { for (const [a, b, len, ang, bend] of list) frond(p[0] + a * p[2], p[1] + b * p[3], len, ang, bend, 2, fronds); };
+    grow(panes[0], [[0.1, 1, 52, -1.15, 1.1], [0.5, 1, 42, -1.7, -0.9], [0.9, 1, 48, -2, -1], [0, 0.5, 32, -0.4, -1], [1, 0.3, 24, -2.7, 0.9], [0.28, 0, 26, 1.3, 0.9], [0, 0.12, 22, 0.6, 0.8], [0.72, 0, 20, 1.9, -0.8]]);
+    grow(panes[1], [[0.1, 1, 44, -1.2, 1], [0.48, 1, 50, -1.5, -1.1], [0.9, 1, 42, -1.95, 0.9], [0, 0.62, 26, -0.45, -0.9], [1, 0.46, 32, -2.65, 1], [0.2, 0, 20, 1.2, 0.8], [1, 0.12, 24, 2.5, -0.9], [0.86, 0, 18, 1.8, 0.7]]);
+    for (const p of panes) {
+      ink(C.frost2, (c) => { c.save(); c.beginPath(); c.rect(p[0], p[1], p[2], p[3]); c.clip(); c.lineCap = 'round'; for (const [st, d] of fronds) { c.lineWidth = d === 2 ? 2 : d === 1 ? 1.3 : 1; c.beginPath(); st.forEach(([a, b], i) => (i ? c.lineTo(a, b) : c.moveTo(a, b))); c.stroke(); } c.restore(); });
+      ink(C.frost, (c) => { c.save(); c.beginPath(); c.rect(p[0], p[1], p[2], p[3]); c.clip(); c.lineCap = 'round'; for (const [st, d] of fronds) { if (d === 0) continue; c.lineWidth = 1; c.beginPath(); st.forEach(([a, b], i) => (i ? c.lineTo(a, b) : c.moveTo(a, b))); c.stroke(); } c.restore(); });
+    }
+    // glints of rime on the bare glass
+    ink(C.frost3, (c) => { for (let k = 0; k < 70; k++) { const p = panes[k % 2], a = p[0] + R() * p[2], b = p[1] + R() * p[3] * 0.7; if (Math.hypot(a - mx, b - my) > 14) c.fillRect(a, b, 1, 1); } });
+    // ---- the carved frame: white boards, a scalloped lace edge hanging into the glass, drilled holes and teardrops
+    const frameShape = (c) => { c.beginPath(); c.rect(0, 0, cols, rows); c.rect(BD, BD, cx - MW / 2 - BD, rows - 2 * BD); c.rect(cx + MW / 2, BD, cols - BD - cx - MW / 2, rows - 2 * BD); c.fill('evenodd'); };
+    ink(C.wood3, (c) => { c.translate(0, 1); frameShape(c); });
+    ink(C.wood, frameShape);
+    // the scalloped lace along the inner edge of the frame: a row of half-discs with a hole in each
+    const along = (len, step) => { const n = Math.max(1, Math.round(len / step)); return [n, len / n]; };
+    const scal = [];
+    { const [n, d] = along(cols - 2 * BD, 7.4); for (let k = 0; k < n; k++) { const a = BD + (k + 0.5) * d; if (Math.abs(a - cx) > MW / 2 + 2.6) scal.push([a, BD, 0]); } }
+    { const [n, d] = along(rows - 2 * BD, 7.4); for (let k = 0; k < n; k++) { const b = BD + (k + 0.5) * d; scal.push([BD, b, 1]); scal.push([cols - BD, b, 2]); } }
+    ink(C.wood, (c) => { for (const [a, b, s] of scal) { c.beginPath(); if (s === 0) c.arc(a, b, 3.4, 0, Math.PI); else if (s === 1) c.arc(a, b, 3.4, -Math.PI / 2, Math.PI / 2); else c.arc(a, b, 3.4, Math.PI / 2, Math.PI * 1.5); c.fill(); } });
+    ink(C.night, (c) => { for (const [a, b, s] of scal) disc(c, a + (s === 1 ? 1.4 : s === 2 ? -1.4 : 0), b + (s === 0 ? 1.4 : 0), 0.8); });
+    // a pelmet of the same lace along the bottom sill is thicker: a row of drops
+    { const [n, d] = along(cols - 2 * BD, 7.4); ink(C.wood, (c) => { for (let k = 0; k < n; k++) { const a = BD + (k + 0.5) * d; if (Math.abs(a - cx) < MW / 2 + 2.6) continue; c.beginPath(); c.moveTo(a - 3, rows - BD); c.quadraticCurveTo(a, rows - BD - 6, a + 3, rows - BD); c.fill(); } }); }
+    // shading on the inner edges of the boards, and grooves along them
+    ink(C.wood2, (c) => { c.fillRect(BD - 2, BD, 2, rows - 2 * BD); c.fillRect(cx + MW / 2 - 1.4, BD, 1.4, rows - 2 * BD); c.fillRect(BD, BD - 2, cols - 2 * BD, 2); frame; });
+    ink(C.wood2, (c) => { c.lineWidth = 1; c.strokeRect(5.5, 5.5, cols - 11, rows - 11); c.strokeRect(BD - 5.5, BD - 5.5, cols - 2 * BD + 11, rows - 2 * BD + 11); });
+    // drilled holes and diamond cut-outs in the boards, all the way round, and a scalloped outer edge
+    const holes = [], dias = [];
+    { const [n, d] = along(cols - 22, 10); for (let k = 0; k <= n; k++) { const a = 11 + k * d; holes.push([a, 11]); holes.push([a, rows - 11]); if (k < n) { dias.push([a + d / 2, 11]); dias.push([a + d / 2, rows - 11]); } } }
+    { const [n, d] = along(rows - 22, 10); for (let k = 1; k < n; k++) { const b = 11 + k * d; holes.push([11, b]); holes.push([cols - 11, b]); } for (let k = 0; k < n; k++) { const b = 11 + (k + 0.5) * d; dias.push([11, b]); dias.push([cols - 11, b]); } }
+    ink(C.night, (c) => { for (const [a, b] of holes) disc(c, a, b, 1.9); for (const [a, b] of dias) path(c, [[a, b - 3], [a + 2.2, b], [a, b + 3], [a - 2.2, b]]), c.fill(); });
+    ink(C.wood3, (c) => { for (const [a, b] of holes) c.fillRect(a - 1, b + 1, 2, 0.8); });
+    const sc = []; { const [n, d] = along(cols, 7); for (let k = 0; k <= n; k++) { sc.push([k * d, 0]); sc.push([k * d, rows]); } } { const [n, d] = along(rows, 7); for (let k = 0; k <= n; k++) { sc.push([0, k * d]); sc.push([cols, k * d]); } }
+    ink(C.night, (c) => { for (const [a, b] of sc) disc(c, a, b, 2.2); });
+  });
+}
+
+// Kazan Tatar leather mosaic, as on ichigi boots: a lattice of lozenges cut from red, green and violet leather, each
+// holding a tulip or a carnation pieced from leathers of other colours, every seam sewn over in gold thread; a
+// black border of small tulips between gold seams.
+function rusIchigi(ctx, W, H) {
+  const C = { black: '#1b1414', red: '#b3232a', green: '#2e7839', violet: '#5c2b6c', blue: '#2b5ba2', yellow: '#e9b92f', orange: '#e06f29', pink: '#e98ca2',
+    cream: '#f0e1c2', gold: '#d6a43c', gold2: '#f4d781' };
+  weavePicture(ctx, W, H, 128, Object.values(C), (x, cols, rows) => {
+    const { TAU, F, ink, frame, path, blob, curve, each, disc, ell } = rusKnotKit(x, cols, rows);
+    const BD = 15, cx = cols / 2, cy = rows / 2;
+    F(0, 0, cols, rows, C.black);
+    // ---- the lattice: lozenges in staggered rows, centred on the field
+    const DW = 23, DH = 19, cells = [];
+    for (let j = -3; j <= 3; j++) for (let i = -5; i <= 5; i++) { const a = cx + i * DW + (j % 2 ? DW / 2 : 0) * 0, b = cy + j * DH; if ((i + j) % 2 === 0) cells.push([cx + i * DW, cy + j * DH, i, j]); }
+    const BG = [C.red, C.green, C.violet];
+    const clipField = (c) => { c.beginPath(); c.rect(BD, BD, cols - 2 * BD, rows - 2 * BD); c.clip(); };
+    const dia = (c, a, b, s = 1) => path(c, [[a, b - DH * s], [a + DW * s, b], [a, b + DH * s], [a - DW * s, b]]);
+    for (const [k, col] of BG.entries()) ink(col, (c) => { clipField(c); for (const [a, b, i, j] of cells) if ((((i - j) / 2 + 30 + j * 2) % 3) === k) { dia(c, a, b); c.fill(); } });
+    // the flowers: tulips on one diagonal, carnations on the other
+    const tulip = (c, part) => {
+      if (part === 'stem') { c.lineWidth = 1.6; c.beginPath(); c.moveTo(0, 13); c.lineTo(0, 1); c.stroke(); }
+      if (part === 'leaves') { blob(c, [[0, 12], [-5, 6], [-9, 2], [-6, 8]]); c.fill(); blob(c, [[0, 12], [5, 6], [9, 2], [6, 8]]); c.fill(); }
+      if (part === 'side') { blob(c, [[-1, 2], [-7, -1], [-8, -8], [-5, -12], [-3, -6]]); c.fill(); blob(c, [[1, 2], [7, -1], [8, -8], [5, -12], [3, -6]]); c.fill(); }
+      if (part === 'mid') { blob(c, [[0, 3], [-4, -3], [-3.6, -10], [0, -14], [3.6, -10], [4, -3]]); c.fill(); }
+    };
+    const carnation = (c, part) => {
+      if (part === 'stem') { c.lineWidth = 1.6; c.beginPath(); c.moveTo(0, 13); c.lineTo(0, 0); c.stroke(); }
+      if (part === 'leaves') { c.beginPath(); c.moveTo(0, 10); c.quadraticCurveTo(-6, 8, -10, 4); c.quadraticCurveTo(-5, 4, 0, 8); c.fill(); c.beginPath(); c.moveTo(0, 10); c.quadraticCurveTo(6, 8, 10, 4); c.quadraticCurveTo(5, 4, 0, 8); c.fill(); }
+      if (part === 'side') { path(c, [[-3.6, 1], [3.6, 1], [2.6, -4], [-2.6, -4]]); c.fill(); }
+      if (part === 'mid') { c.beginPath(); c.moveTo(-3, -3.4); c.lineTo(-9, -8); for (let k = 0; k <= 8; k++) { const t = k / 8, a = -9 + t * 18, y = -12 - Math.sin(t * Math.PI) * 3; c.lineTo(a, y + (k % 2 ? 2.4 : 0)); } c.lineTo(9, -8); c.lineTo(3, -3.4); c.closePath(); c.fill(); }
+    };
+    const motif = (b) => cells.filter(([, , i, j]) => ((i + j) / 2) % 2 === 0 ? b : !b);
+    const PET = { [C.red]: [C.yellow, C.blue], [C.green]: [C.pink, C.orange], [C.violet]: [C.orange, C.yellow] };
+    const bgOf = (i, j) => BG[(((i - j) / 2 + 30 + j * 2) % 3)];
+    const drawSet = (list, fn) => {
+      const at = (c, a, b, f) => { c.save(); c.translate(a, b + 0.6); c.scale(0.8, 0.8); f(c); c.restore(); };
+      // gold seams first, a knot wider than each piece, so every piece sits in a gold outline
+      ink(C.gold, (c) => { clipField(c); c.lineWidth = 2.8; c.lineJoin = 'round'; for (const [a, b] of list) at(c, a, b, (q) => { for (const part of ['leaves', 'side', 'mid']) { q.save(); fn(q, part); q.restore(); q.stroke(); } fn(q, 'stem'); q.lineWidth = 3.4; q.stroke(); }); });
+      ink(C.green, (c) => { clipField(c); for (const [a, b, i, j] of list) if (bgOf(i, j) !== C.green) at(c, a, b, (q) => { fn(q, 'leaves'); fn(q, 'stem'); q.stroke(); }); });
+      ink(C.cream, (c) => { clipField(c); for (const [a, b, i, j] of list) if (bgOf(i, j) === C.green) at(c, a, b, (q) => { fn(q, 'leaves'); fn(q, 'stem'); q.stroke(); }); });
+      for (const col of [C.yellow, C.blue, C.pink, C.orange]) {
+        ink(col, (c) => { clipField(c); for (const [a, b, i, j] of list) { const [p0, p1] = PET[bgOf(i, j)]; if (p1 === col) at(c, a, b, (q) => fn(q, 'side')); if (p0 === col) at(c, a, b, (q) => fn(q, 'mid')); } });
+      }
+    };
+    drawSet(motif(true), tulip); drawSet(motif(false), carnation);
+    // the lattice seams: gold lines along every lozenge edge, with pale stitches across them
+    const seams = (c) => { clipField(c); c.lineWidth = 1.6; for (const [a, b] of cells) { dia(c, a, b); c.stroke(); } };
+    ink(C.gold, seams);
+    ink(C.gold2, (c) => { seams(c); c.globalCompositeOperation = 'source-in'; c.lineWidth = 0.9; c.beginPath(); for (let a = -rows; a < cols + rows; a += 3) { c.moveTo(a, 0); c.lineTo(a - rows * 0.4, rows); } c.stroke(); });
+    // a small gold dot where four lozenges meet
+    ink(C.gold2, (c) => { clipField(c); for (const [a, b] of cells) { disc(c, a + DW, b, 1.3); disc(c, a, b + DH, 1.3); } });
+    // ---- the border: black leather, gold seams, a row of small tulips in turn red, yellow and blue
+    frame(2, C.gold, 1); frame(BD - 3, C.gold, 1.4); frame(BD - 1, C.gold, 1);
+    const along = (len, step) => { const n = Math.max(1, Math.round(len / step)); return [n, len / n]; };
+    const bt = [];
+    { const [n, d] = along(cols - 2 * BD, 13); for (let k = 0; k <= n; k++) { bt.push([BD + k * d, BD / 2, 0, k]); bt.push([BD + k * d, rows - BD / 2, Math.PI, k]); } }
+    { const [n, d] = along(rows - 2 * BD, 13); for (let k = 1; k < n; k++) { bt.push([BD / 2, BD + k * d, -Math.PI / 2, k]); bt.push([cols - BD / 2, BD + k * d, Math.PI / 2, k]); } }
+    const small = (c, a, b, r, f) => { c.save(); c.translate(a, b); c.rotate(r); c.scale(0.42, 0.42); f(c); c.restore(); };
+    ink(C.gold, (c) => { c.lineWidth = 4.4; for (const [a, b, r] of bt) small(c, a, b + 0, r, (q) => { q.translate(0, 0); tulip(q, 'mid'); q.stroke(); q.fill(); }); });
+    for (const [k, col] of [C.red, C.yellow, C.blue].entries()) ink(col, (c) => { for (const [a, b, r, i] of bt) if (i % 3 === k) small(c, a, b, r, (q) => tulip(q, 'mid')); });
+    ink(C.green, (c) => { for (const [a, b, r] of bt) small(c, a, b, r, (q) => { q.lineWidth = 2.6; q.beginPath(); q.moveTo(0, 3); q.lineTo(0, 9); q.stroke(); }); });
+  });
+}
+
+// Bogorodskoye carved toys: in pale lime wood on moss green, two bears on a pair of sliding slats raise their hammers
+// over an anvil, and on either side hens peck along their own boards; a chip-carved border of light and shadowed
+// triangles runs round, with a carved diamond in each corner.
+function rusBogorodsk(ctx, W, H) {
+  const C = { moss: '#4b6b2b', moss2: '#3a5622', moss3: '#62823a', wood: '#e3c58f', wood2: '#c8a268', wood3: '#9b7445', wood4: '#634427', hi: '#f4e5bd' };
+  weavePicture(ctx, W, H, 128, Object.values(C), (x, cols, rows) => {
+    const { TAU, F, ink, frame, path, blob, curve, each, mirrorX, disc, ell } = rusKnotKit(x, cols, rows);
+    const R = rng(3319);
+    const BD = 16, cx = cols / 2;
+    // ---- moss green, flecked
+    F(0, 0, cols, rows, C.moss);
+    ink(C.moss2, (c) => { for (let k = 0; k < 500; k++) c.fillRect(R() * cols, R() * rows, 1, 1); });
+    ink(C.moss3, (c) => { for (let k = 0; k < 360; k++) c.fillRect(R() * cols, R() * rows, 1, 1); });
+    // carved wood: a shadow below and right, the wood, and a lit edge above and left
+    const carve = (shapes, lit = true) => {
+      ink(C.wood4, (c) => { c.translate(1, 1); shapes(c); });
+      ink(C.wood2, shapes);
+      ink(C.wood, (c) => { c.translate(-0.8, -0.8); shapes(c); c.globalCompositeOperation = 'destination-in'; c.translate(0.8, 0.8); shapes(c); });
+      if (lit) ink(C.hi, (c) => { shapes(c); c.globalCompositeOperation = 'destination-out'; c.translate(1.1, 1.1); shapes(c); });
+    };
+    // ---- the border: a band of chip-carved triangles, a carved diamond in each corner
+    F(0, 0, cols, BD, C.wood2); F(0, rows - BD, cols, BD, C.wood2); F(0, 0, BD, rows); F(0, 0, BD, rows, C.wood2); F(cols - BD, 0, BD, rows, C.wood2);
+    frame(1, C.wood4); frame(BD - 2, C.wood4, 2);
+    const along = (len, step) => { const n = Math.max(1, Math.round(len / step)); return [n, len / n]; };
+    const chips = [];
+    const run = (len, tf) => { const [n, d] = along(len, 8); for (let k = 0; k < n; k++) chips.push([tf, k * d, d]); };
+    run(cols - 2 * BD, [1, 0, 0, 1, BD, 2]); run(cols - 2 * BD, [-1, 0, 0, -1, cols - BD, rows - 2]); run(rows - 2 * BD, [0, 1, -1, 0, cols - 2, BD]); run(rows - 2 * BD, [0, -1, 1, 0, 2, rows - BD]);
+    const tri = (c, pts) => { path(c, pts); c.fill(); };
+    // each chip: a triangle pointing in, cut as two facets (one in shade, one lit), and a smaller one pointing out between
+    ink(C.wood4, (c) => { for (const [tf, a, d] of chips) { c.save(); c.transform(...tf); tri(c, [[a + 0.6, 0.6], [a + d / 2, 0.6], [a + d / 2, BD - 5.4]]); tri(c, [[a + d / 2, BD - 4.2], [a + d - 0.4, BD - 4.2], [a + d - 0.4, 3.4]]); c.restore(); } });
+    ink(C.wood3, (c) => { for (const [tf, a, d] of chips) { c.save(); c.transform(...tf); tri(c, [[a + d / 2, 0.6], [a + d - 0.6, 0.6], [a + d / 2, BD - 5.4]]); c.restore(); } });
+    ink(C.hi, (c) => { for (const [tf, a, d] of chips) { c.save(); c.transform(...tf); tri(c, [[a + d / 2 + 0.6, BD - 4.2], [a + d - 0.4, 3.4], [a + d / 2 + 2, BD - 4.2]]); c.restore(); } });
+    for (const [a, b] of [[0, 0], [cols - BD, 0], [0, rows - BD], [cols - BD, rows - BD]]) {
+      F(a + 1, b + 1, BD - 2, BD - 2, C.wood2);
+      ink(C.wood4, (c) => { path(c, [[a + BD / 2, b + 3], [a + BD / 2, b + BD / 2], [a + 3, b + BD / 2]]); c.fill(); path(c, [[a + BD / 2, b + BD - 3], [a + BD / 2, b + BD / 2], [a + BD - 3, b + BD / 2]]); c.fill(); });
+      ink(C.wood3, (c) => { path(c, [[a + BD / 2, b + 3], [a + BD / 2, b + BD / 2], [a + BD - 3, b + BD / 2]]); c.fill(); });
+      ink(C.hi, (c) => { path(c, [[a + BD / 2, b + BD - 3], [a + BD / 2, b + BD / 2], [a + 3, b + BD / 2]]); c.fill(); });
+    }
+    // ---- the blacksmith bears: two slats, an anvil on a block, a bear each side with its hammer up
+    const gy = rows - BD - 12;
+    carve((c) => { for (const [y, h] of [[gy, 3.4], [gy + 6, 3.4]]) { c.beginPath(); c.rect(cx - 40, y, 80, h); c.fill(); } for (const a of [cx - 42, cx + 42]) disc(c, a, gy + 4.6, 3.4); });
+    carve((c) => { c.fillRect(cx - 5, gy - 13, 10, 13); path(c, [[cx - 8, gy - 13], [cx + 8, gy - 13], [cx + 5, gy - 17], [cx + 11, gy - 21], [cx + 3, gy - 21.6], [cx - 8, gy - 21.6], [cx - 6, gy - 17]]); c.fill(); });
+    ink(C.wood4, (c) => { c.fillRect(cx - 5, gy - 13.6, 10, 0.9); for (const b of [gy - 9, gy - 5]) c.fillRect(cx - 3.4, b, 6.8, 0.8); });
+    // a bear, facing right, its feet at (0,0): short legs, a round body, a big round head with ears and a snout; the
+    // hammer either swung up over its head or brought down
+    const bear = (c, up) => {
+      blob(c, [[-6, 0], [-7, -8], [-5, -14], [-1, -14], [-1, -7], [-2, 0]]); c.fill();
+      blob(c, [[1, 0], [1, -7], [2, -14], [6, -14], [7, -8], [6, 0]]); c.fill();
+      c.beginPath(); c.ellipse(0, -25, 9.4, 13, 0, 0, TAU); c.fill();
+      disc(c, 2.4, -42, 7.6); disc(c, -3, -48.4, 2.9); disc(c, 4.6, -49.4, 2.6);
+      c.beginPath(); c.ellipse(9.6, -40.4, 4, 2.9, 0.15, 0, TAU); c.fill();
+      if (up) {
+        blob(c, [[0, -33], [6, -37], [8, -47], [7, -52], [3, -52], [3, -44], [-2, -37]]); c.fill();
+        c.lineWidth = 2.2; c.beginPath(); c.moveTo(5.4, -51); c.lineTo(-3, -63); c.stroke();
+        path(c, [[-10, -60], [0, -68], [3, -65], [-7, -57]]); c.fill();
+      } else {
+        blob(c, [[2, -34], [8, -34], [14, -28], [16, -25], [13, -23], [7, -28], [0, -29]]); c.fill();
+        c.lineWidth = 2.2; c.beginPath(); c.moveTo(15, -25); c.lineTo(22, -30); c.stroke();
+        path(c, [[18, -36], [24, -36], [24, -24], [18, -24]]); c.fill();
+      }
+    };
+    const s2 = 1.16, bx = cx - 26;
+    const B1 = (f) => (c) => { c.save(); c.translate(bx, gy); c.scale(s2, s2); f(c); c.restore(); };
+    const B2 = (f) => (c) => { c.save(); c.translate(2 * cx - bx, gy); c.scale(-s2, s2); f(c); c.restore(); };
+    carve((c) => { B1((q) => bear(q, false))(c); B2((q) => bear(q, true))(c); });
+    // carved fur: short strokes over body and legs; eye and nose; the belly
+    const fur = (c) => {
+      c.lineWidth = 0.8;
+      for (const [a, b] of [[-5, -30], [-2, -21], [3, -28], [-6, -18], [4, -17], [-4, -36], [-4, -8], [3, -8], [-1, -42], [-4, -45]]) { c.beginPath(); c.moveTo(a, b); c.lineTo(a + 1.4, b + 2.4); c.stroke(); }
+      disc(c, 6.2, -43.6, 0.9); disc(c, 13, -40.8, 1.1); c.beginPath(); c.moveTo(-1, -14); c.lineTo(-1, -7); c.stroke();
+    };
+    ink(C.wood4, (c) => { B1(fur)(c); B2(fur)(c); });
+    // ---- hens: two a side on their own boards, one pecking, one looking up
+    const hen = (c, down) => {
+      blob(c, [[-8, -6], [-5, -12], [2, -12], [7, -9], [8, -4], [3, 0], [-5, 0]]); c.fill();
+      path(c, [[-6, -8], [-13, -17], [-11, -9], [-14, -12], [-9, -4]]); c.fill();
+      if (down) { blob(c, [[4, -9], [9, -7], [12, -2], [10, 0], [6, -4]]); c.fill(); disc(c, 11, -1, 2.6); path(c, [[13, 0], [15.4, 1.6], [12.4, 1.8]]); c.fill(); }
+      else { blob(c, [[3, -10], [6, -16], [9, -18], [10, -14], [7, -8]]); c.fill(); disc(c, 8.4, -17.4, 2.8); path(c, [[11, -18], [13.6, -17], [11, -16]]); c.fill(); disc(c, 7.4, -20.6, 1.3); }
+      c.fillRect(-2, -1, 1.2, 3); c.fillRect(2, -1, 1.2, 3);
+    };
+    const hs = 0.9, henRow = [[BD + 15, 1], [BD + 39, 0]];
+    carve(each(mirrorX(cx), (c) => { c.beginPath(); c.rect(BD + 2, gy + 4, 50, 3.2); c.fill(); }));
+    carve(each(mirrorX(cx), (c) => { for (const [a, dn] of henRow) { c.save(); c.translate(a, gy + 4); c.scale(hs, hs); hen(c, dn); c.restore(); } }));
+    ink(C.wood4, each(mirrorX(cx), (c) => { c.lineWidth = 0.8; for (const [a, dn] of henRow) { c.save(); c.translate(a, gy + 4); c.scale(hs, hs); for (const k of [0, 1, 2]) { c.beginPath(); c.moveTo(-4 + k * 2.6, -9); c.quadraticCurveTo(-2 + k * 2.6, -5, 0 + k * 2.6, -4); c.stroke(); } disc(c, dn ? 11.4 : 9, dn ? -2 : -18, 0.8); c.restore(); } }));
+    // sprigs of carved leaves in the upper corners of the field
+    const sprig = (c) => { c.lineWidth = 1.4; c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(12, 4, 22, 14); c.stroke(); for (const [t, sg] of [[0.25, 1], [0.45, -1], [0.65, 1], [0.85, -1]]) { const a = 22 * t, b = 14 * t * t + 4 * t; c.save(); c.translate(a, b); c.rotate(0.6 + sg * 0.8); c.beginPath(); c.ellipse(3, 0, 3.4, 1.5, 0, 0, TAU); c.fill(); c.restore(); } };
+    carve(each(mirrorX(cx), (c) => { c.translate(BD + 6, BD + 6); sprig(c); }));
+  });
+}
+
+// Amur tiger: a big tiger walking through deep snow in the taiga at sunrise, lit from behind by a low sun, dark
+// snow-laden spruces at either side and long blue shadows on pink-lit snow.
+function rusAmurTiger(ctx, W, H) {
+  const K = rusPicKit(ctx, W, H, 7301), { X, VW, rnd, poly, rect, disc, ell, line, blob, curve, vgrad, ridge } = K;
+  ctx.save(); ctx.scale(K.kx, 1);
+  const HZ = 61;
+  // ---- the sky: night blue above, through violet and rose to a hot gold band at the horizon
+  ctx.fillStyle = vgrad(0, HZ, [[0, '#2e3f7c'], [0.35, '#6a5a9c'], [0.62, '#d88a9a'], [0.85, '#f6b07a'], [1, '#ffd890']]);
+  ctx.fillRect(0, 0, X(VW), X(HZ + 2));
+  const glow = ctx.createRadialGradient(X(100), X(48), X(2), X(100), X(48), X(32)); glow.addColorStop(0, 'rgba(255,236,170,.95)'); glow.addColorStop(0.4, 'rgba(255,200,130,.45)'); glow.addColorStop(1, 'rgba(255,170,120,0)');
+  ctx.fillStyle = glow; ctx.fillRect(X(60), 0, X(80), X(HZ));
+  disc(100, 49, 5.4, '#fff4d0');
+  for (const [a, b, w] of [[40, 16, 22], [130, 12, 26], [86, 24, 16], [150, 27, 14]]) { ell(a, b + 1, w, 1.8, '#c86f8a'); ell(a - 2, b, w * 0.8, 1.4, '#f6b8a4'); }
+  // ---- the far taiga: rows of spruce spires in violet haze along the horizon
+  const spire = (a, b, h, w, col) => poly([[a - w, b], [a, b - h], [a + w, b]], col);
+  for (let k = 0; k < 44; k++) { const a = k * 4 + rnd() * 3; if (Math.abs(a - 100) > 7) spire(a, HZ + 1, 13 + rnd() * 8, 2.4 + rnd(), '#8a6a9c'); }
+  for (let k = 0; k < 34; k++) { const a = k * 5.2 + rnd() * 4; if (Math.abs(a - 100) > 9) spire(a, HZ + 2, 8 + rnd() * 7, 2.8, '#4c3a6a'); }
+  rect(0, HZ - 2, VW, 4.4, '#4c3a6a');
+  // ---- the snow: rose where the sun catches it, cold blue in the foreground
+  ctx.fillStyle = vgrad(HZ, 100, [[0, '#f6d4cc'], [0.25, '#f0dce4'], [0.6, '#d8e0f2'], [1, '#b8c8ea']]);
+  ctx.fillRect(0, X(HZ + 1.5), X(VW), X(100 - HZ));
+  // the sun's track across the snow and long tree shadows running towards us
+  for (let k = 0; k < 6; k++) ell(100, HZ + 3 + k * 2.6, 10 - k * 1.2, 0.9, 'rgba(255,236,200,.75)');
+  for (const [a, w] of [[18, 7], [44, 4], [150, 8], [166, 6], [124, 3]]) poly([[a - 1.5, HZ + 6], [a + 1.5, HZ + 6], [a + (a - 100) * 1.4 + w, 102], [a + (a - 100) * 1.4 - w, 102]], 'rgba(120,140,200,.32)');
+  // drifts
+  for (const [a, b, w] of [[24, 70, 22], [144, 72, 26], [88, 96, 40], [10, 94, 20], [164, 95, 18]]) { ell(a, b + 1.4, w, 2.6, 'rgba(140,156,210,.45)'); ell(a - 2, b, w * 0.9, 2.2, '#f4f2fa'); }
+  // ---- big spruces at both sides, heavy with snow
+  const spruce = (a, base, h, w, dark, mid, snow) => {
+    rect(a - 0.9, base - h * 0.2, 1.8, h * 0.2, '#3a2a2a');
+    const tiers = Math.max(4, Math.round(h / 7));
+    for (let k = 0; k < tiers; k++) {
+      const t = k / tiers, b = base - h * 0.12 - t * h * 0.82, ww = w * (1 - t * 0.85), hh = h * 0.26;
+      poly([[a - ww, b], [a, b - hh], [a + ww, b], [a + ww * 0.6, b + 1.2], [a - ww * 0.7, b + 1]], dark);
+      poly([[a - ww * 0.15, b - hh * 0.2], [a, b - hh], [a + ww, b], [a + ww * 0.5, b + 0.6]], mid);
+      // snow lying along the tier's upper edge
+      poly([[a - ww * 0.9, b - 0.2], [a - ww * 0.2, b - hh * 0.62], [a, b - hh * 0.8], [a + ww * 0.25, b - hh * 0.55], [a + ww * 0.95, b - 0.4], [a + ww * 0.4, b - hh * 0.18], [a - ww * 0.4, b - hh * 0.2]], snow);
+    }
+  };
+  spruce(148, 70, 34, 8, '#1c3436', '#2a4a46', '#e8e4f2');
+  spruce(40, 68, 24, 6.4, '#24403e', '#335a52', '#ece6f2');
+  spruce(136, 66, 18, 5, '#2a4644', '#3a5e56', '#f0e2ec');
+  spruce(120, 80, 42, 11, '#1a3030', '#274642', '#eae4f0');
+  spruce(104, 70, 22, 5.4, '#22403c', '#30524c', '#efe2ee');
+  spruce(14, 84, 86, 19, '#132828', '#1f3c3a', '#e6e8f4');
+  spruce(166, 88, 92, 17, '#132828', '#1f3c3a', '#e6e8f4');
+  spruce(30, 80, 44, 10, '#1a3232', '#284846', '#eae6f2');
+  // ---- the tiger, drawn on its own sheet so the stripes stay inside it
+  const T = document.createElement('canvas'); T.width = W; T.height = H;
+  const tc = T.getContext('2d'), Q = rusPicKit(tc, W, H, 1);
+  const ox = 46, oy = 49, sz = 1.1;
+  tc.save(); tc.scale(K.kx, 1); tc.translate(X(ox), X(oy)); tc.scale(sz, sz);
+  const OR = '#e2873a', OR2 = '#b9622a', OR3 = '#f4b066', WH = '#f6ece4', ST = '#24160f';
+  // tail, far legs (darker), body, head, near legs
+  Q.curve([[6, 8], [-3, 10], [-9, 19], [-10, 29], [-6, 35], [-2, 34]], 3.8, OR);
+  Q.poly([[42, 22], [49, 23], [48.6, 36], [50, 40.6], [42.6, 41], [43, 34]], OR2);
+  Q.poly([[20, 19], [27, 21], [26.4, 31], [24.4, 36], [27, 40.8], [20, 41], [20, 34]], OR2);
+  Q.blob([[3, 8], [14, 3], [30, 2.6], [44, 0.8], [53, 3.4], [57, 9], [58, 17], [55, 23.4], [46, 27.4], [30, 28.6], [18, 27.4], [8, 25], [1.4, 16]], OR);
+  Q.blob([[6, 8], [16, 10], [22, 18], [21, 25], [16, 30], [13.4, 34], [15.4, 38.6], [17, 41], [9.4, 41.2], [8.6, 36], [6.4, 30], [2.4, 22], [2, 13]], OR);
+  Q.poly([[50, 22], [57, 22.6], [58.6, 35], [61.6, 39], [61.6, 41.2], [53.4, 41.2], [53.4, 37], [50.6, 30]], OR);
+  tc.globalCompositeOperation = 'source-atop';
+  // shade the underside and the far side, catch the sun along the back
+  tc.fillStyle = Q.vgrad(14, 30, [[0, 'rgba(150,70,30,0)'], [1, 'rgba(120,50,24,.55)']]); tc.fillRect(X(-14), X(14), X(92), X(30));
+  Q.curve([[2, 10], [14, 3.4], [30, 3], [44, 1.4], [52, 3.4]], 1.6, OR3);
+  // the pale belly, inner legs and ruff
+  Q.blob([[22, 25], [36, 25.4], [47, 25], [52, 28], [44, 30.6], [26, 30], [18, 29]], '#efdcc8');
+  // stripes: tapering dark bands from the back down the flank, some forked; shorter ones on the shoulder and neck
+  const stripe = (a, b, len, w, lean, fork) => {
+    Q.poly([[a - w / 2, b], [a + w / 2, b], [a + lean * len * 0.5 + w * 0.3, b + len * 0.55], [a + lean * len + 0.2, b + len], [a + lean * len * 0.5 - w * 0.2, b + len * 0.5]], ST);
+    if (fork) Q.poly([[a + lean * len * 0.4, b + len * 0.45], [a + lean * len * 0.4 + 1.2, b + len * 0.5], [a + lean * len * 0.8 + 2.4, b + len * 0.8]], ST);
+  };
+  for (let k = 0; k < 11; k++) { const a = 6 + k * 4.2 + (rnd() - 0.5), long = k % 2 === 0; stripe(a, 1.4 + rnd(), long ? 17 + rnd() * 5 : 9 + rnd() * 5, long ? 2.2 : 1.6, -0.18 + (k > 8 ? 0.15 : 0), long && k % 4 === 0); }
+  
+  // the thigh and legs: curved bars
+  for (const [a, b, w] of [[6, 14, 9], [7, 19, 11], [9, 24, 10], [10.6, 29, 6], [11, 33, 4.6]]) Q.curve([[a, b], [a + w * 0.5, b - 1.6], [a + w, b + 0.6]], 1.5, ST);
+  for (const [a, b] of [[51.6, 27], [52.4, 31], [53.4, 35]]) Q.line([[a, b], [a + 3.6, b + 0.4]], 1.2, ST);
+  for (const [a, b] of [[43.4, 28], [43.8, 32]]) Q.line([[a, b], [a + 3.2, b + 0.4]], 1.1, ST);
+  // tail rings and a dark tip
+  for (const [a, b] of [[-1, 9.6], [-6, 13.6], [-8.8, 19.6], [-9.8, 25.4], [-8.6, 31]]) Q.disc(a, b, 1.6, ST);
+  Q.disc(-3.8, 34.6, 2.2, ST);
+  tc.globalCompositeOperation = 'source-over';
+  // the head, turned to look at us: broad, ruffed, white-cheeked
+  const hx = 62, hy = 9;
+  for (const sx of [-1, 1]) { Q.disc(hx + sx * 7.6, hy - 8.2, 3.4, ST); Q.disc(hx + sx * 7.4, hy - 7.8, 2.1, '#f2e2d0'); }
+  Q.blob([[hx - 8, hy - 9], [hx, hy - 10.6], [hx + 8, hy - 9], [hx + 11.6, hy - 2], [hx + 13, hy + 5], [hx + 9, hy + 11.4], [hx, hy + 13.4], [hx - 9, hy + 11.4], [hx - 13, hy + 5], [hx - 11.6, hy - 2]], OR);
+  Q.blob([[hx - 12.6, hy + 1], [hx - 7, hy + 3], [hx - 4, hy + 8], [hx - 5, hy + 12.4], [hx - 10.6, hy + 9.6], [hx - 13.6, hy + 5]], WH);
+  Q.blob([[hx + 12.6, hy + 1], [hx + 7, hy + 3], [hx + 4, hy + 8], [hx + 5, hy + 12.4], [hx + 10.6, hy + 9.6], [hx + 13.6, hy + 5]], WH);
+  Q.blob([[hx - 4.6, hy + 2.6], [hx, hy + 1.6], [hx + 4.6, hy + 2.6], [hx + 5.6, hy + 7.6], [hx + 3, hy + 12], [hx, hy + 13], [hx - 3, hy + 12], [hx - 5.6, hy + 7.6]], WH);
+  for (const sx of [-1, 1]) Q.ell(hx + sx * 4.4, hy - 2.6, 2.6, 1.3, WH, sx * 0.2);
+  // forehead and cheek stripes
+  Q.line([[hx, hy - 9.4], [hx, hy - 5.4]], 1.1, ST);
+  for (const sx of [-1, 1]) {
+    Q.line([[hx + sx * 2.4, hy - 9.8], [hx + sx * 1.6, hy - 5.6]], 1, ST);
+    Q.line([[hx + sx * 5.6, hy - 8.4], [hx + sx * 3.4, hy - 6.2]], 1, ST);
+    Q.curve([[hx + sx * 12.6, hy - 1], [hx + sx * 9.4, hy + 0.4], [hx + sx * 7.6, hy + 2.6]], 1.1, ST);
+    Q.curve([[hx + sx * 13.2, hy + 4.2], [hx + sx * 10.4, hy + 5], [hx + sx * 8.6, hy + 7]], 1.1, ST);
+    // eyes: amber, outlined, slanting up and out
+    Q.ell(hx + sx * 4.2, hy - 0.6, 2, 1.2, ST, sx * 0.25); Q.ell(hx + sx * 4.2, hy - 0.6, 1.2, 0.8, '#eab43a', sx * 0.25); Q.disc(hx + sx * 4.2, hy - 0.6, 0.45, ST);
+  }
+  // the nose: a pink pad on an orange bridge, the mouth below
+  Q.poly([[hx - 1.6, hy - 1], [hx + 1.6, hy - 1], [hx + 2, hy + 3], [hx - 2, hy + 3]], OR);
+  Q.poly([[hx - 2.6, hy + 3.4], [hx + 2.6, hy + 3.4], [hx, hy + 6]], '#d27c7a');
+  Q.line([[hx - 2.6, hy + 3.4], [hx + 2.6, hy + 3.4], [hx, hy + 6], [hx - 2.6, hy + 3.4]], 0.7, ST);
+  Q.line([[hx, hy + 6], [hx, hy + 7.6]], 0.7, ST); Q.curve([[hx - 3.4, hy + 8.6], [hx - 1.4, hy + 8.8], [hx, hy + 7.6], [hx + 1.4, hy + 8.8], [hx + 3.4, hy + 8.6]], 0.7, ST);
+  for (const sx of [-1, 1]) for (const dy of [7, 8.6]) Q.disc(hx + sx * 2.8, hy + dy - 0.6, 0.35, '#8a7a72');
+  tc.restore();
+  // its shadow, long and blue, thrown towards us by the sun behind it
+  const S = document.createElement('canvas'); S.width = W; S.height = H;
+  const sc = S.getContext('2d'); sc.drawImage(T, 0, 0); sc.globalCompositeOperation = 'source-in'; sc.fillStyle = '#7286c4'; sc.fillRect(0, 0, W, H);
+  const paw = X(oy + 41 * sz);
+  ctx.save(); ctx.setTransform(1, 0, 0.9, -0.28, -0.9 * paw, paw * 1.28); ctx.globalAlpha = 0.55; ctx.drawImage(S, 0, 0); ctx.restore();
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(T, 0, 0); ctx.restore();
+  // snow kicked up over the paws, and a trail of prints behind
+  for (const [a, b] of [[57.8, 41.2], [46, 41.2], [12.6, 41.4], [23.4, 41.2]]) { ell(ox + a * sz, oy + b * sz, 5, 1.7, '#f4f2fa'); ell(ox + a * sz + 1, oy + b * sz + 1, 4.4, 0.8, 'rgba(150,166,214,.5)'); }
+  for (let k = 0; k < 7; k++) { const a = ox - 10 - k * 7.6, b = oy + 45 + k * 1.1 + (k % 2) * 2.2; ell(a, b, 2.4, 0.9, 'rgba(110,126,190,.55)'); }
+  ctx.restore();
+}
+
+// Katun in the Altai: a turquoise river winding down a wide valley in autumn, golden larches on the banks, dark
+// cedar slopes, a range of snowy peaks behind, and a few horses grazing on the meadow.
+function rusAltai(ctx, W, H) {
+  const K = rusPicKit(ctx, W, H, 8417), { X, VW, rnd, poly, rect, disc, ell, line, blob, curve, vgrad, ridge } = K;
+  ctx.save(); ctx.scale(K.kx, 1);
+  // ---- sky
+  ctx.fillStyle = vgrad(0, 40, [[0, '#3f7ccc'], [0.6, '#7fb2e6'], [1, '#c6e0f4']]); ctx.fillRect(0, 0, X(VW), X(42));
+  for (const [a, b, s] of [[34, 8, 1.1], [124, 6, 0.9], [160, 13, 0.7]]) for (const [dx, dy, r] of [[-6, 1, 2.6], [-2, -1, 3.6], [3, -1.2, 3.4], [7, 0.8, 2.4]]) disc(a + dx * s, b + dy * s, r * s, '#f6fafe');
+  // ---- the snowy range: rock in blue shadow, snow fields lit from the left, sharp summits
+  const peaks = [[-6, 34], [8, 22], [18, 27], [34, 13], [46, 22], [58, 17], [70, 26], [84, 10], [98, 20], [110, 15], [124, 24], [138, 12], [152, 21], [166, 16], [180, 28]];
+  ctx.fillStyle = '#6c7ca0'; ctx.beginPath(); ctx.moveTo(X(-6), X(46)); peaks.forEach(([a, b]) => ctx.lineTo(X(a), X(b))); ctx.lineTo(X(180), X(46)); ctx.closePath(); ctx.fill();
+  for (let k = 1; k < peaks.length - 1; k++) {
+    const [a, b] = peaks[k], [a0, b0] = peaks[k - 1], [a1, b1] = peaks[k + 1];
+    if (b > 26) continue;
+    const sn = 13 - (b - 10) * 0.45;
+    poly([[a, b], [a - (a - a0) * 0.85, b + sn * 0.9], [a - (a - a0) * 0.4, b + sn * 1.2], [a - 1, b + sn * 0.7], [a + (a1 - a) * 0.2, b + sn], [a + (a1 - a) * 0.55, b + sn * 0.6], [a + (a1 - a) * 0.8, b + sn * 0.5]], '#c4d0e6');
+    poly([[a, b], [a - (a - a0) * 0.85, b + sn * 0.9], [a - (a - a0) * 0.4, b + sn * 1.2], [a - 0.6, b + sn * 0.8]], '#f6f8fc');
+    line([[a, b + 1], [a + (a1 - a) * 0.3, b + sn * 1.4]], 0.9, '#56658a');
+  }
+  // ---- cedar slopes: dark green hills with a scatter of golden larches
+  ridge([[-6, 40], [20, 34], [44, 39], [64, 33], [92, 40], [118, 35], [146, 38], [178, 33]], 60, '#2d5640');
+  ridge([[-6, 46], [26, 40], [52, 46], [80, 43], [104, 47], [132, 41], [160, 45], [178, 42]], 62, '#3a6a46');
+  // a larch: a slim spire with ragged tiers of needles, the shaded side darker
+  const larch = (a, b, h, gold, gold2) => {
+    line([[a, b], [a, b - h * 0.95]], Math.max(0.5, h * 0.05), '#5a3a26');
+    const n = Math.max(3, Math.round(h / 3.2)), L = [[a, b - h * 1.08]], R = [[a, b - h * 1.08]];
+    for (let k = 1; k <= n; k++) { const t = k / n, y = b - h * 1.08 + t * h * 0.98, w = h * 0.3 * t + 0.4; L.push([a - w, y], [a - w * 0.45, y + 0.3]); R.push([a + w, y - 0.3], [a + w * 0.45, y + 0.1]); }
+    poly(L.concat(R.slice(1).reverse()), gold); poly([[a, b - h * 1.08]].concat(R.slice(1), [[a + 0.2, b - h * 0.1]]), gold2);
+  };
+  const cedar = (a, b, h, col) => poly([[a, b - h], [a + h * 0.3, b - h * 0.1], [a + h * 0.12, b], [a - h * 0.12, b], [a - h * 0.3, b - h * 0.1]], col);
+  for (let k = 0; k < 70; k++) { const a = rnd() * VW, b = 38 + rnd() * 16; if (rnd() < 0.45) larch(a, b + 2, 3 + rnd() * 2, '#e2a832', '#b8821e'); else cedar(a, b + 2, 3.4 + rnd() * 2, rnd() < 0.5 ? '#1e4232' : '#28503a'); }
+  // ---- the valley floor: autumn meadow, golden near and paler far
+  ctx.fillStyle = vgrad(50, 100, [[0, '#a8a656'], [0.4, '#c6b452'], [1, '#d6b24a']]);
+  ctx.beginPath(); ctx.moveTo(0, X(54)); ctx.bezierCurveTo(X(40), X(50), X(120), X(53), X(VW), X(51)); ctx.lineTo(X(VW), X(100)); ctx.lineTo(0, X(100)); ctx.closePath(); ctx.fill();
+  for (let k = 0; k < 60; k++) { const b = 56 + rnd() * 42, t = (b - 56) / 42; ell(rnd() * VW, b, 3 + t * 8, 0.6 + t * 1.4, rnd() < 0.5 ? 'rgba(150,140,60,.45)' : 'rgba(226,196,90,.5)'); }
+  // ---- the river: a centre line with a width at each point, turned into banks of pale gravel and turquoise water
+  const C = [[98, 51, 1.6], [86, 55, 3], [70, 60, 5], [72, 66, 8], [100, 72, 12], [118, 79, 16], [104, 88, 22], [76, 96, 30], [60, 104, 36]];
+  const pts = []; for (let k = 0; k < C.length - 1; k++) for (let t = 0; t < 1; t += 0.1) { const [a0, b0, w0] = C[k], [a1, b1, w1] = C[k + 1], p0 = C[Math.max(0, k - 1)], p3 = C[Math.min(C.length - 1, k + 2)];
+    const cr = (q0, q1, q2, q3) => 0.5 * (2 * q1 + (-q0 + q2) * t + (2 * q0 - 5 * q1 + 4 * q2 - q3) * t * t + (-q0 + 3 * q1 - 3 * q2 + q3) * t * t * t);
+    pts.push([cr(p0[0], a0, a1, p3[0]), cr(p0[1], b0, b1, p3[1]), w0 + (w1 - w0) * t]); }
+  const band = (grow, col) => { const L = [], R = []; for (let k = 0; k < pts.length; k++) { const [a, b, w] = pts[k], [a2, b2] = pts[Math.min(pts.length - 1, k + 1)], [a1, b1] = pts[Math.max(0, k - 1)]; let dx = a2 - a1, dy = b2 - b1; const n = Math.hypot(dx, dy) || 1; dx /= n; dy /= n; const hw = w / 2 + grow * (0.3 + w * 0.06); L.push([a - dy * hw * 2.2, b + dx * hw * 0.5]); R.push([a + dy * hw * 2.2, b - dx * hw * 0.5]); } poly(L.concat(R.reverse()), col); };
+  band(1.6, '#ddd4bc'); band(0.6, '#bfb7a2'); band(0, '#2fb2b6'); band(-0.5, '#46c6c2');
+  for (let k = 0; k < pts.length; k += 3) { const [a, b, w] = pts[k]; if (w > 4) { ell(a + (rnd() - 0.5) * w, b, w * 0.4, 0.5 + w * 0.03, '#8fe2da'); ell(a + (rnd() - 0.5) * w * 1.4, b + 1.2, w * 0.3, 0.4 + w * 0.02, '#239aa6'); } }
+  // rocks along the banks
+  for (const [a, b, r] of [[56, 92, 3], [62, 97, 4], [126, 78, 2.6], [130, 84, 3.4], [44, 86, 2], [78, 64, 1.6]]) { ell(a, b, r * 1.3, r * 0.7, '#8a8478'); ell(a - r * 0.3, b - r * 0.2, r * 0.8, r * 0.4, '#b6ae9e'); }
+  // ---- golden larches on both banks, the biggest in front
+  for (const [a, b, h] of [[46, 58, 7], [52, 60, 9], [60, 57, 6], [116, 60, 8], [124, 61, 10], [132, 59, 7], [140, 62, 9], [30, 60, 8], [20, 62, 10]]) larch(a, b, h, '#eab234', '#c28a20');
+  for (const [a, b, h] of [[8, 99, 42], [21, 93, 30], [33, 97, 22], [166, 99, 42], [156, 90, 24]]) larch(a, b, h, '#f0ba3a', '#c68a1e');
+  // ---- horses grazing on the right-hand meadow
+  const horse = (a, b, s, body, dark, flip, up) => {
+    const P = (q) => q.map(([x, y]) => [a + x * s * flip, b + y * s]);
+    for (const [lx, d] of [[-3.4, -0.3], [-2.4, 0.3], [2.4, -0.3], [3.4, 0.3]]) line(P([[lx, 0], [lx + d, 3.8]]), 0.75 * s, dark);
+    blob(P([[-4.4, -2.6], [0, -3.2], [4, -2.8], [4.8, -0.6], [3.6, 0.8], [-3.6, 0.8], [-4.8, -0.8]]), body);
+    if (up) {
+      poly(P([[2.8, -2.4], [4.4, -6.4], [5.6, -7.4], [8, -5.6], [7.6, -4.8], [5.8, -5], [4.8, -1]]), body);
+      line(P([[3, -2.6], [4.4, -6.2], [5.4, -7.6]]), 0.55 * s, dark);
+    } else {
+      poly(P([[3.4, -2.8], [5.6, -1.4], [7.6, 2.6], [6.2, 3.2], [4.4, 0]]), body);
+      line(P([[3.6, -2.9], [5.6, -1.6], [6.8, 1.4]]), 0.55 * s, dark);
+    }
+    curve(P([[-4.6, -2.2], [-6, -0.6], [-5.8, 2.4]]), 0.85 * s, dark);
+  };
+  horse(124, 91, 2.2, '#8e4c26', '#3a2216', 1, false);
+  horse(140, 70, 1.4, '#f2ece2', '#8a8070', -1, true);
+  horse(152, 88, 2.1, '#4e2e1c', '#1e120c', -1, true);
+  ctx.restore();
+}
+
+// Blini table, seen from above: a stack of golden blini on a plate in the middle of an embroidered cloth, with
+// bowls of red caviar, sour cream, honey and cherry jam around it, glasses of tea in metal holders, lemon and butter.
+function rusBlini(ctx, W, H) {
+  const K = rusPicKit(ctx, W, H, 9127), { X, VW, rnd, poly, rect, disc, ell, line, blob, curve } = K;
+  ctx.save(); ctx.scale(K.kx, 1);
+  const RED = '#b8262a', CLOTH = '#f5efe1';
+  // ---- the cloth: white linen with a faint weave, an embroidered red border
+  rect(0, 0, VW, 100, CLOTH);
+  for (let a = 3; a < VW; a += 3.2) rect(a, 0, 0.35, 100, 'rgba(200,186,160,.35)');
+  for (let b = 3; b < 100; b += 3.2) rect(0, b, VW, 0.35, 'rgba(200,186,160,.35)');
+  const B0 = 3, B1 = 10.5;
+  ctx.fillStyle = RED; ctx.beginPath(); ctx.rect(X(B0), X(B0), X(VW - 2 * B0), X(100 - 2 * B0)); ctx.rect(X(B1), X(B1), X(VW - 2 * B1), X(100 - 2 * B1)); ctx.fill('evenodd');
+  rect(B1 + 1.6, B1 + 1.6, VW - 2 * B1 - 3.2, 0.7, RED); rect(B1 + 1.6, 100 - B1 - 2.3, VW - 2 * B1 - 3.2, 0.7, RED);
+  rect(B1 + 1.6, B1 + 1.6, 0.7, 100 - 2 * B1 - 3.2, RED); rect(VW - B1 - 2.3, B1 + 1.6, 0.7, 100 - 2 * B1 - 3.2, RED);
+  // motifs in the border: white rhombs with a red heart, small white dots between
+  const mid = (B0 + B1) / 2, rh = (a, b, r) => { poly([[a, b - r], [a + r * 1.1, b], [a, b + r], [a - r * 1.1, b]], CLOTH); poly([[a, b - r * 0.5], [a + r * 0.55, b], [a, b + r * 0.5], [a - r * 0.55, b]], RED); };
+  const along = (len, step) => { const n = Math.round(len / step); return [n, len / n]; };
+  { const [n, d] = along(VW - 2 * mid, 8.4); for (let k = 0; k <= n; k++) { rh(mid + k * d, mid, 2.9); rh(mid + k * d, 100 - mid, 2.9); } }
+  { const [n, d] = along(100 - 2 * mid, 8.4); for (let k = 1; k < n; k++) { rh(mid, mid + k * d, 2.9); rh(VW - mid, mid + k * d, 2.9); } }
+  const shadow = (a, b, r) => ell(a + r * 0.12, b + r * 0.16, r * 1.03, r * 1.03, 'rgba(110,80,56,.34)');
+  // ---- the plate in the middle: blini folded into quarters, fanned round a dollop of sour cream and caviar
+  const px = VW / 2, py = 50, TAU = K.TAU;
+  shadow(px, py, 26); disc(px, py, 26, '#fbfaf6'); disc(px, py, 25, '#c9a44a'); disc(px, py, 24.3, '#f8f6f0'); disc(px, py, 20.4, '#ece8de'); disc(px, py, 19.8, '#f8f6f0');
+  const N = 6;
+  for (let k = 0; k < N; k++) {
+    const am = (k / N) * TAU - 0.3, a0 = am - TAU / N * 0.4, a1 = am + TAU / N * 0.4, R = 18.4, cx0 = px + Math.cos(am) * 4, cy0 = py + Math.sin(am) * 4;
+    const wedge = () => { ctx.beginPath(); ctx.moveTo(X(cx0), X(cy0)); ctx.arc(X(cx0), X(cy0), X(R), a0, a1); ctx.closePath(); };
+    ell(cx0 + Math.cos(am) * 10 + 0.8, cy0 + Math.sin(am) * 10 + 1.2, 8.6, 8.6, 'rgba(150,120,80,.14)');
+    ctx.fillStyle = '#b46c28'; wedge(); ctx.fill();
+    ctx.save(); wedge(); ctx.clip();
+    ctx.fillStyle = k % 2 ? '#eab052' : '#f2be5e'; ctx.beginPath(); ctx.moveTo(X(cx0 + Math.cos(am) * 1.4), X(cy0 + Math.sin(am) * 1.4)); ctx.arc(X(cx0), X(cy0), X(R - 1.4), a0 + 0.08, a1 - 0.08); ctx.closePath(); ctx.fill();
+    for (let j = 0; j < 7; j++) { const t = a0 + 0.2 + rnd() * (a1 - a0 - 0.4), rr = 6 + rnd() * 10; ell(cx0 + Math.cos(t) * rr, cy0 + Math.sin(t) * rr, 0.9, 0.6, '#c47e34', t); }
+    ctx.restore();
+  }
+  disc(px, py, 7.6, '#fbf8ee'); disc(px + 0.6, py + 0.6, 6.6, '#efe9da'); disc(px - 0.4, py - 0.4, 6, '#fffdf6');
+  for (let k = 0; k < 26; k++) { const t = rnd() * TAU, rr = Math.sqrt(rnd()) * 3.6; disc(px + Math.cos(t) * rr, py - 0.6 + Math.sin(t) * rr, 0.85, rnd() < 0.5 ? '#f06a32' : '#dc4e24'); }
+  // ---- bowls around it
+  const bowl = (a, b, r, rim, inner) => { shadow(a, b, r); disc(a, b, r, rim); disc(a, b, r * 0.8, inner); };
+  // red caviar in a cut-glass bowl
+  const cx1 = 36, cy1 = 31, r1 = 12.5;
+  bowl(cx1, cy1, r1, '#dfe4ea', '#d8442a');
+  for (let k = 0; k < 18; k++) { const t = k / 18 * TAU; disc(cx1 + Math.cos(t) * r1 * 0.92, cy1 + Math.sin(t) * r1 * 0.92, 1, '#b8c2ce'); }
+  for (let k = 0; k < 130; k++) { const t = rnd() * TAU, rr = Math.sqrt(rnd()) * r1 * 0.74; disc(cx1 + Math.cos(t) * rr, cy1 + Math.sin(t) * rr, 1, rnd() < 0.5 ? '#f26c34' : '#e0522a'); }
+  for (let k = 0; k < 40; k++) { const t = rnd() * TAU, rr = Math.sqrt(rnd()) * r1 * 0.72; disc(cx1 + Math.cos(t) * rr - 0.3, cy1 + Math.sin(t) * rr - 0.3, 0.4, '#ffc89a'); }
+  // sour cream with a spoon
+  const cx2 = 36, cy2 = 69, r2 = 12.5;
+  bowl(cx2, cy2, r2, '#3d6e4c', '#fffdf6'); disc(cx2, cy2, r2 * 0.86, '#f4f2ec'); disc(cx2, cy2, r2 * 0.78, '#e8e2d4'); disc(cx2 - 0.5, cy2 - 0.5, r2 * 0.72, '#fffef8');
+  for (let k = 0; k < 12; k++) { const t = k / 12 * TAU; disc(cx2 + Math.cos(t) * r2 * 0.93, cy2 + Math.sin(t) * r2 * 0.93, 0.7, '#f2f2f2'); }
+  curve([[cx2 - 6, cy2], [cx2 - 2, cy2 - 5], [cx2 + 4, cy2 - 2], [cx2 + 1, cy2 + 3], [cx2 - 3, cy2 + 1]], 0.9, '#e2dccc');
+  line([[cx2 + 3, cy2 + 3], [cx2 + 17, cy2 + 14]], 1.4, '#9c988f'); ell(cx2 + 2, cy2 + 2, 3, 1.9, '#bcb8ae', 0.75);
+  // honey in a wooden bowl, a dipper resting across it
+  const cx3 = VW - 36, cy3 = 31, r3 = 12.5;
+  bowl(cx3, cy3, r3, '#8a542a', '#e49a2a'); disc(cx3, cy3, r3 * 0.88, '#a8693a'); disc(cx3, cy3, r3 * 0.78, '#d8861e'); disc(cx3 - 1.4, cy3 - 1.4, r3 * 0.58, '#f0b040'); ell(cx3 - 3.4, cy3 - 3.4, 2.6, 1.3, '#fbd77a', -0.6);
+  line([[cx3 - 2, cy3 + 2], [cx3 - 18, cy3 + 14]], 1.5, '#b07a44');
+  for (let k = 0; k < 4; k++) ell(cx3 + 1.6 - k * 1.3, cy3 + 0.2 + k * 1, 2.9 - k * 0.2, 1.6, k % 2 ? '#c48a4c' : '#9c6634', -0.68);
+  // cherry jam in a little glass rosette
+  const cx4 = VW - 36, cy4 = 69;
+  shadow(cx4, cy4, 12);
+  for (let k = 0; k < 12; k++) { const t = k / 12 * TAU; disc(cx4 + Math.cos(t) * 9.4, cy4 + Math.sin(t) * 9.4, 2.8, '#e6e2ee'); }
+  disc(cx4, cy4, 9.6, '#d8d2e2'); disc(cx4, cy4, 8.2, '#7a1424');
+  for (const [dx, dy] of [[-3.4, -2.4], [2.4, -3.6], [3.6, 2.4], [-2.4, 3.6], [0, 0], [-5, 1.4], [4.6, -0.6]]) { disc(cx4 + dx, cy4 + dy, 2, '#a8202e'); disc(cx4 + dx - 0.6, cy4 + dy - 0.6, 0.6, '#ee8898'); }
+  // ---- glasses of tea in metal holders, a saucer of lemon, a dish of butter
+  const tea = (a, b) => {
+    const r = 8.4;
+    shadow(a, b, r); disc(a, b, r, '#9e9a92'); disc(a, b, r * 0.9, '#cfcbc2');
+    for (let k = 0; k < 16; k++) { const t = k / 16 * TAU; disc(a + Math.cos(t) * r * 0.95, b + Math.sin(t) * r * 0.95, 0.5, '#7e7a72'); }
+    disc(a, b, r * 0.76, '#e6eaea'); disc(a, b, r * 0.68, '#8e4412'); disc(a - 0.6, b - 0.6, r * 0.52, '#b4601c');
+    disc(a + 1, b + 0.8, 2.8, '#f0c830'); disc(a + 1, b + 0.8, 2.2, '#fae68a');
+    for (let k = 0; k < 6; k++) { const t = k / 6 * TAU; line([[a + 1, b + 0.8], [a + 1 + Math.cos(t) * 2.1, b + 0.8 + Math.sin(t) * 2.1]], 0.28, '#f0c830'); }
+    poly([[a + r - 0.6, b - 2.4], [a + r + 4, b - 3], [a + r + 4, b + 3], [a + r - 0.6, b + 2.4], [a + r - 0.6, b + 1.1], [a + r + 2.6, b + 1.6], [a + r + 2.6, b - 1.6], [a + r - 0.6, b - 1.1]], '#9e9a92');
+  };
+  tea(px - 25, 16.5); tea(px + 21, 83.5);
+  const lx = px + 25, ly = 16.5;
+  shadow(lx, ly, 7.6); disc(lx, ly, 7.6, '#3d6e4c'); disc(lx, ly, 6.8, '#f8f6f0');
+  for (const [dx, dy] of [[-2.2, -1.4], [2.4, -0.8], [0, 2.6]]) { disc(lx + dx, ly + dy, 2.8, '#e8c02a'); disc(lx + dx, ly + dy, 2.2, '#f8e490'); for (let k = 0; k < 6; k++) { const t = k / 6 * TAU; line([[lx + dx, ly + dy], [lx + dx + Math.cos(t) * 2.1, ly + dy + Math.sin(t) * 2.1]], 0.28, '#e8c02a'); } }
+  const bx = px - 25, by = 83.5;
+  shadow(bx, by, 7.6); disc(bx, by, 7.6, '#3d6e4c'); disc(bx, by, 6.8, '#f8f6f0');
+  poly([[bx - 4, by - 2.8], [bx + 4, by - 2.8], [bx + 4, by + 2.8], [bx - 4, by + 2.8]], '#f4d66c'); poly([[bx - 4, by - 2.8], [bx + 4, by - 2.8], [bx + 3, by - 1.6], [bx - 3, by - 1.6]], '#fbecaa');
+  ctx.restore();
+}
+
+// Mushroom hunting: a wicker basket heaped with porcini and chanterelles on the mossy floor of a birch wood in early
+// autumn, more porcini growing beside it, and a pair of fly agarics keeping to the side.
+function rusMushrooms(ctx, W, H) {
+  const K = rusPicKit(ctx, W, H, 6611), { X, VW, rnd, poly, rect, disc, ell, line, blob, curve, vgrad } = K, TAU = K.TAU;
+  ctx.save(); ctx.scale(K.kx, 1);
+  // ---- light through the wood: pale green-gold haze, a far row of thin pale trunks
+  ctx.fillStyle = vgrad(0, 62, [[0, '#cfe0a0'], [0.5, '#e6e4a8'], [1, '#b8c886']]); ctx.fillRect(0, 0, X(VW), X(64));
+  for (let k = 0; k < 18; k++) { const a = rnd() * VW; rect(a, 8, 1 + rnd() * 0.8, 56, '#dcdcc8'); for (let j = 0; j < 4; j++) rect(a, 14 + rnd() * 44, 1.4, 0.6, '#9a9a88'); }
+  for (let k = 0; k < 40; k++) ell(rnd() * VW, 6 + rnd() * 40, 6 + rnd() * 6, 4 + rnd() * 4, rnd() < 0.5 ? 'rgba(170,190,90,.55)' : 'rgba(220,200,90,.5)');
+  // ---- the ground: moss, sloping a little, pale where the sun lands
+  ctx.fillStyle = vgrad(52, 100, [[0, '#8aa046'], [0.35, '#6a8a34'], [1, '#4a6a26']]);
+  ctx.beginPath(); ctx.moveTo(0, X(58)); ctx.bezierCurveTo(X(50), X(53), X(110), X(57), X(VW), X(54)); ctx.lineTo(X(VW), X(100)); ctx.lineTo(0, X(100)); ctx.closePath(); ctx.fill();
+  for (let k = 0; k < 90; k++) { const b = 58 + rnd() * 40; ell(rnd() * VW, b, 2 + rnd() * 5, 1 + rnd() * 1.2, ['rgba(170,186,72,.6)', 'rgba(46,76,28,.5)', 'rgba(120,150,50,.6)'][(rnd() * 3) | 0]); }
+  // ---- near birches: white bark, a grey shaded side, black marks, the foot dark and rough
+  const birch = (a, w, top) => {
+    rect(a - w / 2, top, w, 100, '#f2f0e8'); rect(a + w * 0.15, top, w * 0.35, 100, '#cfcdc4');
+    for (let y = top + 2; y < 96; y += 3 + rnd() * 4) { const ww = w * (0.3 + rnd() * 0.5), off = (rnd() - 0.5) * w * 0.5; rect(a + off - ww / 2, y, ww, 0.6 + rnd() * 0.6, '#2a2622'); }
+    poly([[a - w / 2, 100], [a - w / 2, 80], [a - w * 0.2, 84], [a + w * 0.1, 78], [a + w / 2, 82], [a + w / 2, 100]], '#3a3430');
+  };
+  birch(10, 6, -2); birch(30, 4, -2); birch(52, 2.6, 4); birch(118, 3, 2); birch(140, 5, -2); birch(162, 7, -2);
+  // ---- canopy: yellow-green leaves at the top, a few early golden ones
+  for (let k = 0; k < 70; k++) { const a = rnd() * VW, b = rnd() * 20; ell(a, b, 2.6 + rnd() * 3, 1.8 + rnd() * 2, ['#9ab83c', '#b8c84a', '#e0c440', '#7a9a30'][(rnd() * 4) | 0]); }
+  // fallen leaves and ferns on the moss
+  for (let k = 0; k < 70; k++) { const a = rnd() * VW, b = 60 + rnd() * 38; ell(a, b, 1.3 + rnd() * 0.6, 0.8, rnd() < 0.7 ? '#e8c43a' : '#d88a2a', rnd() * 3); }
+  const fern = (a, b, len, ang, col) => {
+    const ex = a + Math.cos(ang) * len, ey = b + Math.sin(ang) * len; line([[a, b], [ex, ey]], 0.6, col);
+    for (let k = 1; k < 10; k++) { const t = k / 10, x0 = a + (ex - a) * t, y0 = b + (ey - b) * t, l = len * 0.3 * (1 - t * 0.8); for (const sg of [-1, 1]) line([[x0, y0], [x0 + Math.cos(ang + sg * 1.1) * l, y0 + Math.sin(ang + sg * 1.1) * l]], 0.7, col); }
+  };
+  for (const [a, b, l, ang] of [[4, 100, 22, -1.2], [8, 100, 18, -0.7], [0, 92, 16, -0.4], [168, 100, 22, -2], [164, 100, 18, -2.5], [172, 90, 14, -2.8], [150, 100, 14, -1.9]]) fern(a, b, l, ang, '#2e5a22');
+  // ---- fly agarics, off to the side
+  const agaric = (a, b, s) => { rect(a - 1 * s, b - 7 * s, 2 * s, 7 * s, '#f4f0e4'); ell(a, b - 4.4 * s, 1.8 * s, 0.6 * s, '#e8e0cc'); blob([[a - 5 * s, b - 7 * s], [a, b - 11 * s], [a + 5 * s, b - 7 * s], [a + 3 * s, b - 6.2 * s], [a - 3 * s, b - 6.2 * s]], '#d8261a'); for (const [dx, dy] of [[-2.6, -8], [0, -9.6], [2.4, -7.8], [-0.6, -7.4], [3.4, -9]]) disc(a + dx * s, b + dy * s, 0.55 * s, '#fbf6ec'); };
+  agaric(18, 94, 1.3); agaric(26, 97, 0.95);
+  // ---- porcini growing in the moss to the right
+  const porcino = (a, b, s, cap) => { blob([[a - 2.4 * s, b], [a - 2.8 * s, b - 4 * s], [a - 1.8 * s, b - 7 * s], [a + 1.8 * s, b - 7 * s], [a + 2.8 * s, b - 4 * s], [a + 2.4 * s, b]], '#eee4ca'); rect(a + 0.6 * s, b - 6.6 * s, 1.6 * s, 6 * s, 'rgba(180,160,120,.35)'); blob([[a - 5.4 * s, b - 6.4 * s], [a - 4 * s, b - 9.8 * s], [a, b - 11 * s], [a + 4 * s, b - 9.8 * s], [a + 5.4 * s, b - 6.4 * s], [a, b - 5.8 * s]], cap); ell(a - 1.6 * s, b - 9.4 * s, 1.8 * s, 0.7 * s, 'rgba(255,220,170,.35)'); };
+  porcino(140, 94, 1.5, '#7a4422'); porcino(150, 90, 1.1, '#8a5028');
+  // ---- the basket: woven willow, the handle arching over a heap of mushrooms
+  const bx = 84, by = 60, rx = 30, ry = 8.4;
+  ell(bx + 4, 95, 36, 4, 'rgba(30,50,20,.45)');
+  // handle (the back half first, then the heap, then the front)
+  ctx.strokeStyle = '#8a5a2a'; ctx.lineWidth = X(3.2); ctx.lineCap = 'round'; ctx.beginPath(); ctx.ellipse(X(bx), X(by), X(rx - 2), X(34), 0, Math.PI, TAU); ctx.stroke();
+  ctx.strokeStyle = '#c08a48'; ctx.lineWidth = X(1.4); ctx.beginPath(); ctx.ellipse(X(bx), X(by - 0.6), X(rx - 2.4), X(33.4), 0, Math.PI * 1.05, TAU * 0.98); ctx.stroke();
+  ell(bx, by, rx, ry, '#5a3818');
+  // the heap: chanterelles and porcini caps piled above the rim
+  const chant = (a, b, s) => { poly([[a - 2.4 * s, b - 1.6 * s], [a + 2.4 * s, b - 1.6 * s], [a + 0.6 * s, b + 2.2 * s], [a - 0.6 * s, b + 2.2 * s]], '#e2901a'); ell(a, b - 1.6 * s, 2.5 * s, 1 * s, '#f6b42c'); ell(a - 0.5 * s, b - 1.8 * s, 1.3 * s, 0.45 * s, '#fdd868'); };
+  for (let k = 0; k < 34; k++) { const t = rnd(), a = bx - rx + 5 + t * (2 * rx - 10), hump = Math.sin(t * Math.PI); chant(a, by - 1 - rnd() * 9 * hump, 1.2 + rnd() * 0.6); }
+  for (const [a, b, s, col] of [[bx - 15, by - 6, 1.6, '#8a4e26'], [bx + 3, by - 11, 1.9, '#96582c'], [bx + 18, by - 6, 1.5, '#7e4522'], [bx - 4, by - 3, 1.4, '#a2622e']]) {
+    blob([[a - 2 * s, b + 4 * s], [a - 2 * s, b], [a + 2 * s, b], [a + 2 * s, b + 4 * s]], '#f0e6cc');
+    blob([[a - 5.4 * s, b], [a - 4 * s, b - 3.4 * s], [a, b - 4.6 * s], [a + 4 * s, b - 3.4 * s], [a + 5.4 * s, b], [a, b + 0.8 * s]], col);
+    ell(a - 1.8 * s, b - 3 * s, 2 * s, 0.8 * s, 'rgba(255,224,176,.45)');
+  }
+  for (const [a, b] of [[bx - 24, by - 1], [bx + 25, by - 1.4], [bx - 9, by + 1], [bx + 11, by + 0.6]]) chant(a, b, 1.6);
+  // the front of the basket, woven in bands, the rim twisted
+  ctx.save(); ctx.beginPath(); ctx.moveTo(X(bx - rx), X(by)); ctx.bezierCurveTo(X(bx - rx + 1), X(by + 22), X(bx - rx + 8), X(by + 34), X(bx), X(by + 34)); ctx.bezierCurveTo(X(bx + rx - 8), X(by + 34), X(bx + rx - 1), X(by + 22), X(bx + rx), X(by));
+  ctx.ellipse(X(bx), X(by), X(rx), X(ry), 0, 0, Math.PI); ctx.closePath();
+  ctx.fillStyle = '#b07a3a'; ctx.fill(); ctx.clip();
+  for (let r = 0; r < 9; r++) { const y = by + 2 + r * 3.6; for (let c = -10; c <= 10; c++) { const x = bx + c * 3.2 + (r % 2) * 1.6; ell(x, y + 1.6, 1.7, 1.4, (c + r) % 2 ? '#c8904a' : '#a06c30'); } }
+  for (let c = -10; c <= 10; c++) rect(bx + c * 3.2 - 0.3, by, 0.6, 40, 'rgba(90,56,24,.5)');
+  ctx.fillStyle = vgrad(by, by + 34, [[0, 'rgba(60,36,14,0)'], [1, 'rgba(60,36,14,.45)']]); ctx.fillRect(X(bx - rx), X(by), X(2 * rx), X(36));
+  ctx.restore();
+  ctx.strokeStyle = '#8a5a2a'; ctx.lineWidth = X(2.4); ctx.beginPath(); ctx.ellipse(X(bx), X(by), X(rx), X(ry), 0, 0, Math.PI); ctx.stroke();
+  ctx.strokeStyle = '#d8a660'; ctx.lineWidth = X(0.8); ctx.beginPath(); ctx.ellipse(X(bx), X(by - 0.5), X(rx - 0.4), X(ry - 0.4), 0, 0.1, Math.PI - 0.1); ctx.stroke();
+  // a chanterelle and a porcino fallen in front
+  porcino(108, 98, 0.9, '#7a4422');
+  ctx.restore();
+}
+
+// Trans-Siberian train: a long train of green carriages behind a red engine crossing a river on a steel arch bridge,
+// golden larches and dark spruces on the banks below, blue hills of taiga far behind.
+function rusTransSib(ctx, W, H) {
+  const K = rusPicKit(ctx, W, H, 4471), { X, VW, rnd, poly, rect, disc, ell, line, blob, curve, vgrad, ridge } = K, TAU = K.TAU;
+  ctx.save(); ctx.scale(K.kx, 1);
+  // ---- sky and far hills, kept plain behind the train
+  ctx.fillStyle = vgrad(0, 48, [[0, '#3f82cc'], [0.6, '#86b8e6'], [1, '#d4e6f2']]); ctx.fillRect(0, 0, X(VW), X(50));
+  ctx.fillStyle = '#c8d8e6'; ctx.fillRect(0, X(48), X(VW), X(30));
+  for (const [a, b, s] of [[28, 8, 1], [96, 6, 1.2], [150, 11, 0.8]]) for (const [dx, dy, r] of [[-6, 1, 2.6], [-2, -1, 3.6], [3, -1.2, 3.4], [7, 0.8, 2.4]]) disc(a + dx * s, b + dy * s, r * s, '#f6fafe');
+  ridge([[-6, 24], [24, 19], [52, 23], [84, 18], [116, 22], [146, 17], [178, 21]], 50, '#8fa6c4');
+  ridge([[-6, 28], [30, 25], [62, 28], [94, 24.5], [124, 27.5], [156, 24], [178, 27]], 50, '#7a96b2');
+  ctx.fillStyle = vgrad(28, 76, [[0, '#a6bcd4'], [1, '#d0dee8']]); ctx.fillRect(0, X(34), X(VW), X(42));
+  // a far band of autumn taiga on the hills, well clear of the train
+  ridge([[-6, 30], [30, 27], [62, 30], [94, 26.5], [124, 29.5], [156, 26], [178, 29]], 37, '#a88a3e');
+  for (let k = 0; k < 260; k++) { const a = rnd() * VW, b = 29 + rnd() * 7.4, h = 3 + rnd() * 1.6; poly([[a - h * 0.32, b + h * 0.5], [a, b - h * 0.7], [a + h * 0.32, b + h * 0.5]], ['#d6a63a', '#e4b84a', '#3e5e48', '#b88a30'][(rnd() * 4) | 0]); }
+  rect(0, 36.5, VW, 1.2, '#b8c8d8');
+  // ---- the river under the bridge
+  ctx.fillStyle = vgrad(76, 100, [[0, '#4a86b6'], [1, '#2a5a8c']]); ctx.fillRect(0, X(76), X(VW), X(26));
+  for (let k = 0; k < 24; k++) ell(rnd() * VW, 79 + rnd() * 20, 3 + rnd() * 5, 0.5, rnd() < 0.5 ? '#86b6dc' : '#24507e');
+  // ---- banks: golden larches and spruces, all below the deck
+  const larch = (a, b, h, gold, gold2) => {
+    line([[a, b], [a, b - h * 0.95]], Math.max(0.5, h * 0.05), '#5a3a26');
+    const n = Math.max(3, Math.round(h / 3)), L = [[a, b - h * 1.1]], R = [[a, b - h * 1.1]];
+    for (let k = 1; k <= n; k++) { const t = k / n, y = b - h * 1.1 + t * h, w = h * 0.32 * t + 0.4; L.push([a - w, y], [a - w * 0.4, y + 0.3]); R.push([a + w, y - 0.3], [a + w * 0.4, y + 0.1]); }
+    poly(L.concat(R.slice(1).reverse()), gold); poly([[a, b - h * 1.1]].concat(R.slice(1), [[a + 0.2, b - h * 0.1]]), gold2);
+  };
+  const spruce = (a, b, h, col, col2) => { for (let k = 0; k < 4; k++) { const t = k / 4, y = b - h * t * 0.85, w = h * 0.24 * (1 - t * 0.7); poly([[a - w, y], [a, y - h * 0.34], [a + w, y]], col); poly([[a, y - h * 0.34], [a + w, y], [a + w * 0.2, y]], col2); } };
+  const bank = (pts, col) => poly(pts, col);
+  bank([[-2, 66], [12, 68], [26, 76], [36, 88], [40, 102], [-2, 102]], '#7a7a3a');
+  bank([[VW + 2, 66], [158, 68], [144, 76], [134, 88], [130, 102], [VW + 2, 102]], '#7a7a3a');
+  for (const [a, b, h] of [[4, 78, 12], [14, 82, 14], [24, 88, 14], [8, 96, 18], [32, 100, 12], [20, 101, 16]]) (b > 92 || a > 20 ? larch : (x, y, hh) => spruce(x, y, hh, '#24402c', '#335638'))(a, b, h, '#eeb434', '#c4881e');
+  for (const [a, b, h] of [[166, 78, 12], [156, 82, 14], [146, 88, 14], [162, 96, 18], [138, 100, 12], [152, 101, 16]]) (b > 92 || a < 150 ? larch : (x, y, hh) => spruce(x, y, hh, '#24402c', '#335638'))(a, b, h, '#eeb434', '#c4881e');
+  for (const [a, b, h] of [[10, 76, 9], [22, 80, 10], [160, 76, 9], [148, 80, 10]]) larch(a, b, h, '#e8a830', '#bc7c1a');
+  // ---- the bridge: stone piers in the river, steel arches springing from them, posts up to the deck
+  const DECK = 60, piers = [-14, 44, 102, 160];
+  for (const a of piers) { rect(a - 3.6, DECK + 2, 7.2, 79 - DECK, '#b4ac9c'); rect(a + 1, DECK + 2, 2.6, 79 - DECK, '#8e8676'); rect(a - 4.4, 77, 8.8, 3, '#9a9282'); }
+  for (let k = 0; k < piers.length - 1; k++) {
+    const a0 = piers[k] + 3.6, a1 = piers[k + 1] - 3.6, m = (a0 + a1) / 2, half = (a1 - a0) / 2, top = DECK + 3.6, spring = 76;
+    const at = (t) => [m + Math.cos(Math.PI + t * Math.PI) * half, spring - Math.sin(t * Math.PI) * (spring - top)];
+    const arc = []; for (let i = 0; i <= 20; i++) arc.push(at(i / 20));
+    line(arc, 2.6, '#4e5e60'); line(arc.map(([x, y]) => [x, y + 1.9]), 1, '#7e9090');
+    for (let i = 1; i < 12; i++) { const [x, y] = at(i / 12); if (y > DECK + 3) line([[x, DECK + 2], [x, y]], 0.8, '#5e6e70'); }
+  }
+  rect(0, DECK, VW, 3.4, '#46524e'); rect(0, DECK + 0.6, VW, 0.8, '#8a9894');
+  for (let a = 1; a < VW; a += 3.4) rect(a, DECK - 1.6, 0.5, 1.6, '#46524e');
+  rect(0, DECK - 1.8, VW, 0.5, '#46524e');
+  // ---- the train: an engine at the head (right), long green carriages, the same windows evenly spaced along them
+  const TB = DECK - 0.4, TH = 13;
+  const bogies = (a, w) => { for (const dx of [4.4, w - 4.4]) { rect(a + dx - 3.4, TB - 2.2, 6.8, 1.8, '#1e2222'); disc(a + dx - 1.8, TB - 0.8, 1.2, '#2a2e2e'); disc(a + dx + 1.8, TB - 0.8, 1.2, '#2a2e2e'); } };
+  const carriage = (a, w) => {
+    rect(a, TB - TH, w, TH - 2, '#2e6a46'); rect(a, TB - TH - 1.8, w, 2, '#9ca2a2'); rect(a + 0.8, TB - TH - 2.6, w - 1.6, 1, '#b8bebe');
+    rect(a, TB - 5, w, 1.4, '#e8d08a'); rect(a, TB - 3.6, w, 1.6, '#24563a');
+    const n = 6, step = (w - 4) / n;
+    for (let i = 0; i < n; i++) { const x = a + 2 + i * step + (step - 3.4) / 2; rect(x - 0.5, TB - TH + 1.6, 4.4, 4.8, '#1f4a32'); rect(x, TB - TH + 2, 3.4, 4, '#a6bccb'); rect(x, TB - TH + 2, 3.4, 1.2, '#d2e0e8'); }
+    bogies(a, w);
+  };
+  const CW = 33, GAP = 1.4;
+  let a = -14;
+  for (let k = 0; k < 4; k++) { carriage(a, CW); rect(a + CW, TB - TH + 2, GAP, TH - 5, '#262a2a'); a += CW + GAP; }
+  // the engine
+  const ew = 34, ex = a;
+  poly([[ex, TB - 2], [ex, TB - TH - 0.4], [ex + ew - 8, TB - TH - 0.4], [ex + ew - 1.6, TB - TH + 5], [ex + ew, TB - 4], [ex + ew, TB - 2]], '#b8302a');
+  rect(ex, TB - TH - 1.8, ew - 8, 1.8, '#5c6262'); rect(ex + 4, TB - TH - 3.2, 8, 1.6, '#4a5050'); rect(ex + 15, TB - TH - 3.2, 8, 1.6, '#4a5050');
+  line([[ex + 8, TB - TH - 3.4], [ex + 13, TB - TH - 6.4], [ex + 18, TB - TH - 3.4]], 0.5, '#2a2e2e');
+  rect(ex, TB - 5, ew - 1, 1.4, '#e8d08a');
+  poly([[ex + ew - 8, TB - TH + 0.8], [ex + ew - 3.4, TB - TH + 0.8], [ex + ew - 1, TB - TH + 6], [ex + ew - 8, TB - TH + 6]], '#1e2c34');
+  poly([[ex + ew - 7.4, TB - TH + 1.4], [ex + ew - 3.8, TB - TH + 1.4], [ex + ew - 2, TB - TH + 5.4], [ex + ew - 7.4, TB - TH + 5.4]], '#a6bccb');
+  for (let i = 0; i < 4; i++) rect(ex + 3 + i * 5.6, TB - TH + 2.4, 3.4, 3, '#8a2420');
+  disc(ex + ew - 1.4, TB - 3.4, 1.1, '#fff0b0');
+  bogies(ex, ew - 2);
+  // a little steam of mist rising off the river, and light on the water
+  for (let k = 0; k < 8; k++) ell(10 + k * 22 + rnd() * 6, 78, 8, 1.2, 'rgba(230,240,248,.35)');
+  ctx.restore();
+}
+
+// Chess in the park: two old players in caps bent over a board on a stone table under yellow autumn trees, a few
+// pieces left on each side, pigeons pecking on the paving and leaves coming down.
+function rusParkChess(ctx, W, H) {
+  const K = rusPicKit(ctx, W, H, 5303), { X, VW, rnd, poly, rect, disc, ell, line, blob, curve, vgrad } = K, TAU = K.TAU;
+  ctx.save(); ctx.scale(K.kx, 1);
+  // ---- the park: pale sky through yellow limes and maples, a path of paving stones
+  ctx.fillStyle = vgrad(0, 60, [[0, '#a8c8e4'], [1, '#e4ead8']]); ctx.fillRect(0, 0, X(VW), X(62));
+  for (const [a, w] of [[18, 3.4], [66, 2.6], [112, 3], [156, 3.6]]) { rect(a - w / 2, 10, w, 52, '#4a3a30'); line([[a, 26], [a - 10, 14]], 1.4, '#4a3a30'); line([[a, 22], [a + 9, 10]], 1.2, '#4a3a30'); }
+  for (let k = 0; k < 120; k++) { const a = rnd() * VW, b = rnd() * 30; ell(a, b, 3 + rnd() * 4, 2.4 + rnd() * 3, ['#e8b830', '#f2c84a', '#d88a26', '#c8a030', '#a8a040'][(rnd() * 5) | 0]); }
+  // a bench and a lamp in the background
+  rect(40, 14, 1.2, 44, '#2e2a28'); poly([[38, 14], [43.2, 14], [42.2, 10.4], [39, 10.4]], '#2e2a28'); rect(39.2, 10.8, 2.8, 2.6, '#f2e6b0');
+  ctx.fillStyle = vgrad(56, 100, [[0, '#b8ae9c'], [1, '#d4c8b2']]); ctx.fillRect(0, X(56), X(VW), X(46));
+  for (let b = 58; b < 100; b += 4.2) { rect(0, b, VW, 0.4, 'rgba(120,108,90,.5)'); for (let a = (b / 4.2 % 2) * 4; a < VW; a += 8) rect(a, b, 0.4, 4.2, 'rgba(120,108,90,.4)'); }
+  for (let k = 0; k < 70; k++) { const a = rnd() * VW, b = 58 + rnd() * 42; ell(a, b, 1.2, 0.8, ['#e8b830', '#d88a26', '#c8642a'][(rnd() * 3) | 0], rnd() * 3); }
+  // ---- the players: either side of the table, leaning in, caps on; heads plain, no faces
+  const player = (sx, coat, coat2, cap, skin) => {
+    const P = (q) => q.map(([x, y]) => [VW / 2 + sx * x, y]);
+    poly(P([[-92, 70], [-56, 70], [-56, 72.4], [-92, 72.4]]), '#6a4a30');
+    for (const x of [-88, -60]) poly(P([[x, 72.4], [x + 1.4, 72.4], [x + 1.4, 86], [x, 86]]), '#2e2a28');
+    poly(P([[-76, 70], [-58, 70], [-48, 72], [-44, 90], [-48, 91], [-54, 75], [-74, 75]]), '#2e3038');
+    poly(P([[-48, 89.6], [-41, 89.6], [-40, 92], [-49, 92]]), '#1e1a18');
+    blob(P([[-80, 71], [-82, 52], [-78, 38], [-69, 33], [-61, 36], [-55, 46], [-53, 60], [-57, 71]]), coat);
+    poly(P([[-63, 40], [-55, 46], [-47, 52], [-43, 53.6], [-43, 57.4], [-48, 57.4], [-58, 52], [-66, 47]]), coat2);
+    ell(VW / 2 + sx * -42.6, 55.6, 2.2, 1.9, skin);
+    rect(VW / 2 + sx * -68.6 - 2, 30, 4, 4, skin);
+    ell(VW / 2 + sx * -68, 25.4, 6.4, 7, skin);
+    blob(P([[-75, 23.4], [-73, 18.4], [-67.4, 17.2], [-62, 19.4], [-61, 23]]), cap);
+    poly(P([[-63, 21.4], [-56.6, 23.2], [-57, 24.8], [-63, 24]]), cap);
+    rect(VW / 2 + sx * -68 - 6.4 * (sx < 0 ? 0 : 1), 22.6, 6.4, 0.8, 'rgba(0,0,0,.15)');
+  };
+  player(1, '#3e5a44', '#324a38', '#5a4a3a', '#e6b48e');
+  player(-1, '#3e4a66', '#323e56', '#3a3a40', '#c9906a');
+  // ---- the stone table: pedestal, top, and the board laid on it
+  poly([[VW / 2 - 9, 72], [VW / 2 + 9, 72], [VW / 2 + 12, 92], [VW / 2 - 12, 92]], '#8a8680'); poly([[VW / 2 + 3, 72], [VW / 2 + 9, 72], [VW / 2 + 12, 92], [VW / 2 + 4, 92]], '#6e6a64');
+  ell(VW / 2, 92, 16, 2.2, '#6e6a64');
+  const tl = [VW / 2 - 38, 37], tr = [VW / 2 + 38, 37], br = [VW / 2 + 47, 71], bl = [VW / 2 - 47, 71];
+  poly([tl, tr, br, bl], '#a8a49c'); poly([bl, br, [br[0], 75], [bl[0], 75]], '#7e7a74');
+  // the board, slightly inset; a point on it from file f (0..8, left to right) and rank r (0..8, back to front)
+  const at = (f, r) => { const t = r / 8, y = 39.4 + t * 29.4, half = 33 + t * 8.4; return [VW / 2 - half + (f / 8) * 2 * half, y]; };
+  poly([at(-0.25, -0.2), at(8.25, -0.2), at(8.25, 8.2), at(-0.25, 8.2)], '#5a3a22');
+  for (let r = 0; r < 8; r++) for (let f = 0; f < 8; f++) poly([at(f, r), at(f + 1, r), at(f + 1, r + 1), at(f, r + 1)], (f + r) % 2 ? '#8e5a30' : '#ecd6a8');
+  // ---- the pieces: clear silhouettes, each outlined against the squares
+  const shape = {
+    pawn: [[-1.4, 0], [-1, -1.6], [-0.7, -2.6], [-1.1, -3.4], [-1.1, -4.4], [0, -5.2], [1.1, -4.4], [1.1, -3.4], [0.7, -2.6], [1, -1.6], [1.4, 0]],
+    rook: [[-1.7, 0], [-1.3, -1], [-1.1, -4.4], [-1.6, -4.8], [-1.6, -6.2], [-0.9, -6.2], [-0.9, -5.5], [-0.3, -5.5], [-0.3, -6.2], [0.3, -6.2], [0.3, -5.5], [0.9, -5.5], [0.9, -6.2], [1.6, -6.2], [1.6, -4.8], [1.1, -4.4], [1.3, -1], [1.7, 0]],
+    knight: [[-1.7, 0], [-1.3, -1.2], [-0.9, -3], [-1.4, -4.6], [-1, -6.2], [0, -7], [1.2, -6.4], [2.2, -5], [2, -4.2], [0.8, -4.6], [1.1, -3], [1.4, -1.2], [1.7, 0]],
+    bishop: [[-1.6, 0], [-1.1, -1.2], [-0.8, -3.2], [-1.3, -3.8], [-1.3, -5.6], [-0.6, -6.8], [0, -7.4], [0.6, -6.8], [1.3, -5.6], [1.3, -3.8], [0.8, -3.2], [1.1, -1.2], [1.6, 0]],
+    queen: [[-1.8, 0], [-1.2, -1.2], [-0.9, -4.6], [-1.8, -7.6], [-0.9, -6.6], [-0.4, -8.2], [0, -6.8], [0.4, -8.2], [0.9, -6.6], [1.8, -7.6], [0.9, -4.6], [1.2, -1.2], [1.8, 0]],
+    king: [[-1.8, 0], [-1.2, -1.2], [-0.9, -4.8], [-1.6, -6.6], [-1.1, -7.6], [-0.4, -7.8], [-0.4, -8.2], [0.4, -8.2], [0.4, -7.8], [1.1, -7.6], [1.6, -6.6], [0.9, -4.8], [1.2, -1.2], [1.8, 0]],
+  };
+  const piece = (kind, f, r, white) => {
+    const [a, b] = at(f + 0.5, r + 0.66), s = 1.45 + (r / 8) * 0.45, flip = white ? 1 : -1;
+    const pts = shape[kind].map(([x, y]) => [a + x * s * (kind === 'knight' ? flip : 1), b + y * s]);
+    ell(a + 0.8, b + 0.3, 1.9 * s, 0.6 * s, 'rgba(40,24,12,.45)');
+    line(pts.concat([pts[0]]), 1.1, white ? '#3a2a1e' : '#f0e2c0');
+    poly(pts, white ? '#f6eedc' : '#26201c');
+    if (kind === 'king' || kind === 'queen' || kind === 'pawn') disc(a, b - (kind === 'pawn' ? 4.4 : kind === 'queen' ? 8.3 : 8.6) * s, 0.6 * s, white ? '#f6eedc' : '#26201c');
+  };
+  // a middle game, seven men a side, white on the left, none hiding behind another; drawn back to front
+  const men = [['rook', 0, 1, true], ['king', 1, 6, true], ['pawn', 2, 3, true], ['knight', 3, 5, true], ['bishop', 1, 2, true], ['queen', 3, 0, true], ['pawn', 0, 7, true],
+    ['rook', 7, 6, false], ['king', 6, 1, false], ['pawn', 5, 4, false], ['knight', 4, 2, false], ['bishop', 6, 5, false], ['queen', 5, 7, false], ['pawn', 7, 0, false]];
+  men.sort((p, q) => p[2] - q[2]).forEach(([k, f, r, w]) => piece(k, f, r, w));
+  // ---- pigeons on the paving
+  const pigeon = (a, b, s, flip, pecking) => {
+    const P = (q) => q.map(([x, y]) => [a + x * s * flip, b + y * s]);
+    line(P([[0.4, 0], [0.2, 1.4]]), 0.4 * s, '#d8603a'); line(P([[-0.8, 0], [-1, 1.4]]), 0.4 * s, '#d8603a');
+    ell(a, b + 1.6 * s, 4 * s, 0.8 * s, 'rgba(90,80,64,.35)');
+    blob(P([[-4.6, -2.2], [-2, -3.6], [1.4, -3.4], [2.6, -1.6], [1.4, 0.4], [-2.4, 0.2]]), '#7c8296');
+    poly(P([[-2.6, -3.2], [0.4, -3.4], [-1, -1.4], [-4.6, -2]]), '#565c70'); line(P([[-3, -2.2], [-0.6, -2.4]]), 0.5 * s, '#2e3240');
+    if (pecking) { blob(P([[1.6, -2.6], [3.2, -1.4], [3.8, 0.6], [2.4, 0.6]]), '#7a8296'); disc(a + 3.6 * s * flip, b + 0.8 * s, 0.9 * s, '#5e6476'); }
+    else { blob(P([[1, -3.2], [2.6, -5], [3.6, -4.6], [2.8, -2.2]]), '#6a8a86'); disc(a + 3.2 * s * flip, b - 5.4 * s, 1.1 * s, '#5e6476'); line(P([[4.2, -5.4], [5, -5.2]]), 0.35 * s, '#3a3a40'); }
+  };
+  pigeon(52, 89, 2.1, 1, true); pigeon(70, 94.6, 2.2, -1, false); pigeon(106, 94.6, 2.1, 1, false); pigeon(126, 89, 2, -1, true);
+  // ---- fallen and falling leaves
+  for (const [a, b] of [[30, 20], [52, 30], [140, 26], [118, 36], [80, 40], [160, 40], [10, 44]]) ell(a, b, 1.1, 0.6, '#e8a026', rnd() * 3);
+  ctx.restore();
+}
+
 // ---------- USA pack: woven, pieced and knotted rugs (restored from the earlier drafts) ----------
 // Dashed stitching around a rectangle; each side starts and ends on a stitch, so the corners join up.
 function stitchRect(ctx, x, y, w, h, step, thick, color) {
@@ -43223,6 +44335,18 @@ export function makeRugCanvases(styleKey, aspect = 1.58, seed = 7, { frontOnly =
   else if (P.russia === 'izba') rusIzba(ctx, W, H);
   else if (P.russia === 'swanlake') rusSwanLake(ctx, W, H);
   else if (P.russia === 'postcard') rusPostcard(ctx, W, H);
+  else if (P.russia === 'gorodets') rusGorodets(ctx, W, H);
+  else if (P.russia === 'dymkovo') rusDymkovo(ctx, W, H);
+  else if (P.russia === 'torzhok') rusTorzhok(ctx, W, H);
+  else if (P.russia === 'frost') rusFrost(ctx, W, H);
+  else if (P.russia === 'ichigi') rusIchigi(ctx, W, H);
+  else if (P.russia === 'bogorodsk') rusBogorodsk(ctx, W, H);
+  else if (P.russia === 'amurtiger') rusAmurTiger(ctx, W, H);
+  else if (P.russia === 'altai') rusAltai(ctx, W, H);
+  else if (P.russia === 'blini') rusBlini(ctx, W, H);
+  else if (P.russia === 'mushrooms') rusMushrooms(ctx, W, H);
+  else if (P.russia === 'transsib') rusTransSib(ctx, W, H);
+  else if (P.russia === 'chess') rusParkChess(ctx, W, H);
   else if (P.halloween === 'pumpkin') halloweenPumpkin(ctx, W, H);
   else if (P.halloween === 'web') halloweenWeb(ctx, W, H, seed);
   else if (P.halloween === 'ghost') halloweenGhost(ctx, W, H, seed);

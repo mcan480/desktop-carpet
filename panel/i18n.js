@@ -20,6 +20,7 @@
 
   const STR = {
     en: {
+      s_gorodets: 'Gorodets Roosters', s_dimkovo: 'Dymkovo Toys', s_torjok: 'Torzhok Gold Embroidery', s_ayaz: 'Frost on the Window', s_icigi: 'Tatar Leather Mosaic', s_bogorodsk: 'Bogorodskoye Bears', s_amurkaplan: 'Amur Tiger', s_altay: 'Katun in the Altai', s_blini: 'Blini Table', s_mantar: 'Mushroom Hunting', s_transsibir: 'Trans-Siberian Train', s_satranc: 'Chess in the Park',
       partyTitle: 'We’ve passed 500 rugs!', partySub: (n) => `Desktop Carpet now has ${n} rugs. Thanks for being here.`, partyClose: 'Close',
       russia: 'Russia', russiaTag: 'Khokhloma gold, Gzhel blue and a troika in the snow, one rug at a time.', s_hohloma: 'Khokhloma', s_gjel: 'Gzhel Blue', s_posadsal: 'Pavlovo Posad Shawl', s_matruska: 'Matryoshka Dolls', s_mezen: 'Mezen Horses', s_atesku: 'The Firebird', s_baykal: 'Baikal Ice', s_troyka: 'Troika', s_kamcatka: 'Kamchatka Bear', s_izba: 'Wooden Izba', s_kugugolu: 'Swan Lake', s_rusyakart: 'Greetings from Russia',
       c500Title: '500 rugs!', c500Sub: 'Desktop Carpet now has 500 rugs. Thanks for being here.',
@@ -72,6 +73,7 @@
     },
 
     tr: {
+      s_gorodets: 'Gorodets Horozları', s_dimkovo: 'Dımkovo Oyuncakları', s_torjok: 'Torjok Altın İşi', s_ayaz: 'Pencerede Ayaz', s_icigi: 'Tatar Deri Nakışı', s_bogorodsk: 'Bogorodsk Ayıları', s_amurkaplan: 'Amur Kaplanı', s_altay: 'Altay’da Katun', s_blini: 'Blini Sofrası', s_mantar: 'Mantar Toplama', s_transsibir: 'Trans-Sibirya Treni', s_satranc: 'Parkta Satranç',
       partyTitle: '500 halıyı geçtik!', partySub: (n) => `Desktop Carpet’te artık ${n} halı var. İyi ki buradasın.`, partyClose: 'Kapat',
       russia: 'Rusya', russiaTag: 'Hohloma altını, Gjel mavisi ve karda bir troyka; halı halı.', s_hohloma: 'Hohloma', s_gjel: 'Gjel Mavisi', s_posadsal: 'Pavlovo Posad Şalı', s_matruska: 'Matruşkalar', s_mezen: 'Mezen Atları', s_atesku: 'Ateş Kuşu', s_baykal: 'Baykal Buzu', s_troyka: 'Troyka', s_kamcatka: 'Kamçatka Ayısı', s_izba: 'Ahşap İzba', s_kugugolu: 'Kuğu Gölü', s_rusyakart: 'Rusya’dan Selamlar',
       c500Title: '500 halı!', c500Sub: 'Desktop Carpet’te artık 500 halı var. İyi ki buradasın.',
@@ -124,6 +126,7 @@
     },
 
     es: {
+      s_gorodets: 'Gallos de Gorodets', s_dimkovo: 'Juguetes de Dýmkovo', s_torjok: 'Bordado en oro de Torzhok', s_ayaz: 'Escarcha en la ventana', s_icigi: 'Mosaico de cuero tártaro', s_bogorodsk: 'Osos de Bogoródskoye', s_amurkaplan: 'Tigre del Amur', s_altay: 'El Katún en el Altái', s_blini: 'Mesa de blinis', s_mantar: 'Buscando setas', s_transsibir: 'El Transiberiano', s_satranc: 'Ajedrez en el parque',
       partyTitle: '¡Ya pasamos las 500 alfombras!', partySub: (n) => `Desktop Carpet ya tiene ${n} alfombras. Gracias por estar aquí.`, partyClose: 'Cerrar',
       russia: 'Rusia', russiaTag: 'Oro de Jojloma, azul de Gzhel y una troika en la nieve, alfombra a alfombra.', s_hohloma: 'Jojloma', s_gjel: 'Azul de Gzhel', s_posadsal: 'Chal de Pávlovski Posad', s_matruska: 'Matrioskas', s_mezen: 'Caballos de Mezén', s_atesku: 'El pájaro de fuego', s_baykal: 'Hielo del Baikal', s_troyka: 'Troika', s_kamcatka: 'Oso de Kamchatka', s_izba: 'Isba de madera', s_kugugolu: 'El lago de los cisnes', s_rusyakart: 'Saludos desde Rusia',
       c500Title: '¡500 alfombras!', c500Sub: 'Desktop Carpet ya tiene 500 alfombras. Gracias por estar aquí.',
@@ -176,6 +179,7 @@
     },
 
     de: {
+      s_gorodets: 'Gorodez-Hähne', s_dimkovo: 'Dymkowo-Spielzeug', s_torjok: 'Torschok-Goldstickerei', s_ayaz: 'Eisblumen am Fenster', s_icigi: 'Tatarisches Ledermosaik', s_bogorodsk: 'Bogorodskoje-Bären', s_amurkaplan: 'Amurtiger', s_altay: 'Katun im Altai', s_blini: 'Blini-Tafel', s_mantar: 'Pilzesammeln', s_transsibir: 'Transsibirische Eisenbahn', s_satranc: 'Schach im Park',
       partyTitle: 'Über 500 Teppiche!', partySub: (n) => `Desktop Carpet hat jetzt ${n} Teppiche. Schön, dass du da bist.`, partyClose: 'Schließen',
       russia: 'Russland', russiaTag: 'Chochloma-Gold, Gschel-Blau und eine Troika im Schnee, Teppich für Teppich.', s_hohloma: 'Chochloma', s_gjel: 'Gschel-Blau', s_posadsal: 'Pawlowo-Possad-Tuch', s_matruska: 'Matroschkas', s_mezen: 'Mesen-Pferde', s_atesku: 'Der Feuervogel', s_baykal: 'Baikal-Eis', s_troyka: 'Troika', s_kamcatka: 'Kamtschatka-Bär', s_izba: 'Holzhaus Isba', s_kugugolu: 'Schwanensee', s_rusyakart: 'Grüße aus Russland',
       c500Title: '500 Teppiche!', c500Sub: 'Desktop Carpet hat jetzt 500 Teppiche. Danke, dass du dabei bist.',
@@ -228,6 +232,7 @@
     },
 
     fr: {
+      s_gorodets: 'Coqs de Gorodets', s_dimkovo: 'Jouets de Dymkovo', s_torjok: 'Broderie d’or de Torjok', s_ayaz: 'Givre sur la vitre', s_icigi: 'Mosaïque de cuir tatare', s_bogorodsk: 'Ours de Bogorodskoïé', s_amurkaplan: 'Tigre de l’Amour', s_altay: 'La Katoun dans l’Altaï', s_blini: 'Table de blinis', s_mantar: 'Cueillette de champignons', s_transsibir: 'Le Transsibérien', s_satranc: 'Échecs au parc',
       partyTitle: 'Plus de 500 tapis !', partySub: (n) => `Desktop Carpet compte maintenant ${n} tapis. Merci d’être là.`, partyClose: 'Fermer',
       russia: 'Russie', russiaTag: 'L’or de Khokhloma, le bleu de Gjel et une troïka dans la neige, tapis après tapis.', s_hohloma: 'Khokhloma', s_gjel: 'Bleu de Gjel', s_posadsal: 'Châle de Pavlovski Possad', s_matruska: 'Matriochkas', s_mezen: 'Chevaux de Mezen', s_atesku: 'L’Oiseau de feu', s_baykal: 'Glace du Baïkal', s_troyka: 'Troïka', s_kamcatka: 'Ours du Kamtchatka', s_izba: 'Isba en bois', s_kugugolu: 'Le Lac des cygnes', s_rusyakart: 'Bons baisers de Russie',
       c500Title: '500 tapis !', c500Sub: 'Desktop Carpet compte désormais 500 tapis. Merci d’être là.',
@@ -280,6 +285,7 @@
     },
 
     pt: {
+      s_gorodets: 'Galos de Gorodets', s_dimkovo: 'Brinquedos de Dymkovo', s_torjok: 'Bordado a ouro de Torjok', s_ayaz: 'Geada na janela', s_icigi: 'Mosaico de couro tártaro', s_bogorodsk: 'Ursos de Bogorodskoie', s_amurkaplan: 'Tigre-do-amur', s_altay: 'O Katun no Altai', s_blini: 'Mesa de blinis', s_mantar: 'Colheita de cogumelos', s_transsibir: 'O Transiberiano', s_satranc: 'Xadrez no parque',
       partyTitle: 'Passamos dos 500 tapetes!', partySub: (n) => `O Desktop Carpet agora tem ${n} tapetes. Obrigado por estar aqui.`, partyClose: 'Fechar',
       russia: 'Rússia', russiaTag: 'Ouro de Khokhloma, azul de Gzhel e uma troica na neve, tapete a tapete.', s_hohloma: 'Khokhloma', s_gjel: 'Azul de Gzhel', s_posadsal: 'Xale de Pavlovo Posad', s_matruska: 'Matrioscas', s_mezen: 'Cavalos de Mezen', s_atesku: 'O Pássaro de Fogo', s_baykal: 'Gelo do Baikal', s_troyka: 'Troica', s_kamcatka: 'Urso de Kamtchatka', s_izba: 'Isbá de madeira', s_kugugolu: 'O Lago dos Cisnes', s_rusyakart: 'Saudações da Rússia',
       c500Title: '500 tapetes!', c500Sub: 'O Desktop Carpet agora tem 500 tapetes. Obrigado por estar aqui.',
@@ -332,6 +338,7 @@
     },
 
     it: {
+      s_gorodets: 'Galli di Gorodec', s_dimkovo: 'Giocattoli di Dymkovo', s_torjok: 'Ricamo in oro di Toržok', s_ayaz: 'Brina sul vetro', s_icigi: 'Mosaico di cuoio tataro', s_bogorodsk: 'Orsi di Bogorodskoe', s_amurkaplan: 'Tigre dell’Amur', s_altay: 'Il Katun sull’Altaj', s_blini: 'Tavola di blini', s_mantar: 'Raccolta di funghi', s_transsibir: 'La Transiberiana', s_satranc: 'Scacchi al parco',
       partyTitle: 'Abbiamo superato i 500 tappeti!', partySub: (n) => `Desktop Carpet ora ha ${n} tappeti. Grazie di essere qui.`, partyClose: 'Chiudi',
       russia: 'Russia', russiaTag: 'Oro di Chochloma, blu di Gžel e una troika nella neve, un tappeto alla volta.', s_hohloma: 'Chochloma', s_gjel: 'Blu di Gžel', s_posadsal: 'Scialle di Pavlovskij Posad', s_matruska: 'Matrioske', s_mezen: 'Cavalli di Mezen', s_atesku: 'L’uccello di fuoco', s_baykal: 'Ghiaccio del Bajkal', s_troyka: 'Troika', s_kamcatka: 'Orso della Kamčatka', s_izba: 'Isba di legno', s_kugugolu: 'Il lago dei cigni', s_rusyakart: 'Saluti dalla Russia',
       c500Title: '500 tappeti!', c500Sub: 'Desktop Carpet ora ha 500 tappeti. Grazie di essere qui.',
@@ -384,6 +391,7 @@
     },
 
     ru: {
+      s_gorodets: 'Городецкие петухи', s_dimkovo: 'Дымковская игрушка', s_torjok: 'Торжокское золотое шитьё', s_ayaz: 'Мороз на окне', s_icigi: 'Татарская кожаная мозаика', s_bogorodsk: 'Богородские медведи', s_amurkaplan: 'Амурский тигр', s_altay: 'Катунь на Алтае', s_blini: 'Стол с блинами', s_mantar: 'По грибы', s_transsibir: 'Транссибирский поезд', s_satranc: 'Шахматы в парке',
       partyTitle: 'Уже больше 500 ковриков!', partySub: (n) => `В Desktop Carpet теперь ${n} ковриков. Спасибо, что вы с нами.`, partyClose: 'Закрыть',
       russia: 'Россия', russiaTag: 'Хохломское золото, гжельская синь и тройка в снегу — коврик за ковриком.', s_hohloma: 'Хохлома', s_gjel: 'Гжель', s_posadsal: 'Павловопосадский платок', s_matruska: 'Матрёшки', s_mezen: 'Мезенские кони', s_atesku: 'Жар-птица', s_baykal: 'Лёд Байкала', s_troyka: 'Тройка', s_kamcatka: 'Камчатский медведь', s_izba: 'Деревянная изба', s_kugugolu: 'Лебединое озеро', s_rusyakart: 'Привет из России',
       c500Title: '500 ковриков!', c500Sub: 'В Desktop Carpet теперь 500 ковриков. Спасибо, что вы с нами.',
@@ -436,6 +444,7 @@
     },
 
     pl: {
+      s_gorodets: 'Koguty z Gorodca', s_dimkovo: 'Zabawki z Dymkowa', s_torjok: 'Złote hafty z Torżka', s_ayaz: 'Mróz na szybie', s_icigi: 'Tatarska mozaika skórzana', s_bogorodsk: 'Niedźwiedzie z Bogorodskoje', s_amurkaplan: 'Tygrys amurski', s_altay: 'Katuń w Ałtaju', s_blini: 'Stół z blinami', s_mantar: 'Grzybobranie', s_transsibir: 'Kolej Transsyberyjska', s_satranc: 'Szachy w parku',
       partyTitle: 'Mamy już ponad 500 dywanów!', partySub: (n) => `Desktop Carpet ma teraz ${n} dywanów. Dzięki, że jesteś z nami.`, partyClose: 'Zamknij',
       russia: 'Rosja', russiaTag: 'Złoto Chochłomy, błękit Gżeli i trojka w śniegu, dywan po dywanie.', s_hohloma: 'Chochłoma', s_gjel: 'Błękit z Gżeli', s_posadsal: 'Chusta z Pawłowskiego Posadu', s_matruska: 'Matrioszki', s_mezen: 'Konie z Mezenia', s_atesku: 'Żar-ptak', s_baykal: 'Lód Bajkału', s_troyka: 'Trojka', s_kamcatka: 'Niedźwiedź z Kamczatki', s_izba: 'Drewniana izba', s_kugugolu: 'Jezioro łabędzie', s_rusyakart: 'Pozdrowienia z Rosji',
       c500Title: '500 dywanów!', c500Sub: 'Desktop Carpet ma już 500 dywanów. Dzięki, że jesteś z nami.',
@@ -488,6 +497,7 @@
     },
 
     ja: {
+      s_gorodets: 'ゴロデツの雄鶏', s_dimkovo: 'ディムコヴォの土人形', s_torjok: 'トルジョークの金刺繍', s_ayaz: '窓の霜', s_icigi: 'タタールの革モザイク', s_bogorodsk: 'ボゴロツコエの熊', s_amurkaplan: 'アムールトラ', s_altay: 'アルタイのカトゥニ川', s_blini: 'ブリヌイの食卓', s_mantar: 'キノコ狩り', s_transsibir: 'シベリア鉄道', s_satranc: '公園のチェス',
       partyTitle: '500枚を超えました！', partySub: (n) => `Desktop Carpetのラグは${n}枚になりました。いつもありがとう。`, partyClose: '閉じる',
       russia: 'ロシア', russiaTag: 'ホフロマの金、グジェリの青、雪の中のトロイカ、ラグを一枚ずつ。', s_hohloma: 'ホフロマ', s_gjel: 'グジェリの青', s_posadsal: 'パヴロフスキー・ポサードのショール', s_matruska: 'マトリョーシカ', s_mezen: 'メゼニの馬', s_atesku: '火の鳥', s_baykal: 'バイカル湖の氷', s_troyka: 'トロイカ', s_kamcatka: 'カムチャツカのヒグマ', s_izba: '木造のイズバ', s_kugugolu: '白鳥の湖', s_rusyakart: 'ロシアからこんにちは',
       c500Title: 'ラグが500枚に！', c500Sub: 'Desktop Carpet のラグが500枚になりました。いつもありがとう。',
@@ -540,6 +550,7 @@
     },
 
     zh: {
+      s_gorodets: '戈罗杰茨公鸡', s_dimkovo: '德姆科沃泥玩具', s_torjok: '托尔若克金线刺绣', s_ayaz: '窗上冰花', s_icigi: '鞑靼皮革镶嵌', s_bogorodsk: '博戈罗茨科耶木熊', s_amurkaplan: '东北虎', s_altay: '阿尔泰的卡通河', s_blini: '布林饼餐桌', s_mantar: '采蘑菇', s_transsibir: '西伯利亚大铁路列车', s_satranc: '公园里的国际象棋',
       partyTitle: '地毯已超过500块！', partySub: (n) => `Desktop Carpet 现在有 ${n} 块地毯。谢谢你一直在这里。`, partyClose: '关闭',
       russia: '俄罗斯', russiaTag: '霍赫洛马的金、格热利的蓝与雪中的三驾马车，一块地毯接一块。', s_hohloma: '霍赫洛马彩绘', s_gjel: '格热利蓝', s_posadsal: '帕夫洛沃波萨德披肩', s_matruska: '套娃', s_mezen: '梅津彩绘马', s_atesku: '火鸟', s_baykal: '贝加尔湖冰', s_troyka: '三驾马车', s_kamcatka: '堪察加棕熊', s_izba: '木屋伊兹巴', s_kugugolu: '天鹅湖', s_rusyakart: '来自俄罗斯的问候',
       c500Title: '500 块地毯！', c500Sub: 'Desktop Carpet 现在有 500 块地毯了。感谢有你。',
@@ -592,6 +603,7 @@
     },
 
     ko: {
+      s_gorodets: '고로데츠 수탉', s_dimkovo: '딤코보 장난감', s_torjok: '토르조크 금실 자수', s_ayaz: '창문의 성에', s_icigi: '타타르 가죽 모자이크', s_bogorodsk: '보고로드스코예 곰', s_amurkaplan: '아무르호랑이', s_altay: '알타이의 카툰강', s_blini: '블리니 식탁', s_mantar: '버섯 따기', s_transsibir: '시베리아 횡단 열차', s_satranc: '공원의 체스',
       partyTitle: '러그 500장을 넘었어요!', partySub: (n) => `Desktop Carpet에 이제 러그가 ${n}장 있어요. 함께해 줘서 고마워요.`, partyClose: '닫기',
       russia: '러시아', russiaTag: '호흘로마의 금빛, 그젤의 푸른빛, 눈 속의 트로이카, 러그 한 장씩.', s_hohloma: '호흘로마', s_gjel: '그젤 블루', s_posadsal: '파블로보 포사드 숄', s_matruska: '마트료시카', s_mezen: '메젠의 말', s_atesku: '불새', s_baykal: '바이칼 호수의 얼음', s_troyka: '트로이카', s_kamcatka: '캄차카 불곰', s_izba: '나무집 이즈바', s_kugugolu: '백조의 호수', s_rusyakart: '러시아에서 보내는 인사',
       c500Title: '러그 500장!', c500Sub: '이제 Desktop Carpet에 러그가 500장 있어요. 함께해 줘서 고마워요.',
@@ -643,6 +655,7 @@
       reasons: { not_found: '이 키를 찾을 수 없습니다. 오타가 없는지 확인하세요.', bad_key: 'Desktop Carpet 키가 아닌 것 같습니다 (DC-XXXX-XXXX-XXXX-XXXX).', revoked: '이 키는 취소되었습니다. 웹사이트로 문의해 주세요.', not_activated: '이 컴퓨터는 더 이상 활성화되어 있지 않습니다. 키를 다시 입력하세요.', bad_signature: '라이선스 서버의 응답을 확인할 수 없습니다.', offline: '서버에 연결할 수 없습니다. 연결을 확인하고 다시 시도하세요.', unknown: '문제가 발생했습니다. 잠시 후 다시 시도하세요.', trial_used: '이 컴퓨터는 이미 무료 체험을 사용했습니다. 러그를 유지하려면 플랜을 선택하세요.' },
     },
     ar: {
+      s_gorodets: 'ديوك غوروديتس', s_dimkovo: 'ألعاب ديمكوفو', s_torjok: 'تطريز تورجوك الذهبي', s_ayaz: 'صقيع على النافذة', s_icigi: 'فسيفساء الجلد التترية', s_bogorodsk: 'دببة بوغورودسكوي', s_amurkaplan: 'نمر آمور', s_altay: 'نهر كاتون في ألتاي', s_blini: 'مائدة البليني', s_mantar: 'جمع الفطر', s_transsibir: 'قطار عبر سيبيريا', s_satranc: 'شطرنج في الحديقة',
       partyTitle: 'تجاوزنا 500 سجادة!', partySub: (n) => `أصبح في Desktop Carpet الآن ${n} سجادة. شكرًا لوجودك معنا.`, partyClose: 'إغلاق',
       russia: 'روسيا', russiaTag: 'ذهب خوخلوما وأزرق غجيل وترويكا في الثلج، سجادة تلو سجادة.', s_hohloma: 'خوخلوما', s_gjel: 'أزرق غجيل', s_posadsal: 'شال بافلوفو بوساد', s_matruska: 'دمى ماتريوشكا', s_mezen: 'خيول ميزين', s_atesku: 'طائر النار', s_baykal: 'جليد بايكال', s_troyka: 'ترويكا', s_kamcatka: 'دب كامتشاتكا', s_izba: 'كوخ الإيزبا الخشبي', s_kugugolu: 'بحيرة البجع', s_rusyakart: 'تحيات من روسيا',
       c500Title: '500 سجادة!', c500Sub: 'أصبح في Desktop Carpet الآن 500 سجادة. شكرًا لوجودك معنا.',
