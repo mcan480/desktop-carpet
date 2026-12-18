@@ -18,6 +18,7 @@
     $$('[data-tp]').forEach((el) => { const v = T[el.dataset.tp]; if (typeof v === 'string') el.placeholder = v; });
     $('#findInput').placeholder = T.searchPh(RUG_COUNT);
     $('#partySub').textContent = T.partySub(RUG_COUNT);
+    wn?.texts();
     $$('.coll[data-coll]').forEach((c) => { if (c.querySelector('.pack-count')) c.querySelector('.pack-count').textContent = T.found(new Set([...c.querySelectorAll('[data-style]')].map((b) => b.dataset.style)).size); });
     $$('#swatches .grid button[data-style]').forEach((b) => {
       const from = T['o_' + b.dataset.style] || '';
@@ -133,6 +134,7 @@
       b.setAttribute('aria-checked', String(b.dataset.style === r.style));
       b.disabled = !allowed(b.dataset.style);
     });
+    $$('#wnStrip button').forEach((b) => { b.setAttribute('aria-checked', String(b.dataset.k === r.style)); b.disabled = !allowed(b.dataset.k); });
     if (r.style !== shownStyle) {
       const first = shownStyle === null;
       shownStyle = r.style;
@@ -310,6 +312,63 @@
         : lit(c - 1, r - 1) ? '#22130c' : (c === 4 || c === C - 5) && r % 3 === 1 ? '#26325e' : (c + r) % 2 ? '#8f1b1d' : '#7a1618';
       x.beginPath(); x.roundRect(ox + c * K + 0.5, oy + r * K + 0.5, K - 1, K - 1, 2); x.fill();
     }
+  })();
+  // What's new: the rugs the last update brought, in a band above the tabs until it's closed (it comes back with the
+  // next update that brings rugs), and "+12" on their pack's tab until that pack is opened
+  const wn = (() => {
+    const band = $('#whatsNew'), ver = band.dataset.version, pack = band.dataset.pack, keys = band.dataset.rugs.split(/\s+/).filter((k) => $(`#swatches [data-style="${k}"]`));
+    let closed = false, opened = false;
+    try { closed = localStorage.getItem('dc-wn') === ver; opened = localStorage.getItem('dc-wn-open') === ver; } catch {}
+    const tab = $(`.shelves [data-coll="${pack}"]`);
+    if (!opened && tab && keys.length) { const pill = document.createElement('i'); pill.className = 'badge plus'; pill.dir = 'ltr'; pill.textContent = '+' + keys.length; tab.append(pill); }
+    tab?.addEventListener('click', () => { tab.querySelector('.badge.plus')?.remove(); try { localStorage.setItem('dc-wn-open', ver); } catch {} });
+    if (closed || !keys.length) return { keys, pack, texts() {} };
+    band.hidden = false; $('#party').hidden = true;
+    const strip = $('#wnStrip');
+    for (const k of keys) {
+      const b = document.createElement('button'); b.type = 'button'; b.dataset.k = k; b.setAttribute('role', 'radio');
+      const img = document.createElement('img'); img.alt = ''; img.src = $(`#swatches [data-style="${k}"] img`).getAttribute('src');
+      b.append(img, document.createElement('span'));
+      b.addEventListener('click', () => dc.rug('style', k));
+      strip.append(b);
+    }
+    $('#wnX').addEventListener('click', () => { band.hidden = true; try { localStorage.setItem('dc-wn', ver); } catch {} });
+    $('#wnSee').addEventListener('click', () => {
+      showColl(pack); tab?.click();
+      const first = $(`.coll[data-coll="${pack}"] [data-style="${keys[0]}"]`);
+      first?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    });
+    // the letter to Russian speakers: a thank-you, and "how did you find us?", answered into the contact inbox
+    let ruSent = false;
+    try { ruSent = localStorage.getItem('dc-ru-sent') === '1'; } catch {}
+    const ruText = $('#ruText'), ruEmail = $('#ruEmail'), ruMsg = $('#ruMsg');
+    try { ruEmail.value = localStorage.getItem('dc-report-email') || ''; } catch {}
+    $('#ruOpen').addEventListener('click', () => { $('#ruForm').hidden = false; $('#ruOpen').hidden = true; ruText.focus(); });
+    let ruBusy = false, ruOpened = Date.now();
+    $('#ruForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (ruBusy) return;
+      const text = ruText.value.trim(), email = ruEmail.value.trim();
+      if (text.length < 3) { setMsg(ruMsg, T.reportEmpty, 'bad'); ruText.focus(); return; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { setMsg(ruMsg, T.reportBadEmail, 'bad'); ruEmail.focus(); return; }
+      ruBusy = true; $('#ruGo').disabled = true; $('#ruGo').textContent = T.reportSending; ruMsg.hidden = true;
+      let r;
+      try { r = await dc.report({ email, message: `[Nereden geldiniz? · RU] ${text}`, t: Date.now() - ruOpened }); } catch { r = { ok: false, error: 'network' }; }
+      ruBusy = false; $('#ruGo').disabled = false; $('#ruGo').textContent = T.ruSend;
+      if (r?.ok) {
+        ruText.hidden = true; $('#ruForm .row').hidden = true; setMsg(ruMsg, T.ruThanks, 'good');
+        try { localStorage.setItem('dc-ru-sent', '1'); localStorage.setItem('dc-report-email', email); } catch {}
+        return;
+      }
+      setMsg(ruMsg, T[{ bad_email: 'reportBadEmail', rate_limited: 'reportRate' }[r?.error] || 'reportFail'], 'bad');
+    });
+    return { keys, pack, texts() {
+      $('#wnLetter').hidden = lang !== 'ru' || (ruSent && $('#ruForm').hidden);
+      const packName = T[pack] || pack;
+      $('#wnSub').textContent = T.wnSub(keys.length, packName);
+      $('#wnSee').textContent = T.wnSee(packName);
+      strip.querySelectorAll('button').forEach((b) => { b.querySelector('span').textContent = nameOf(b.dataset.k); b.title = nameOf(b.dataset.k); });
+    } };
   })();
   try { recent = JSON.parse(localStorage.getItem('dc-recent') || '[]').filter((k) => typeof k === 'string'); } catch {}
   function remember(k) {

@@ -188,6 +188,26 @@
       <p class="party-text"><b data-t="partyTitle">We’ve passed 500 rugs!</b><span id="partySub"></span></p>
       <button type="button" class="party-x" id="partyX"><span aria-hidden="true">×</span><span class="sr" data-t="partyClose">Close</span></button>
     </div>
+    <!-- What's new: the rugs the last update brought, with a way to them; it comes back with each update that brings more -->
+    <div class="party whatsnew" id="whatsNew" data-version="1.32.1" data-pack="russia" data-rugs="gorodets dimkovo torjok ayaz icigi bogorodsk amurkaplan altay blini mantar transsibir satranc" hidden>
+      <div class="wn-head">
+        <p class="party-text"><b data-t="wnTitle">New in this update</b><span id="wnSub"></span></p>
+        <button type="button" class="wn-see" id="wnSee"></button>
+      </div>
+      <div class="wn-strip" id="wnStrip"></div>
+      <!-- For Russian-speaking users only: a thank-you for the many who came from Russia lately, and a question: how did you find us? -->
+      <div class="wn-letter" id="wnLetter" hidden>
+        <div class="wn-letter-body"><b data-t="ruTitle"></b><p data-t="ruText"></p></div>
+        <button type="button" class="wn-see" id="ruOpen" data-t="ruOpen"></button>
+        <form class="wn-letter-form" id="ruForm" novalidate hidden>
+          <textarea id="ruText" rows="2" maxlength="1500" data-tp="ruPh"></textarea>
+          <div class="row"><input id="ruEmail" type="email" autocomplete="email" maxlength="254" data-tp="ruEmailPh"><button type="submit" class="wn-see" id="ruGo" data-t="ruSend"></button></div>
+          <p class="msg" id="ruMsg" role="status" hidden></p>
+        </form>
+      </div>
+      <p class="wn-also" data-t="wnAlso">Also new: with two screens, the rug now lies across both at once.</p>
+      <button type="button" class="party-x" id="wnX"><span aria-hidden="true">×</span><span class="sr" data-t="partyClose">Close</span></button>
+    </div>
     <!-- Search results: every rug that matches, from any pack -->
     <div class="results" id="results" hidden>
       <p class="results-head" id="resultsHead" role="status"></p>
