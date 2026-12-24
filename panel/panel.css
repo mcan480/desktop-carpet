@@ -144,6 +144,10 @@ p{margin:0}
 .party-x{position:absolute;top:8px;inset-inline-end:8px;width:30px;height:30px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;
   color:rgba(242,230,204,.75);font:400 1.3rem/1 var(--f-body);cursor:pointer}
 .party-x:hover{background:rgba(242,230,204,.12);color:var(--ivory)}
+/* A rug that isn't a rectangle: its picture is the rug alone on a clear ground, shadowed by its own outline; picked,
+   it gets a saffron glow round that outline instead of the rectangle */
+.swatches [data-shape] img,.results-grid [data-shape] img,.wn-strip [data-shape] img,.shelves [data-shape] img,.now-pic[data-shape] img{object-fit:contain;box-shadow:none;border-radius:0;outline-color:transparent;background:none;filter:drop-shadow(0 6px 4px rgba(0,0,0,.55))}
+.swatches [data-shape][aria-checked="true"] img,.results-grid [data-shape][aria-checked="true"] img,.wn-strip [data-shape][aria-checked="true"] img{outline-color:transparent;filter:drop-shadow(0 0 1.2px var(--saffron)) drop-shadow(0 0 1.2px var(--saffron)) drop-shadow(0 0 1.2px var(--saffron)) drop-shadow(0 6px 4px rgba(0,0,0,.55))}
 /* What's new: the same woven band, with the new rugs laid out in it and a way to their pack */
 .whatsnew{display:grid;gap:10px;align-items:stretch;padding:14px 16px 12px}
 .wn-head{display:flex;align-items:center;gap:14px;padding-inline-end:34px}
@@ -436,3 +440,72 @@ h2{margin:0 0 8px;font:600 .84rem/1.3 var(--f-body);color:var(--saffron)}
 /* Arabic: the panel runs right to left; Arabic letters join, so never space them apart or slant them */
 html:lang(ar) *{letter-spacing:0 !important;font-style:normal !important}
 [dir="rtl"] .toggle input:checked::after{transform:translateX(-14px)}
+
+/* ---------- The New Year present (1.33.0): the shaped rugs come wrapped ----------
+   A present covers the panel the first time it opens after the update. Its paper tears where the mouse drags across
+   it; each click then sends one rug to its place on the new shelf, under a light that falls on that shelf. */
+.gift{position:relative;touch-action:none;user-select:none;-webkit-user-select:none}
+.gift:focus,.gift:focus-visible{outline:none}
+.gift:focus-visible .g-glow{opacity:.55}
+.gift .g-body{position:absolute;inset:0;transform-origin:50% 92%}
+.gift canvas{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+.gift .g-glow{position:absolute;left:-30%;top:-22%;width:160%;height:140%;pointer-events:none;opacity:0;background:radial-gradient(closest-side,rgba(246,217,142,.55),rgba(246,217,142,.18) 55%,transparent);transition:opacity .4s}
+.gift .g-floor{position:absolute;left:4%;right:4%;bottom:-4%;height:12%;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,rgba(0,0,0,.45),transparent)}
+.gift.g-closed{cursor:grab}
+.gift.g-tearing{cursor:grabbing}
+.gift.g-open{cursor:pointer}
+.gift.g-breath .g-body{animation:gBreath 3.4s ease-in-out infinite}
+.gift.g-breath .g-glow{animation:gGlow 3.4s ease-in-out infinite}
+.gift.g-open.g-ready .g-body{animation:gNudge 2.6s ease-in-out infinite}
+@keyframes gBreath{0%,100%{transform:scale(1)}50%{transform:scale(1.035,1.045)}}
+@keyframes gGlow{0%,100%{opacity:.15}50%{opacity:.75}}
+@keyframes gNudge{0%,78%,100%{transform:none}84%{transform:translateY(-4px) rotate(-1.5deg)}90%{transform:translateY(0) rotate(1deg)}95%{transform:none}}
+.g-spark{position:absolute;width:10px;height:10px;margin:-5px;pointer-events:none;opacity:0;background:radial-gradient(closest-side,#fff8dc,rgba(246,217,142,.9) 40%,transparent);clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)}
+.gift.g-breath .g-spark{animation:gTwinkle 3.4s ease-in-out infinite}
+@keyframes gTwinkle{0%,100%{opacity:0;transform:scale(.4)}45%,55%{opacity:1;transform:scale(1.1)}}
+.g-ghost{position:absolute;width:34px;height:40px;pointer-events:none;opacity:0;z-index:3;filter:drop-shadow(0 3px 4px rgba(0,0,0,.45))}
+.g-fly{position:fixed;left:0;top:0;pointer-events:none;will-change:transform;z-index:50;filter:drop-shadow(0 10px 14px rgba(0,0,0,.45))}
+.g-label{position:fixed;left:0;top:0;pointer-events:none;z-index:51;text-align:center;white-space:nowrap;font:400 1.25rem/1.15 var(--f-display);color:#f6d98e;text-shadow:0 2px 0 var(--ink),0 0 14px rgba(0,0,0,.6);opacity:0;transition:opacity .25s}
+.g-label small{display:block;margin-top:4px;direction:ltr;unicode-bidi:isolate;font:600 .78rem/1 var(--f-mono);color:rgba(242,230,204,.85);text-shadow:0 1px 2px #000}
+.g-label.on{opacity:1}
+.g-piece{position:fixed;left:0;top:0;pointer-events:none;z-index:49}
+
+.gstage{position:fixed;inset:40px 0 0;z-index:40;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,rgba(70,34,40,.9),rgba(18,9,5,.96) 75%);transition:background .7s}
+.gstage.lit{background:transparent}
+.gstage .gift-host{position:fixed;left:50%;top:44%;width:230px;height:253px;margin:-126px 0 0 -115px;transition:transform .8s cubic-bezier(.3,.8,.3,1)}
+.gstage .gcard{position:fixed;left:0;right:0;top:calc(44% + 152px);display:grid;justify-items:center;gap:8px;padding:0 24px;text-align:center;transition:opacity .4s}
+.gstage .gcard h2{margin:0;font:400 2.1rem/1.1 var(--f-display);color:#f6d98e;letter-spacing:.01em}
+.gstage .gcard p{margin:0;color:rgba(242,230,204,.9);font-size:1rem}
+.gstage .gcard.dim{opacity:.35}
+.gstage .later{margin-top:10px;border:0;background:none;color:rgba(242,230,204,.65);font:500 .85rem/1 var(--f-body);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.gstage .later:hover{color:var(--ivory)}
+.gstage .gnext{position:fixed;margin:0;font:600 .82rem/1.2 var(--f-body);color:#f6d98e;text-align:center;opacity:0;transition:opacity .3s;transform:translateX(-50%);white-space:nowrap;pointer-events:none}
+.gstage .gnext.on{opacity:1}
+.gspot{position:absolute;border-radius:10px;box-shadow:0 0 0 200vmax rgba(18,9,5,.84);pointer-events:none;opacity:0;transition:opacity .6s}
+.gspot.on{opacity:1}
+.gspot::after{content:"";position:absolute;inset:-6px;border:2px dashed rgba(246,217,142,.55);border-radius:14px}
+.gstage .gend{position:fixed;z-index:2;display:grid;justify-items:center;gap:10px;text-align:center;transform:translate(-50%,-50%);animation:gIn .7s cubic-bezier(.2,.9,.3,1.2) both}
+.gstage .gend h2{margin:0;font:400 2.4rem/1.05 var(--f-display);color:#f6d98e;text-shadow:0 3px 0 var(--ink)}
+.gstage .gend p{margin:0;max-width:270px;color:rgba(242,230,204,.92)}
+.gstage .gend .wn-see{margin-top:6px;padding:10px 18px;font-size:.9rem}
+.gstage .g-snow{z-index:1}
+.gstage.closing{opacity:0;transition:opacity .5s}
+@keyframes gIn{from{opacity:0;transform:translate(-50%,-50%) translateY(8px) scale(.97)}}
+
+/* the shelf: each rug waits in a dashed slot until it lands; put off, the present waits on the shelf */
+.grid button.g-slot{position:relative}
+.grid button.g-slot img,.grid button.g-slot span,.grid button.g-slot .badge,.grid button.g-slot .tile-from{visibility:hidden}
+.grid button.g-slot::after{content:"";position:absolute;left:0;right:0;top:0;aspect-ratio:360/228;border:2px dashed rgba(246,217,142,.45);border-radius:6px;background:rgba(246,217,142,.04)}
+.grid button.g-pop img{animation:slotPop .55s cubic-bezier(.2,.9,.3,1.5)}
+@keyframes slotPop{0%{transform:scale(.6);opacity:.2}60%{transform:scale(1.12)}100%{transform:none}}
+.grid.shaped{position:relative}
+.grid.shaped>.gift-card{display:none}
+.grid.shaped.wrapped>.gift-card{position:absolute;inset:-6px;z-index:2;display:flex;align-items:center;justify-content:center;gap:18px;padding:16px;border:0;border-radius:8px;cursor:pointer;
+  background:rgba(34,19,12,.9);outline:2px dashed rgba(246,217,142,.55);outline-offset:-6px;color:var(--ivory);text-align:start}
+.grid.shaped.wrapped .gift-card:hover{background:rgba(58,31,38,.95)}
+.gift-card svg{width:64px;height:70px;flex:none;filter:drop-shadow(0 6px 8px rgba(0,0,0,.5))}
+.gift-card .gc-t{display:grid;gap:4px}
+.gift-card b{font:400 1.35rem/1.1 var(--f-display);color:#f6d98e}
+.gift-card span{font:500 .88rem/1.35 var(--f-body);color:rgba(242,230,204,.85)}
+.grid.shaped.wrapped .gift-card:hover svg{animation:gNudge 1.4s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.gift .g-body,.gift .g-glow,.gift .g-spark,.grid button.g-pop img,.gift-card svg{animation:none!important}.gstage .gift-host{transition:none}}

@@ -1,6 +1,6 @@
 import * as THREE from './vendor/three.module.js';
 import { Cloth } from './cloth.js';
-import { makeRugCanvases, STYLES, loadRugFonts, setOwnPicture } from './rugTexture.js';
+import { makeRugCanvases, STYLES, loadRugFonts, setOwnPicture, rugAspect, rugShaped } from './rugTexture.js';
 
 const api = window.halim || null; // provided by Electron preload; absent in a plain browser
 // 'mirror': this window only draws the part of the rug that lies on its screen, from positions the rug's own window
@@ -107,6 +107,9 @@ let state = {
 };
 const W8 = () => WEIGHTS[state.weight] || WEIGHTS.normal;
 let cloth, geom, front, back, pick, textures = [];
+// A rug that isn't a rectangle: its outline as a small alpha map (w by h, one byte a pixel), what share of its box it
+// covers, and which grid cells it reaches into. Null for a rectangle.
+let shape = null;
 
 // ---------- the Invisible rug ----------
 // It shows the wallpaper pixel that is right behind each point of it, so whatever lies under it on the desktop
@@ -234,12 +237,15 @@ function invisibleMaterial(side) {
 }
 
 function makeMaterials(style) {
+  shape = null;
   if (STYLES[style]?.invisible) {
     if (!wallTex) drawWallpaper();
     return { front: invisibleMaterial(THREE.FrontSide), back: invisibleMaterial(THREE.BackSide), invisible: true };
   }
   textures.forEach((t) => t.dispose());
-  const { front: fc, back: bc, bump } = makeRugCanvases(style, ASPECT);
+  const aspect = rugAspect(style), shaped = rugShaped(style);
+  const { front: fc, back: bc, bump } = makeRugCanvases(style, aspect);
+  if (shaped) shape = readShape(fc);
   const ft = new THREE.CanvasTexture(fc);
   ft.colorSpace = THREE.SRGBColorSpace;
   ft.anisotropy = renderer.capabilities.getMaxAnisotropy();
@@ -247,16 +253,57 @@ function makeMaterials(style) {
   bt.colorSpace = THREE.SRGBColorSpace;
   const bm = new THREE.CanvasTexture(bump);
   bm.wrapS = bm.wrapT = THREE.RepeatWrapping;
-  bm.repeat.set(10, 10 / ASPECT);
+  bm.repeat.set(10, 10 / aspect);
   textures = [ft, bt, bm];
+  // a shaped rug: the transparent outside of its picture isn't drawn (and casts no shadow); alpha to coverage keeps the
+  // cut edge smooth
+  const cutout = shaped ? { alphaTest: 0.5, alphaToCoverage: true } : {};
   return {
-    front: new THREE.MeshStandardMaterial({ map: ft, bumpMap: bm, bumpScale: 0.6, roughness: 0.96, metalness: 0, side: THREE.FrontSide }),
-    back: new THREE.MeshStandardMaterial({ map: bt, roughness: 1, metalness: 0, side: THREE.BackSide }),
+    front: new THREE.MeshStandardMaterial({ map: ft, bumpMap: bm, bumpScale: 0.6, roughness: 0.96, metalness: 0, side: THREE.FrontSide, ...cutout }),
+    back: new THREE.MeshStandardMaterial({ map: bt, roughness: 1, metalness: 0, side: THREE.BackSide, ...cutout }),
   };
+}
+
+// The outline of a shaped rug, from its picture's transparency: a small alpha map and the share of the box it covers.
+function readShape(canvas) {
+  const w = 160, h = Math.max(24, Math.round(w * canvas.height / canvas.width));
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const x = c.getContext('2d'); x.drawImage(canvas, 0, 0, w, h);
+  const d = x.getImageData(0, 0, w, h).data, a = new Uint8Array(w * h);
+  let on = 0;
+  for (let i = 0; i < w * h; i++) { a[i] = d[i * 4 + 3]; if (a[i] > 127) on++; }
+  return { w, h, a, cover: on / (w * h) };
+}
+// Is the point (u, v) of the rug (0..1 across and down) inside its outline?
+function inShape(u, v) {
+  if (!shape) return true;
+  const x = Math.min(shape.w - 1, Math.max(0, Math.floor(u * shape.w))), y = Math.min(shape.h - 1, Math.max(0, Math.floor(v * shape.h)));
+  return shape.a[y * shape.w + x] > 127;
+}
+// The grid cells (nx-1 by ny-1) the outline reaches into.
+function shapeCells(nx, ny) {
+  const cw = nx - 1, ch = ny - 1, cells = new Uint8Array(cw * ch), S = 5;
+  for (let j = 0; j < ch; j++) for (let i = 0; i < cw; i++) {
+    let on = 0;
+    for (let b = 0; b <= S && !on; b++) for (let a = 0; a <= S && !on; a++) if (inShape((i + a / S) / cw, (j + b / S) / ch)) on = 1;
+    cells[j * cw + i] = on;
+  }
+  return cells;
 }
 
 // Points across the rug. Fewer points make the physics cheaper; 26 still folds smoothly at every size.
 const GRID = 26;
+// A rug of another shape gets about as many points (and so costs about the same) as the usual one: more across for a
+// long runner, fewer for a round one. And its size is set so it covers about as much of the desktop.
+function gridFor(aspect) { return aspect === ASPECT ? GRID : Math.max(14, Math.round(Math.sqrt(GRID * 17 * aspect))); }
+function widthFor(aspect) {
+  const base = SIZES[state.size] || SIZES.orta;
+  if (aspect === ASPECT && !shape) return base;
+  // about the area of the usual rug of this size, but never longer than a quarter more than it, nor taller than it is long
+  let w = Math.sqrt(base * base / ASPECT * 0.95 * aspect / (shape ? shape.cover : 1));
+  w = Math.min(w, base * 1.25, base * 0.95 * aspect);
+  return Math.round(w);
+}
 
 // Where a rug saved with the old 40-point grid lay, and which way it pointed.
 function savedPlace(p) {
@@ -272,14 +319,19 @@ function savedPlace(p) {
 function buildRug({ keepPose = true, saved = null } = {}) {
   let cx = W * 0.5, cy = H * 0.55, angle = 0;
   if (keepPose && cloth) { ({ x: cx, y: cy } = cloth.centroid()); angle = cloth.angle(); }
-  const width = SIZES[state.size] || SIZES.orta;
+  // the picture first: a shaped rug's outline decides its size and which points are part of it
+  const mats = makeMaterials(state.style);
+  const aspect = rugAspect(state.style), width = widthFor(aspect), height = width / aspect, nx = gridFor(aspect);
   // A pose saved with another grid (before 1.16.7 the rug had 40 points across): lay the rug flat where it was.
-  if (saved && saved.length % 3 === 0 && saved.length !== Cloth.count(width, width / ASPECT, GRID) * 3) {
+  if (saved && saved.length % 3 === 0 && saved.length !== Cloth.count(width, height, nx) * 3) {
     const old = savedPlace(saved);
     if (old) ({ x: cx, y: cy, angle } = old);
     saved = null;
   }
-  cloth = new Cloth({ width, height: width / ASPECT, cx, cy, angle, nx: GRID });
+  const cells = shape ? shapeCells(nx, Cloth.rows(width, height, nx)) : null;
+  cloth = new Cloth({ width, height, cx, cy, angle, nx, cells });
+  // the box of a shaped rug is laid out round (cx, cy); move it so the rug itself is
+  if (shape) { const c0 = cloth.centroid(); cloth.translate(cx - c0.x, cy - c0.y); }
   cloth.setWeight(W8());
   if (saved) {
     cloth.pos.set(saved);
@@ -288,7 +340,7 @@ function buildRug({ keepPose = true, saved = null } = {}) {
 
   if (front) { scene.remove(front, back); geom.dispose(); front.material.dispose(); back.material.dispose(); }
   geom = new THREE.BufferGeometry();
-  const nx = cloth.nx, ny = cloth.ny;
+  const ny = cloth.ny;
   const uv = new Float32Array(cloth.n * 2);
   for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
     const p = j * nx + i;
@@ -297,6 +349,7 @@ function buildRug({ keepPose = true, saved = null } = {}) {
   }
   const index = [];
   for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
+    if (!cloth.cellOn(i, j)) continue;
     const a = j * nx + i, b = a + 1, c = a + nx, d = c + 1;
     // screen y is flipped into world y, so this winding faces the camera
     index.push(a, c, b, b, c, d);
@@ -304,7 +357,6 @@ function buildRug({ keepPose = true, saved = null } = {}) {
   geom.setIndex(index);
   geom.setAttribute('position', new THREE.BufferAttribute(new Float32Array(cloth.n * 3), 3));
   geom.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-  const mats = makeMaterials(state.style);
   front = new THREE.Mesh(geom, mats.front);
   back = new THREE.Mesh(geom, mats.back);
   // The Invisible rug casts no shadow and takes none, or it would give itself away.
@@ -337,8 +389,9 @@ function hitTest(mx, my) {
   if (state.hidden || !pick) return null;   // no rug yet: still starting up
   ndc.set((mx / W) * 2 - 1, -(my / H) * 2 + 1);
   raycaster.setFromCamera(ndc, camera);
-  const hit = raycaster.intersectObject(pick, false)[0];
-  return hit || null;
+  // a shaped rug: the first hit inside its outline (the clear corners round a round rug let clicks through)
+  for (const hit of raycaster.intersectObject(pick, false)) if (!shape || !hit.uv || inShape(hit.uv.x, 1 - hit.uv.y)) return hit;
+  return null;
 }
 
 // Screen point → world point on the horizontal plane at height z (screen coords).
@@ -490,7 +543,7 @@ function poseIntact(c) {
   for (let k = 0; k < p.length; k++) if (!Number.isFinite(p[k])) return false;
   for (let j = 0; j < c.ny; j++) for (let i = 0; i < c.nx; i++) {
     const a = (j * c.nx + i) * 3;
-    for (const [b, rest] of [[i < c.nx - 1 ? a + 3 : -1, c.dx], [j < c.ny - 1 ? a + c.nx * 3 : -1, c.dy]]) {
+    for (const [b, rest] of [[i < c.nx - 1 && c.hEdge(i, j) ? a + 3 : -1, c.dx], [j < c.ny - 1 && c.vEdge(i, j) ? a + c.nx * 3 : -1, c.dy]]) {
       if (b < 0) continue;
       const d = Math.hypot(p[b] - p[a], p[b + 1] - p[a + 1], p[b + 2] - p[a + 2]);
       if (d > rest * 2.5 || d < rest * 0.2) return false;
@@ -506,6 +559,8 @@ function flatten() {
   // a little drop so it settles visibly
   for (let i = 0; i < cloth.n; i++) cloth.pos[i * 3 + 2] += 40;
   cloth.prev.set(cloth.pos);
+  // layFlat puts a shaped rug's middle where its box's middle was: keep the rug itself where it lay
+  const c2 = cloth.centroid(); cloth.translate(x - c2.x, y - c2.y);
   wake();
 }
 

@@ -16,12 +16,16 @@ const AIR = 0.03;
 const ZCAP = 0.6;
 
 export class Cloth {
-  constructor({ width, height, cx, cy, angle = 0, nx = 40 }) {
+  // `cells`: for a rug that isn't a rectangle (round, oval, a half-moon, a tree…), one byte per grid cell, (nx-1) by
+  // (ny-1), set where the rug's shape reaches into that cell. Only those cells and the points at their corners are part
+  // of the rug; the rest of the grid is left out of the physics, the folds and the drawing.
+  constructor({ width, height, cx, cy, angle = 0, nx = 40, cells = null }) {
     this.width = width;
     this.height = height;
     this.nx = nx;
-    this.ny = Math.max(6, Math.round((nx - 1) * (height / width)) + 1);
+    this.ny = Cloth.rows(width, height, nx);
     this.n = this.nx * this.ny;
+    this.setCells(cells);
     this.dx = width / (this.nx - 1);
     this.dy = height / (this.ny - 1);
     this.spacing = Math.min(this.dx, this.dy);
@@ -44,8 +48,51 @@ export class Cloth {
     this.buildTriangles();
   }
 
-  // How many points a rug of this size has with nx points across.
-  static count(width, height, nx) { return nx * Math.max(6, Math.round((nx - 1) * (height / width)) + 1); }
+  // How many rows of points, and how many points in all, a rug of this size has with nx points across.
+  static rows(width, height, nx) { return Math.max(6, Math.round((nx - 1) * (height / width)) + 1); }
+  static count(width, height, nx) { return nx * Cloth.rows(width, height, nx); }
+
+  // Which points belong to the rug (all of them for a rectangle), the list of those that do, and for every point that
+  // doesn't the nearest one that does (it is kept on top of that one, so nothing drawn or measured ever sees it apart).
+  setCells(cells) {
+    const { nx, ny, n } = this;
+    this.cells = cells;
+    const alive = this.alive = new Uint8Array(n);
+    if (!cells) alive.fill(1);
+    else for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) if (cells[j * (nx - 1) + i]) {
+      const a = j * nx + i; alive[a] = alive[a + 1] = alive[a + nx] = alive[a + nx + 1] = 1;
+    }
+    const live = []; for (let p = 0; p < n; p++) if (alive[p]) live.push(p);
+    this.live = Int32Array.from(live);
+    // nearest living point for each of the others, by a breadth-first walk over the grid
+    const to = this.deadTo = new Int32Array(n).fill(-1), queue = [];
+    for (const p of live) { to[p] = p; queue.push(p); }
+    for (let q = 0; q < queue.length; q++) {
+      const p = queue[q], i = p % nx, j = (p / nx) | 0;
+      for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const ii = i + di, jj = j + dj;
+        if (ii < 0 || jj < 0 || ii >= nx || jj >= ny) continue;
+        const r = jj * nx + ii;
+        if (to[r] === -1) { to[r] = to[p]; queue.push(r); }
+      }
+    }
+    const dead = []; for (let p = 0; p < n; p++) if (!alive[p]) dead.push(p);
+    this.dead = Int32Array.from(dead);
+  }
+
+  cellOn(i, j) { return i >= 0 && j >= 0 && i < this.nx - 1 && j < this.ny - 1 && (!this.cells || this.cells[j * (this.nx - 1) + i] !== 0); }
+  // the thread from (i,j) to (i+1,j), and from (i,j) to (i,j+1): part of the rug when a cell beside it is
+  hEdge(i, j) { return this.cellOn(i, j - 1) || this.cellOn(i, j); }
+  vEdge(i, j) { return this.cellOn(i - 1, j) || this.cellOn(i, j); }
+
+  // Keep the points that aren't part of the rug on top of their nearest point that is, at rest.
+  snapDead() {
+    const { pos, prev, dead, deadTo } = this;
+    for (let q = 0; q < dead.length; q++) {
+      const k = dead[q] * 3, t = deadTo[dead[q]] * 3;
+      pos[k] = prev[k] = pos[t]; pos[k + 1] = prev[k + 1] = pos[t + 1]; pos[k + 2] = prev[k + 2] = pos[t + 2];
+    }
+  }
 
   idx(i, j) { return j * this.nx + i; }
 
@@ -65,9 +112,18 @@ export class Cloth {
 
   buildConstraints() {
     const a = [], b = [], rest = [], stiff = [];
+    const shaped = !!this.cells;
+    // along a row or a column, a spring over several threads only where every one of them is part of the rug
+    const runOk = (i0, j0, i1, j1) => {
+      if (!shaped) return true;
+      if (j0 === j1) { for (let i = Math.min(i0, i1); i < Math.max(i0, i1); i++) if (!this.hEdge(i, j0)) return false; return true; }
+      if (i0 === i1) { for (let j = Math.min(j0, j1); j < Math.max(j0, j1); j++) if (!this.vEdge(i0, j)) return false; return true; }
+      return this.cellOn(Math.min(i0, i1), Math.min(j0, j1));   // a diagonal: the cell it crosses
+    };
     const add = (i0, j0, i1, j1, k) => {
       if (i1 < 0 || j1 < 0 || i1 >= this.nx || j1 >= this.ny) return;
       if (i0 < 0 || j0 < 0 || i0 >= this.nx || j0 >= this.ny) return;
+      if (!runOk(i0, j0, i1, j1)) return;
       const p = this.idx(i0, j0), q = this.idx(i1, j1);
       a.push(p); b.push(q);
       rest.push(Math.hypot((i1 - i0) * this.dx, (j1 - j0) * this.dy));
@@ -101,6 +157,7 @@ export class Cloth {
   buildTriangles() {
     const { nx, ny } = this, t = [], ti = [], tj = [];
     for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
+      if (!this.cellOn(i, j)) continue;
       const a = j * nx + i, b = a + 1, c = a + nx, d = c + 1;
       t.push(a * 3, c * 3, b * 3, b * 3, c * 3, d * 3); ti.push(i, i); tj.push(j, j);
     }
@@ -252,6 +309,7 @@ export class Cloth {
       const mv = Math.abs(pos[k] - prev[k]) + Math.abs(pos[k + 1] - prev[k + 1]) + Math.abs(pos[k + 2] - prev[k + 2]);
       if (mv > moved) moved = mv;
     }
+    if (this.dead.length) this.snapDead();
     return moved;
   }
 
@@ -263,8 +321,9 @@ export class Cloth {
     this.nc = 0;
     // a rug lying flat can't touch itself: only the part around the raised points matters
     let bx0 = Infinity, by0 = Infinity, bx1 = -Infinity, by1 = -Infinity, raised = 0;
+    const alive = this.alive;
     for (let p = 0, k = 0; p < n; p++, k += 3) {
-      if (pos[k + 2] < low && prev[k + 2] < low) continue;
+      if (!alive[p] || (pos[k + 2] < low && prev[k + 2] < low)) continue;
       raised++;
       if (pos[k] < bx0) bx0 = pos[k]; if (pos[k] > bx1) bx1 = pos[k];
       if (pos[k + 1] < by0) by0 = pos[k + 1]; if (pos[k + 1] > by1) by1 = pos[k + 1];
@@ -280,7 +339,7 @@ export class Cloth {
     grid.fill(-1, 0, gw * gh);
     for (let p = 0, k = 0; p < n; p++, k += 3) {
       const x = pos[k], y = pos[k + 1];
-      if (x < bx0 || x > bx1 || y < by0 || y > by1) continue;
+      if (!alive[p] || x < bx0 || x > bx1 || y < by0 || y > by1) continue;
       const c = (Math.floor(y * inv) - oy) * gw + (Math.floor(x * inv) - ox);
       nextP[p] = grid[c]; grid[c] = p;
     }
@@ -385,10 +444,10 @@ export class Cloth {
   // True when the rug passes through itself somewhere (an edge of the mesh goes through a triangle it isn't part
   // of). The collisions keep that from happening; this is the check for when it happened anyway.
   crossesItself() {
-    const { pos, n, nx, ny, tri, nt } = this, low = this.floorZ + this.thickness * 0.5;
+    const { pos, n, nx, ny, tri, nt, alive } = this, low = this.floorZ + this.thickness * 0.5;
     let bx0 = Infinity, by0 = Infinity, bx1 = -Infinity, by1 = -Infinity, raised = 0;
     for (let p = 0, k = 0; p < n; p++, k += 3) {
-      if (pos[k + 2] < low) continue;
+      if (!alive[p] || pos[k + 2] < low) continue;
       raised++;
       if (pos[k] < bx0) bx0 = pos[k]; if (pos[k] > bx1) bx1 = pos[k];
       if (pos[k + 1] < by0) by0 = pos[k + 1]; if (pos[k + 1] > by1) by1 = pos[k + 1];
@@ -431,9 +490,9 @@ export class Cloth {
     };
     for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
       const k = (j * nx + i) * 3;
-      if (i < nx - 1 && pierces(k, k + 3)) return true;
-      if (j < ny - 1 && pierces(k, k + nx * 3)) return true;
-      if (i < nx - 1 && j < ny - 1 && pierces(k + 3, k + nx * 3)) return true;
+      if (i < nx - 1 && this.hEdge(i, j) && pierces(k, k + 3)) return true;
+      if (j < ny - 1 && this.vEdge(i, j) && pierces(k, k + nx * 3)) return true;
+      if (i < nx - 1 && j < ny - 1 && this.cellOn(i, j) && pierces(k + 3, k + nx * 3)) return true;
     }
     return false;
   }
@@ -441,20 +500,24 @@ export class Cloth {
   // Highest point above the floor; a settled rug piled much higher than a couple of layers is tangled.
   maxHeight() {
     let z = 0;
-    for (let p = 0; p < this.n; p++) if (this.pos[p * 3 + 2] > z) z = this.pos[p * 3 + 2];
+    for (const p of this.live) if (this.pos[p * 3 + 2] > z) z = this.pos[p * 3 + 2];
     return z - this.floorZ;
   }
 
   centroid() {
     let x = 0, y = 0;
-    for (let p = 0; p < this.n; p++) { x += this.pos[p * 3]; y += this.pos[p * 3 + 1]; }
-    return { x: x / this.n, y: y / this.n };
+    const live = this.live;
+    for (let q = 0; q < live.length; q++) { const k = live[q] * 3; x += this.pos[k]; y += this.pos[k + 1]; }
+    return { x: x / live.length, y: y / live.length };
   }
 
-  // Orientation of the long edge, estimated from the two middle rows.
+  // Orientation of the long edge, estimated from the middle row (its first and last points that are part of the rug).
   angle() {
     const j = (this.ny / 2) | 0;
-    const a = this.idx(0, j) * 3, b = this.idx(this.nx - 1, j) * 3;
+    let i0 = 0, i1 = this.nx - 1;
+    while (i0 < i1 && !this.alive[this.idx(i0, j)]) i0++;
+    while (i1 > i0 && !this.alive[this.idx(i1, j)]) i1--;
+    const a = this.idx(i0, j) * 3, b = this.idx(i1, j) * 3;
     return Math.atan2(this.pos[b + 1] - this.pos[a + 1], this.pos[b] - this.pos[a]);
   }
 

@@ -162,7 +162,7 @@
     $('#ownDrop').classList.toggle('locked', !unlocked || expiredPaid);
     $('#ownFile').disabled = !unlocked || expiredPaid;
     // On your desktop
-    if (r.style && $('#nowImg').getAttribute('src') !== thumbOf(r.style)) $('#nowImg').src = thumbOf(r.style);
+    if (r.style && $('#nowImg').getAttribute('src') !== thumbOf(r.style)) { $('#nowImg').src = thumbOf(r.style); setShape($('#nowImg').parentElement, r.style); }
     $('#nowName').textContent = r.style ? nameOf(r.style) : '';
     $('#nowOrigin').textContent = r.style ? whereFrom(r.style) : '';
     $('#surpriseBtn').disabled = !unlocked || expiredPaid;
@@ -313,6 +313,11 @@
       x.beginPath(); x.roundRect(ox + c * K + 0.5, oy + r * K + 0.5, K - 1, K - 1, 2); x.fill();
     }
   })();
+  // A rug that isn't a rectangle (round, oval, a half-moon, a runner, a tree…): its button in the gallery says which
+  // shape, and every other picture of it (search results, the band, "On your desktop") says the same, so it's shown
+  // as the rug alone on a clear ground instead of filling a rectangle.
+  function setShape(el, k) { const s = $(`#swatches [data-style="${k}"]`)?.dataset.shape; if (s) el.dataset.shape = s; else delete el.dataset.shape; }
+
   // What's new: the rugs the last update brought, in a band above the tabs until it's closed (it comes back with the
   // next update that brings rugs), and "+12" on their pack's tab until that pack is opened
   const wn = (() => {
@@ -326,7 +331,7 @@
     band.hidden = false; $('#party').hidden = true;
     const strip = $('#wnStrip');
     for (const k of keys) {
-      const b = document.createElement('button'); b.type = 'button'; b.dataset.k = k; b.setAttribute('role', 'radio');
+      const b = document.createElement('button'); b.type = 'button'; b.dataset.k = k; b.setAttribute('role', 'radio'); setShape(b, k);
       const img = document.createElement('img'); img.alt = ''; img.src = $(`#swatches [data-style="${k}"] img`).getAttribute('src');
       b.append(img, document.createElement('span'));
       b.addEventListener('click', () => dc.rug('style', k));
@@ -336,6 +341,7 @@
     $('#wnSee').addEventListener('click', () => {
       showColl(pack); tab?.click();
       const first = $(`.coll[data-coll="${pack}"] [data-style="${keys[0]}"]`);
+      const country = first?.closest('.country')?.dataset.country; if (country) showCountry(country);   // e.g. USA inside Americas
       first?.scrollIntoView({ block: 'center', behavior: 'smooth' });
     });
     // the letter to Russian speakers: a thank-you, and "how did you find us?", answered into the contact inbox
@@ -422,7 +428,7 @@
     const hits = index.filter((it) => words.every((w) => it.hay.includes(w))).map((it, i) => [rank(it), i, it]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((x) => x[2]);
     $('#resultsHead').textContent = hits.length ? T.found(hits.length) : T.noMatch;
     $('#resultsGrid').replaceChildren(...hits.map((it) => {
-      const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.style = it.k;
+      const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.style = it.k; setShape(b, it.k);
       const img = document.createElement('img'); img.src = `./thumbs/${it.k}.webp`; img.alt = '';
       const small = document.createElement('small'); small.className = 'tile-from'; small.textContent = it.from;
       b.append(img, nameWithMark(it, words), small);
@@ -499,11 +505,105 @@
   document.addEventListener('drop', (e) => { e.preventDefault(); $('#ownDrop').classList.remove('over'); const f = dropImage(e); if (f && !$('#ownDrop').classList.contains('locked')) ownTake(f); });
   dc.onOpenOwn?.(() => { showColl('kendi'); const g = $('.gallery'); g.scrollTop = 0; g.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
 
+  // The New Year present (1.33.0): the shaped rugs come wrapped. The first time the panel opens after the update a
+  // present covers it, and a hand shows how to tear its paper; torn open, the New Year pack opens behind it at the new
+  // shelf, a light falls on that shelf, and each click sends one rug from the present to its slot there. "Open later"
+  // leaves the present waiting on the shelf. Once opened it doesn't come back.
+  const GIFT_VER = '1.33.0';
+  const gift = (() => {
+    const shelf = $('#shapedShelf');
+    let opened = true;
+    try { opened = localStorage.getItem('dc-gift') === GIFT_VER; } catch {}
+    if (!shelf || !window.DCGift || opened) return { show() {} };
+    const slots = [...shelf.querySelectorAll('button[data-style]')];
+    slots.forEach((b) => b.classList.add('g-slot'));
+    const card = document.createElement('button'); card.type = 'button'; card.className = 'gift-card';
+    card.innerHTML = '<svg viewBox="0 0 64 70" aria-hidden="true"><rect x="7" y="30" width="50" height="37" rx="2" fill="#a8232a"/><rect x="4" y="21" width="56" height="12" rx="2" fill="#b9282e"/><rect x="28" y="21" width="8" height="46" fill="#e2a83a"/><path d="M32 21c-6-12-20-12-17-3 2 5 11 4 17 3zm0 0c6-12 20-12 17-3-2 5-11 4-17 3z" fill="#e2a83a" stroke="#9c6418" stroke-width="1.5"/><circle cx="16" cy="45" r="2" fill="#f2e6cc"/><circle cx="46" cy="52" r="2" fill="#f2e6cc"/><circle cx="20" cy="60" r="1.6" fill="#e6b04a"/><circle cx="44" cy="39" r="1.6" fill="#e6b04a"/></svg><span class="gc-t"><b data-t="giftOpen"></b><span data-t="giftWaits"></span></span>';
+    shelf.append(card);
+    card.addEventListener('click', () => show());
+    const pics = slots.map((b) => {
+      const r = { k: b.dataset.style, b, src: `./gift/${b.dataset.style}.webp` };
+      const im = new Image(); im.onload = () => { r.ratio = im.naturalWidth / im.naturalHeight; }; im.src = r.src;
+      return r;
+    });
+    let stage = null;
+    const narrow = () => matchMedia('(max-width:860px)').matches;
+    const text = (root) => root.querySelectorAll('[data-t]').forEach((el) => { el.textContent = T[el.dataset.t] || ''; });
+    function show() {
+      if (stage) return;
+      shelf.classList.remove('wrapped');
+      stage = document.createElement('div'); stage.className = 'gstage';
+      stage.setAttribute('role', 'dialog'); stage.setAttribute('aria-modal', 'true'); stage.setAttribute('aria-labelledby', 'giftH');
+      stage.innerHTML = '<div class="gspot"></div><div class="gift-host"></div><div class="gcard"><h2 id="giftH" data-t="giftTitle"></h2><p data-t="giftHow"></p>'
+        + '<button type="button" class="later" data-t="giftLater"></button></div><p class="gnext" data-t="giftNext"></p>';
+      text(stage); document.body.append(stage);
+      const host = $('.gstage .gift-host'), spot = $('.gstage .gspot'), next = $('.gstage .gnext'), side = () => $('.side').getBoundingClientRect();
+      let lit = false;
+      const later = () => { if (g.state !== 'closed') return; stage.remove(); stage = null; shelf.classList.add('wrapped'); removeEventListener('resize', place); };
+      $('.gstage .later').addEventListener('click', later);
+      stage.addEventListener('keydown', (e) => { if (e.key === 'Escape') later(); });
+      // where things go once it's open: the present and the rug on show in the left column (or, in a narrow window,
+      // the rug on show above the shelf and the present in the corner), the light on the shelf
+      function spots() {
+        if (narrow()) { const band = (innerHeight - 40) * 0.38; return { box: [Math.min(90, innerWidth * 0.16), 40 + band * 0.45, 0.5], show: { x: innerWidth * 0.6, y: 40 + band * 0.42, w: Math.min(250, innerWidth * 0.5), h: band * 0.6 } }; }
+        const r = side();
+        return { box: [r.left + r.width / 2, r.top + r.height * 0.8, 0.72], show: { x: r.left + r.width / 2, y: r.top + r.height * 0.32, w: Math.min(250, r.width - 50), h: Math.min(210, r.height * 0.36) } };
+      }
+      function place() {
+        if (!lit) return;
+        const sr = stage.getBoundingClientRect(), gr = shelf.getBoundingClientRect();
+        Object.assign(spot.style, { left: gr.left - sr.left - 10 + 'px', top: gr.top - sr.top - 10 + 'px', width: gr.width + 20 + 'px', height: gr.height + 20 + 'px' });
+        const [x, y, k] = spots().box;
+        host.style.transform = `translate(${x - innerWidth / 2}px,${y - innerHeight * 0.44}px) scale(${k})`;
+        next.style.left = x + 'px'; next.style.top = y + 253 * k / 2 + 12 + 'px';   // under the present
+      }
+      addEventListener('resize', place);
+      // bring the new shelf into view, just under the pack tabs
+      function toShelf() {
+        showColl('yilbasi'); $('.gallery').scrollTop = 0;
+        const h = shelf.previousElementSibling;
+        if (narrow()) { const l = $('.layout'); l.scrollTop += shelf.getBoundingClientRect().top - (40 + (innerHeight - 40) * 0.38 + 24); }
+        else { const g = $('.gallery'), sticky = $('.shelves').getBoundingClientRect().height; g.scrollTop = h.offsetTop - sticky - 18; }
+      }
+      const g = DCGift.create({
+        host, size: 230, hint: 'ghost', label: T.giftLabel, autoFirst: false, hold: 1200,
+        rugs: pics.map((r) => ({ ...r, name: nameOf(r.k) })),
+        onTearStart: () => $('.gstage .gcard')?.classList.add('dim'),
+        showcase: () => spots().show,
+        target: (i, r) => r.b.querySelector('img').getBoundingClientRect(),
+        onOpen: () => {
+          try { localStorage.setItem('dc-gift', GIFT_VER); } catch {}
+          $('.gstage .gcard')?.remove();
+          toShelf(); stage.classList.add('lit'); lit = true; place(); spot.classList.add('on');
+          setTimeout(() => { place(); next.classList.add('on'); g.next(); }, 850);
+        },
+        onShow: () => next.classList.remove('on'),
+        onReady: () => next.classList.add('on'),
+        onLand: (i, r) => { r.b.classList.remove('g-slot'); r.b.classList.add('g-pop'); },
+        onDone: () => {
+          next.remove();
+          DCGift.snow(stage, { count: 140 });
+          const end = document.createElement('div'); end.className = 'gend';
+          const at = narrow() ? { x: innerWidth / 2, y: 40 + (innerHeight - 40) * 0.19 } : (() => { const r = side(); return { x: r.left + r.width / 2, y: r.top + r.height * 0.42 }; })();
+          end.style.left = at.x + 'px'; end.style.top = at.y + 'px';
+          end.innerHTML = '<h2 data-t="giftMerry"></h2><p data-t="giftAdded"></p><button type="button" class="wn-see" data-t="giftSee"></button>';
+          text(end); stage.append(end);
+          const close = () => { if (!stage) return; const s0 = stage; stage = null; s0.classList.add('closing'); setTimeout(() => s0.remove(), 520); removeEventListener('resize', place); };
+          end.querySelector('button').addEventListener('click', close);
+          stage.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+        },
+      });
+      g.el.focus({ preventScroll: true });
+    }
+    return { show };
+  })();
+
   dc.onState((s) => {
     const first = !st;
     st = s;
     if (first || s.lang !== lang) { lang = I18N.LANGS[s.lang] ? s.lang : 'en'; T = I18N.strings(lang); applyStrings(); buildLangSelect(); window.__t_trial_used = T.reasons.trial_used; }
     render();
+    if (first) gift.show();
   });
   dc.ready();
 })();

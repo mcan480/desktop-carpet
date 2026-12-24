@@ -189,7 +189,7 @@
       <button type="button" class="party-x" id="partyX"><span aria-hidden="true">×</span><span class="sr" data-t="partyClose">Close</span></button>
     </div>
     <!-- What's new: the rugs the last update brought, with a way to them; it comes back with each update that brings more -->
-    <div class="party whatsnew" id="whatsNew" data-version="1.32.1" data-pack="russia" data-rugs="gorodets dimkovo torjok ayaz icigi bogorodsk amurkaplan altay blini mantar transsibir satranc" hidden>
+    <div class="party whatsnew" id="whatsNew" data-version="1.33.0" data-pack="americas" data-rugs="yuzukyorgan distelfink havaiyorgan kanavice bandana cicekgucu goldengate nytaksi miami yenisonbahar nehirvapuru roket" hidden>
       <div class="wn-head">
         <p class="party-text"><b data-t="wnTitle">New in this update</b><span id="wnSub"></span></p>
         <button type="button" class="wn-see" id="wnSee"></button>
@@ -205,7 +205,7 @@
           <p class="msg" id="ruMsg" role="status" hidden></p>
         </form>
       </div>
-      <p class="wn-also" data-t="wnAlso">Also new: with two screens, the rug now lies across both at once.</p>
+      <p class="wn-also" data-t="wnAlso">Also new: rugs now come in shapes too: round, oval, half-moon and more.</p>
       <button type="button" class="party-x" id="wnX"><span aria-hidden="true">×</span><span class="sr" data-t="partyClose">Close</span></button>
     </div>
     <!-- Search results: every rug that matches, from any pack -->
@@ -321,12 +321,24 @@
               <button type="button" role="radio" data-style="ambar"><img src="./thumbs/ambar.webp" alt=""><span data-t="s_ambar">Barn Star</span></button>
               <button type="button" role="radio" data-style="yalniz"><img src="./thumbs/yalniz.webp" alt=""><span data-t="s_yalniz">Lone Star</span></button>
               <button type="button" role="radio" data-style="bizon"><img src="./thumbs/bizon.webp" alt=""><span data-t="s_bizon">Bison Plains</span></button>
+              <button type="button" role="radio" data-style="yuzukyorgan"><img src="./thumbs/yuzukyorgan.webp" alt=""><i class="badge" data-t="newBadge">NEW</i><span data-t="s_yuzukyorgan">Double Wedding Ring</span></button>
+              <button type="button" role="radio" data-style="distelfink"><img src="./thumbs/distelfink.webp" alt=""><i class="badge" data-t="newBadge">NEW</i><span data-t="s_distelfink">Pennsylvania Birds</span></button>
+              <button type="button" role="radio" data-style="havaiyorgan"><img src="./thumbs/havaiyorgan.webp" alt=""><i class="badge" data-t="newBadge">NEW</i><span data-t="s_havaiyorgan">Hawaiian Quilt</span></button>
+              <button type="button" role="radio" data-style="kanavice"><img src="./thumbs/kanavice.webp" alt=""><i class="badge" data-t="newBadge">NEW</i><span data-t="s_kanavice">Cross-Stitch Sampler</span></button>
+              <button type="button" role="radio" data-style="bandana"><img src="./thumbs/bandana.webp" alt=""><i class="badge" data-t="newBadge">NEW</i><span data-t="s_bandana">Red Bandana</span></button>
+              <button type="button" role="radio" data-style="cicekgucu"><img src="./thumbs/cicekgucu.webp" alt=""><i class="badge" data-t="newBadge">NEW</i><span data-t="s_cicekgucu">Flower Power</span></button>
               <button type="button" role="radio" data-style="kartpostal"><img src="./thumbs/kartpostal.webp" alt=""><span data-t="s_kartpostal">Greetings from America</span></button>
               <button type="button" role="radio" data-style="millipark"><img src="./thumbs/millipark.webp" alt=""><span data-t="s_millipark">See America</span></button>
               <button type="button" role="radio" data-style="beyzbol"><img src="./thumbs/beyzbol.webp" alt=""><span data-t="s_beyzbol">Ballpark</span></button>
               <button type="button" role="radio" data-style="basketbol"><img src="./thumbs/basketbol.webp" alt=""><span data-t="s_basketbol">Hardwood Court</span></button>
               <button type="button" role="radio" data-style="diner"><img src="./thumbs/diner.webp" alt=""><span data-t="s_diner">Diner</span></button>
               <button type="button" role="radio" data-style="route66"><img src="./thumbs/route66.webp" alt=""><span data-t="s_route66">Route 66</span></button>
+              <button type="button" role="radio" data-style="goldengate"><img src="./thumbs/goldengate.webp" alt=""><i class="badge" data-t="newBadge">NEW</i><span data-t="s_goldengate">Golden Gate in the Fog</span></button>
+              <button type="button" role="radio" data-style="nytaksi"><img src="./thumbs/nytaksi.webp" alt=""><i class="badge" data-t="newBadge">NEW</i><span data-t="s_nytaksi">New York Taxis</span></button>
+              <button type="button" role="radio" data-style="miami"><img src="./thumbs/miami.webp" alt=""><i class="badge" data-t="newBadge">NEW</i><span data-t="s_miami">Miami Beach</span></button>
+              <button type="button" role="radio" data-style="yenisonbahar"><img src="./thumbs/yenisonbahar.webp" alt=""><i class="badge" data-t="newBadge">NEW</i><span data-t="s_yenisonbahar">Autumn in New England</span></button>
+              <button type="button" role="radio" data-style="nehirvapuru"><img src="./thumbs/nehirvapuru.webp" alt=""><i class="badge" data-t="newBadge">NEW</i><span data-t="s_nehirvapuru">Mississippi Steamboat</span></button>
+              <button type="button" role="radio" data-style="roket"><img src="./thumbs/roket.webp" alt=""><i class="badge" data-t="newBadge">NEW</i><span data-t="s_roket">Liftoff</span></button>
             </div>
           </div>
           <div class="country" data-country="canada" role="tabpanel" hidden>
@@ -1072,6 +1084,15 @@
       <!-- New Year: the patterns and crafts and the picture rugs on two shelves -->
       <div class="coll" data-coll="yilbasi" role="tabpanel" hidden>
         <header class="pack-head"><h3><span data-t="yilbasi">New Year</span></h3><p class="pack-count"></p><p class="pack-tag" data-t="yilbasiTag"></p></header>
+        <h4 class="room-shelf" data-t="shapedShelf">Shaped rugs</h4>
+        <div class="grid shaped" id="shapedShelf">
+          <button type="button" role="radio" data-style="rengeyigi" data-shape="round"><img src="./thumbs/rengeyigi.webp" alt=""><i class="badge" data-t="newBadge">NEW</i><span data-t="s_rengeyigi">Reindeer Ring</span></button>
+          <button type="button" role="radio" data-style="kurabiyeadam" data-shape="free"><img src="./thumbs/kurabiyeadam.webp" alt=""><i class="badge" data-t="newBadge">NEW</i><span data-t="s_kurabiyeadam">Gingerbread Man</span></button>
+          <button type="button" role="radio" data-style="kapifeneri" data-shape="halfmoon"><img src="./thumbs/kapifeneri.webp" alt=""><i class="badge" data-t="newBadge">NEW</i><span data-t="s_kapifeneri">Doorstep Lantern</span></button>
+          <button type="button" role="radio" data-style="suslucam" data-shape="free"><img src="./thumbs/suslucam.webp" alt=""><i class="badge" data-t="newBadge">NEW</i><span data-t="s_suslucam">Little Fir</span></button>
+          <button type="button" role="radio" data-style="orgu" data-shape="oval"><img src="./thumbs/orgu.webp" alt=""><i class="badge" data-t="newBadge">NEW</i><span data-t="s_orgu">Braided Holiday Rug</span></button>
+          <button type="button" role="radio" data-style="oyuncaktren" data-shape="runner"><img src="./thumbs/oyuncaktren.webp" alt=""><i class="badge" data-t="newBadge">NEW</i><span data-t="s_oyuncaktren">Toy Train</span></button>
+        </div>
         <h4 class="room-shelf" data-t="medKnot">Patterns and crafts</h4>
         <div class="grid">
           <button type="button" role="radio" data-style="camsus"><img src="./thumbs/camsus.webp" alt=""><span data-t="s_camsus">Glass Baubles</span></button>
@@ -1125,6 +1146,7 @@
 </footer>
 
 <script src="./i18n.js"></script>
+<script src="./gift.js"></script>
 <script src="./panel.js"></script>
 </body>
 </html>
