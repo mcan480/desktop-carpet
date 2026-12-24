@@ -44,49 +44,66 @@
     ctx.restore();
   }
 
-  // wrapping paper: madder red with ivory snowflakes and gold stars, a gold ribbon, shaded by face
+  // wrapping paper: madder red with ivory snowflakes and gold stars and a gold ribbon. The box is painted first and the
+  // lid over it, so where they meet there is one clean edge (the lid's), with the lid's soft shadow under it.
   function paintPaper(ctx, W, H, opts) {
-    ctx.save(); wrapPath(ctx, W, H); ctx.clip();
-    const g = ctx.createLinearGradient(0, 0, W * 0.4, H); g.addColorStop(0, '#b52a2c'); g.addColorStop(1, '#8a1a1d');
-    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-    const s = W / 10;
-    for (let row = -1, y = 0; y < H + s; row++, y += s * 0.9) {
-      for (let x = (row % 2 ? s / 2 : 0); x < W + s; x += s) {
-        if ((row + Math.round(x / s)) % 2) { ctx.strokeStyle = 'rgba(246,236,214,.85)'; ctx.lineWidth = Math.max(1, W / 220); flake(ctx, x, y, s * 0.26); }
-        else { ctx.fillStyle = '#e6b04a'; star(ctx, x, y, s * 0.16); ctx.fill(); }
+    const b = G.body, l = G.lid, rw = 0.065, s = W / 10, lw = Math.max(1, W / 180), edge = 'rgba(40,8,8,.6)';
+    const pattern = (dx, dy) => {
+      const g = ctx.createLinearGradient(0, 0, W * 0.4, H); g.addColorStop(0, '#b52a2c'); g.addColorStop(1, '#8a1a1d');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      for (let row = -1, y = dy; y < H + s; row++, y += s * 0.9) {
+        for (let x = dx + (row % 2 ? s / 2 : 0) - s; x < W + s; x += s) {
+          if ((row + Math.round((x - dx) / s)) % 2) { ctx.strokeStyle = 'rgba(246,236,214,.85)'; ctx.lineWidth = Math.max(1, W / 220); flake(ctx, x, y, s * 0.26); }
+          else { ctx.fillStyle = '#e6b04a'; star(ctx, x, y, s * 0.16); ctx.fill(); }
+        }
       }
-    }
-    // faces: the lid top is lit, the front of the box is darker towards the bottom
-    poly(ctx, G.lidTop, W, H); ctx.fillStyle = 'rgba(255,240,220,.16)'; ctx.fill();
-    ctx.beginPath(); rectPath(ctx, G.lid, W, H); ctx.fillStyle = 'rgba(0,0,0,.04)'; ctx.fill();
-    const b = G.body, gb = ctx.createLinearGradient(0, b[1] * H, 0, b[3] * H);
-    gb.addColorStop(0, 'rgba(0,0,0,.30)'); gb.addColorStop(0.12, 'rgba(0,0,0,.08)'); gb.addColorStop(1, 'rgba(0,0,0,.22)');
-    ctx.beginPath(); rectPath(ctx, b, W, H); ctx.fillStyle = gb; ctx.fill();
-    // ribbon: down the front, and across the top both ways
-    const rib = (path) => {
-      ctx.save(); path(); ctx.fillStyle = '#dfa437'; ctx.fill(); ctx.clip();
-      const gr = ctx.createLinearGradient(0, 0, W, 0); gr.addColorStop(0.45, 'rgba(255,250,220,.0)'); gr.addColorStop(0.5, 'rgba(255,250,220,.45)'); gr.addColorStop(0.55, 'rgba(255,250,220,0)');
-      ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H); ctx.restore();
-      path(); ctx.strokeStyle = '#9c6418'; ctx.lineWidth = Math.max(1, W / 200); ctx.stroke();
     };
-    const rw = 0.065;
+    // a ribbon band with a shine down its middle; only its long sides get a line, so where two pieces meet there's no seam
+    const rib = (path, sides) => {
+      ctx.save(); path(); ctx.fillStyle = '#dfa437'; ctx.fill(); ctx.clip();
+      const gr = ctx.createLinearGradient(0, 0, W, 0); gr.addColorStop(0.45, 'rgba(255,250,220,0)'); gr.addColorStop(0.5, 'rgba(255,250,220,.45)'); gr.addColorStop(0.55, 'rgba(255,250,220,0)');
+      ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H); ctx.restore();
+      ctx.strokeStyle = '#9c6418'; ctx.lineWidth = Math.max(1, W / 200);
+      if (sides) { ctx.beginPath(); for (const [x0, y0, x1, y1] of sides) { ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); } ctx.stroke(); } else { path(); ctx.stroke(); }
+    };
+    const vRib = (y0, y1) => { const x0 = (0.5 - rw) * W, x1 = (0.5 + rw) * W; rib(() => { ctx.beginPath(); ctx.rect(x0, y0, x1 - x0, y1 - y0); }, [[x0, y0, x0, y1], [x1, y0, x1, y1]]); };
+
+    // 1. the box
+    ctx.save(); ctx.beginPath(); rectPath(ctx, b, W, H); ctx.clip();
+    pattern(0, 0);
+    const gb = ctx.createLinearGradient(0, l[3] * H, 0, b[3] * H);
+    gb.addColorStop(0, 'rgba(0,0,0,.34)'); gb.addColorStop(0.1, 'rgba(0,0,0,.08)'); gb.addColorStop(1, 'rgba(0,0,0,.22)');
+    ctx.fillStyle = gb; ctx.fillRect(0, b[1] * H, W, (b[3] - b[1]) * H);
     if (!opts.noFrontRibbon) {
-      rib(() => { ctx.beginPath(); ctx.rect((0.5 - rw) * W, G.lid[1] * H, rw * 2 * W, (G.body[3] - G.lid[1]) * H); });
+      vRib(b[1] * H, b[3] * H);
+      const sh = ctx.createLinearGradient(0, l[3] * H, 0, (l[3] + 0.05) * H); sh.addColorStop(0, 'rgba(0,0,0,.32)'); sh.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = sh; ctx.fillRect(0, l[3] * H, W, 0.05 * H);   // the lid's shadow falls on the ribbon too
     }
-    rib(() => { ctx.beginPath(); ctx.moveTo((0.5 - rw) * W, G.lidTop[1] * H); ctx.lineTo((0.5 + rw) * W, G.lidTop[1] * H); ctx.lineTo((0.5 + rw * 0.8) * W, G.lidTop[5] * H); ctx.lineTo((0.5 - rw * 0.8) * W, G.lidTop[5] * H); ctx.closePath(); });
-    rib(() => { const y0 = 0.322, y1 = 0.288; ctx.beginPath(); ctx.moveTo(0.072 * W, (y0 + 0.022) * H); ctx.lineTo(0.928 * W, (y0 + 0.022) * H); ctx.lineTo(0.9 * W, y1 * H); ctx.lineTo(0.1 * W, y1 * H); ctx.closePath(); });
-    // the lid's lower edge throws a shadow on the box
-    ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.fillRect(G.body[0] * W, G.lid[3] * H, (G.body[2] - G.body[0]) * W, H * 0.018);
     if (opts.strip) {   // the pull strip: ivory with red dashes, across the front
       const y = opts.strip * H, h = 0.06 * H;
-      ctx.fillStyle = '#f3e7cc'; ctx.fillRect(G.body[0] * W, y - h / 2, (G.body[2] - G.body[0]) * W, h);
-      ctx.fillStyle = '#b52a2c'; for (let x = G.body[0] * W + 4; x < G.body[2] * W; x += h * 1.1) ctx.fillRect(x, y - h * 0.1, h * 0.55, h * 0.2);
-      ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(G.body[0] * W, y + h / 2, (G.body[2] - G.body[0]) * W, Math.max(1, H * 0.006));
+      ctx.fillStyle = '#f3e7cc'; ctx.fillRect(b[0] * W, y - h / 2, (b[2] - b[0]) * W, h);
+      ctx.fillStyle = '#b52a2c'; for (let x = b[0] * W + 4; x < b[2] * W; x += h * 1.1) ctx.fillRect(x, y - h * 0.1, h * 0.55, h * 0.2);
+      ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(b[0] * W, y + h / 2, (b[2] - b[0]) * W, Math.max(1, H * 0.006));
     }
     ctx.restore();
-    // a fine dark outline keeps the faces apart
-    ctx.save(); ctx.strokeStyle = 'rgba(40,8,8,.55)'; ctx.lineWidth = Math.max(1, W / 180); ctx.lineJoin = 'round';
-    ctx.beginPath(); rectPath(ctx, G.body, W, H); ctx.stroke(); ctx.beginPath(); rectPath(ctx, G.lid, W, H); ctx.stroke(); poly(ctx, G.lidTop, W, H); ctx.stroke(); ctx.restore();
+    ctx.save(); ctx.strokeStyle = edge; ctx.lineWidth = lw; ctx.lineJoin = 'round';   // the box's sides and bottom; its top is under the lid
+    ctx.beginPath(); ctx.moveTo(b[0] * W, l[3] * H); ctx.lineTo(b[0] * W, b[3] * H); ctx.lineTo(b[2] * W, b[3] * H); ctx.lineTo(b[2] * W, l[3] * H); ctx.stroke(); ctx.restore();
+
+    // 2. the lid, in front of it
+    ctx.save(); ctx.beginPath(); rectPath(ctx, l, W, H); const t = G.lidTop; ctx.moveTo(t[0] * W, t[1] * H); for (let i = 2; i < 8; i += 2) ctx.lineTo(t[i] * W, t[i + 1] * H); ctx.closePath(); ctx.clip();
+    pattern(s * 0.5, s * 0.35);
+    poly(ctx, G.lidTop, W, H); ctx.fillStyle = 'rgba(255,240,220,.16)'; ctx.fill();   // the top is lit
+    const gl = ctx.createLinearGradient(0, l[1] * H, 0, l[3] * H); gl.addColorStop(0, 'rgba(255,235,210,.10)'); gl.addColorStop(1, 'rgba(0,0,0,.10)');
+    ctx.fillStyle = gl; ctx.fillRect(0, l[1] * H, W, (l[3] - l[1]) * H);
+    if (!opts.noFrontRibbon) vRib(l[1] * H, l[3] * H);
+    rib(() => { ctx.beginPath(); ctx.moveTo((0.5 - rw) * W, t[1] * H); ctx.lineTo((0.5 + rw) * W, t[1] * H); ctx.lineTo((0.5 + rw * 0.8) * W, t[5] * H); ctx.lineTo((0.5 - rw * 0.8) * W, t[5] * H); ctx.closePath(); },
+      [[(0.5 - rw) * W, t[1] * H, (0.5 - rw * 0.8) * W, t[5] * H], [(0.5 + rw) * W, t[1] * H, (0.5 + rw * 0.8) * W, t[5] * H]]);
+    rib(() => { ctx.beginPath(); ctx.moveTo(0.072 * W, 0.344 * H); ctx.lineTo(0.928 * W, 0.344 * H); ctx.lineTo(0.9 * W, 0.288 * H); ctx.lineTo(0.1 * W, 0.288 * H); ctx.closePath(); },
+      [[0.072 * W, 0.344 * H, 0.928 * W, 0.344 * H], [0.1 * W, 0.288 * H, 0.9 * W, 0.288 * H]]);
+    ctx.restore();
+    ctx.save(); ctx.strokeStyle = edge; ctx.lineWidth = lw; ctx.lineJoin = 'round';
+    ctx.beginPath(); rectPath(ctx, l, W, H); ctx.stroke(); poly(ctx, G.lidTop, W, H); ctx.stroke();
+    ctx.restore();
   }
 
   function kraft(ctx, x, y, w, h, light) {
@@ -300,10 +317,10 @@
       ghost.style.opacity = alpha; ghost.style.left = (x * W - 8) + 'px'; ghost.style.top = (y * H - 4) + 'px';
       ghost.style.transform = down ? 'scale(.9) rotate(-8deg)' : 'scale(1)';
       if (down) gTrail.push([x * W, y * H, performance.now()]);
-      const now = performance.now(); gTrail = gTrail.filter((q) => now - q[2] < 1100);
+      const now = performance.now(); gTrail = gTrail.filter((q) => now - q[2] < 600);
       fxX.save(); fxX.setLineDash([2, 7]); fxX.lineCap = 'round'; fxX.lineWidth = 3;
       for (let k = 1; k < gTrail.length; k++) {
-        const a = 1 - (now - gTrail[k][2]) / 1100; fxX.strokeStyle = `rgba(255,248,220,${(a * 0.9).toFixed(3)})`;
+        const a = 1 - (now - gTrail[k][2]) / 600; fxX.strokeStyle = `rgba(255,248,220,${(a * 0.9).toFixed(3)})`;
         fxX.beginPath(); fxX.moveTo(ox + gTrail[k - 1][0], oy + gTrail[k - 1][1]); fxX.lineTo(ox + gTrail[k][0], oy + gTrail[k][1]); fxX.stroke();
       }
       fxX.restore();
