@@ -521,11 +521,8 @@
     card.innerHTML = '<svg viewBox="0 0 64 70" aria-hidden="true"><rect x="7" y="30" width="50" height="37" rx="2" fill="#a8232a"/><rect x="4" y="21" width="56" height="12" rx="2" fill="#b9282e"/><rect x="28" y="21" width="8" height="46" fill="#e2a83a"/><path d="M32 21c-6-12-20-12-17-3 2 5 11 4 17 3zm0 0c6-12 20-12 17-3-2 5-11 4-17 3z" fill="#e2a83a" stroke="#9c6418" stroke-width="1.5"/><circle cx="16" cy="45" r="2" fill="#f2e6cc"/><circle cx="46" cy="52" r="2" fill="#f2e6cc"/><circle cx="20" cy="60" r="1.6" fill="#e6b04a"/><circle cx="44" cy="39" r="1.6" fill="#e6b04a"/></svg><span class="gc-t"><b data-t="giftOpen"></b><span data-t="giftWaits"></span></span>';
     shelf.append(card);
     card.addEventListener('click', () => show());
-    const pics = slots.map((b) => {
-      const r = { k: b.dataset.style, b, src: `./gift/${b.dataset.style}.webp` };
-      const im = new Image(); im.onload = () => { r.ratio = im.naturalWidth / im.naturalHeight; }; im.src = r.src;
-      return r;
-    });
+    const pics = slots.map((b) => ({ k: b.dataset.style, b, src: `./gift/${b.dataset.style}.webp` }));
+    pics.forEach((r) => { new Image().src = r.src; });   // loaded ahead, so they're ready when they come out
     let stage = null;
     const narrow = () => matchMedia('(max-width:860px)').matches;
     const text = (root) => root.querySelectorAll('[data-t]').forEach((el) => { el.textContent = T[el.dataset.t] || ''; });
@@ -547,7 +544,7 @@
       function spots() {
         if (narrow()) { const band = (innerHeight - 40) * 0.38; return { box: [Math.min(90, innerWidth * 0.16), 40 + band * 0.45, 0.5], show: { x: innerWidth * 0.6, y: 40 + band * 0.42, w: Math.min(250, innerWidth * 0.5), h: band * 0.6 } }; }
         const r = side();
-        return { box: [r.left + r.width / 2, r.top + r.height * 0.8, 0.72], show: { x: r.left + r.width / 2, y: r.top + r.height * 0.32, w: Math.min(250, r.width - 50), h: Math.min(210, r.height * 0.36) } };
+        return { box: [r.left + r.width / 2, r.top + r.height * 0.8, 0.72], show: { x: r.left + r.width / 2, y: r.top + r.height * 0.32, w: Math.min(300, r.width - 30), h: Math.min(210, r.height * 0.36) } };
       }
       function place() {
         if (!lit) return;
@@ -569,7 +566,7 @@
       }
       const g = DCGift.create({
         host, size: 230, hint: 'ghost', label: T.giftLabel, autoFirst: false, hold: 1200,
-        rugs: pics.map((r) => ({ ...r, name: nameOf(r.k) })),
+        rugs: pics.map((r) => ({ ...r, name: nameOf(r.k) })),   // (gift.js reads each rug's proportions from its picture)
         onTearStart: () => $('.gstage .gcard')?.classList.add('dim'),
         showcase: () => spots().show,
         target: (i, r) => r.b.querySelector('img').getBoundingClientRect(),

@@ -390,23 +390,31 @@
 
     // ---- the rugs come out, one per click ----
     function mouth() { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + 0.46 * r.height }; }
+    let loading = false;
     function next() {
-      if (state !== 'open') return;
+      if (state !== 'open' || loading) return;
       if (current) { send(current); current = null; }
       if (idx >= o.rugs.length) return;
       const rug = o.rugs[idx], i = idx++; el.classList.remove('g-ready');
-      const img = new Image(); img.src = rug.src; img.className = 'g-fly'; img.alt = '';
-      const sc = o.showcase(i, rug), ratio = rug.ratio || 1, w = Math.min(sc.w, sc.h ? sc.h * ratio : 1e9), h = w / ratio;
-      img.style.width = w + 'px'; img.style.height = h + 'px'; document.body.appendChild(img);
-      const m = mouth(), from = `translate(${m.x - w / 2}px,${m.y - h / 2}px) scale(.12) rotate(-12deg)`, to = `translate(${sc.x - w / 2}px,${sc.y - h / 2}px) scale(1) rotate(0deg)`;
-      const label = document.createElement('div'); label.className = 'g-label';
-      label.innerHTML = `${rug.name}<small>${i + 1} / ${o.rugs.length}</small>`;
-      label.style.transform = `translate(${sc.x}px,${sc.y + h / 2 + 10}px) translate(-50%,0)`; document.body.appendChild(label);
-      const anim = RM ? null : img.animate([{ transform: from, opacity: 0 }, { transform: from, opacity: 1, offset: 0.1 }, { transform: to }], { duration: 720, easing: 'cubic-bezier(.2,.95,.3,1.18)', fill: 'forwards' });
-      if (RM) img.style.transform = to;
-      setTimeout(() => label.classList.add('on'), RM ? 0 : 380);
-      o.onShow && o.onShow(i, rug);
-      current = { img, label, rug, i, w, h, sc, timer: setTimeout(() => { if (current && current.i === i) { send(current); current = null; } }, (anim ? 720 : 0) + (o.hold || 1300)) };
+      const img = new Image(); img.className = 'g-fly'; img.alt = ''; img.src = rug.src;
+      // its proportions come from the picture itself, so wait until it's decoded (it was loaded ahead, so this is quick)
+      const show = () => {
+        loading = false;
+        const ratio = img.naturalWidth && img.naturalHeight ? img.naturalWidth / img.naturalHeight : (rug.ratio || 1);
+        const sc = o.showcase(i, rug), w = Math.min(sc.w, sc.h ? sc.h * ratio : 1e9), h = w / ratio;
+        img.style.width = w + 'px'; img.style.height = h + 'px'; document.body.appendChild(img);
+        const m = mouth(), from = `translate(${m.x - w / 2}px,${m.y - h / 2}px) scale(.12) rotate(-12deg)`, to = `translate(${sc.x - w / 2}px,${sc.y - h / 2}px) scale(1) rotate(0deg)`;
+        const label = document.createElement('div'); label.className = 'g-label';
+        label.innerHTML = `${rug.name}<small>${i + 1} / ${o.rugs.length}</small>`;
+        label.style.transform = `translate(${sc.x}px,${sc.y + h / 2 + 12}px) translate(-50%,0)`; document.body.appendChild(label);
+        const anim = RM ? null : img.animate([{ transform: from, opacity: 0 }, { transform: from, opacity: 1, offset: 0.1 }, { transform: to }], { duration: 720, easing: 'cubic-bezier(.2,.95,.3,1.18)', fill: 'forwards' });
+        if (RM) img.style.transform = to;
+        setTimeout(() => label.classList.add('on'), RM ? 0 : 380);
+        o.onShow && o.onShow(i, rug);
+        current = { img, label, rug, i, w, h, sc, timer: setTimeout(() => { if (current && current.i === i) { send(current); current = null; } }, (anim ? 720 : 0) + (o.hold || 1300)) };
+      };
+      if (img.complete && img.naturalWidth) show();
+      else { loading = true; (img.decode ? img.decode() : Promise.reject()).then(show, () => img.complete ? show() : (img.onload = img.onerror = show)); }
     }
     function send(c) {
       clearTimeout(c.timer); c.label.classList.remove('on'); setTimeout(() => c.label.remove(), 300);
