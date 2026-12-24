@@ -534,10 +534,10 @@
       shelf.classList.remove('wrapped');
       stage = document.createElement('div'); stage.className = 'gstage';
       stage.setAttribute('role', 'dialog'); stage.setAttribute('aria-modal', 'true'); stage.setAttribute('aria-labelledby', 'giftH');
-      stage.innerHTML = '<div class="gspot"></div><div class="gift-host"></div><div class="gcard"><h2 id="giftH" data-t="giftTitle"></h2><p data-t="giftHow"></p>'
+      stage.innerHTML = '<div class="gdim"></div><div class="gspot"></div><div class="gift-host"></div><div class="gcard"><h2 id="giftH" data-t="giftTitle"></h2><p data-t="giftHow"></p>'
         + '<button type="button" class="later" data-t="giftLater"></button></div><p class="gnext" data-t="giftNext"></p>';
       text(stage); document.body.append(stage);
-      const host = $('.gstage .gift-host'), spot = $('.gstage .gspot'), next = $('.gstage .gnext'), side = () => $('.side').getBoundingClientRect();
+      const host = $('.gstage .gift-host'), spot = $('.gstage .gspot'), dim = $('.gstage .gdim'), next = $('.gstage .gnext'), side = () => $('.side').getBoundingClientRect();
       let lit = false;
       const later = () => { if (g.state !== 'closed') return; stage.remove(); stage = null; shelf.classList.add('wrapped'); removeEventListener('resize', place); };
       $('.gstage .later').addEventListener('click', later);
@@ -552,10 +552,12 @@
       function place() {
         if (!lit) return;
         const sr = stage.getBoundingClientRect(), gr = shelf.getBoundingClientRect();
-        Object.assign(spot.style, { left: gr.left - sr.left - 10 + 'px', top: gr.top - sr.top - 10 + 'px', width: gr.width + 20 + 'px', height: gr.height + 20 + 'px' });
-        const [x, y, k] = spots().box;
-        host.style.transform = `translate(${x - innerWidth / 2}px,${y - innerHeight * 0.44}px) scale(${k})`;
-        next.style.left = x + 'px'; next.style.top = y + 253 * k / 2 + 12 + 'px';   // under the present
+        const x = gr.left - sr.left - 10, y = gr.top - sr.top - 10, w = gr.width + 20, h = gr.height + 20, c = 10;
+        Object.assign(spot.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
+        dim.style.clipPath = `path(evenodd, "M0 0H${sr.width}V${sr.height}H0Z M${x + c} ${y}H${x + w - c}A${c} ${c} 0 0 1 ${x + w} ${y + c}V${y + h - c}A${c} ${c} 0 0 1 ${x + w - c} ${y + h}H${x + c}A${c} ${c} 0 0 1 ${x} ${y + h - c}V${y + c}A${c} ${c} 0 0 1 ${x + c} ${y}Z")`;
+        const [bx, by, k] = spots().box;
+        host.style.transform = `translate(${bx - innerWidth / 2}px,${by - innerHeight * 0.44}px) scale(${k})`;
+        next.style.left = bx + 'px'; next.style.top = by + 253 * k / 2 + 12 + 'px';   // under the present
       }
       addEventListener('resize', place);
       // bring the new shelf into view, just under the pack tabs
@@ -574,7 +576,7 @@
         onOpen: () => {
           try { localStorage.setItem('dc-gift', GIFT_VER); } catch {}
           $('.gstage .gcard')?.remove();
-          toShelf(); stage.classList.add('lit'); lit = true; place(); spot.classList.add('on');
+          toShelf(); stage.classList.add('lit'); lit = true; place(); spot.classList.add('on'); dim.classList.add('on');
           setTimeout(() => { place(); next.classList.add('on'); g.next(); }, 850);
         },
         onShow: () => next.classList.remove('on'),
