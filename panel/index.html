@@ -182,6 +182,12 @@
   <section class="panel gallery" aria-labelledby="galleryTitle">
     <h2 class="sr" id="galleryTitle" data-t="pattern">Pattern</h2>
       <div class="lock" id="lockNote" hidden><span data-t="locked">Activate a license to lay down the carpet.</span></div>
+    <!-- The free plan: what it holds and the way to the rest, while this key is limited to it -->
+    <div class="planband" id="planBand" hidden>
+      <span class="pb-lock" aria-hidden="true"></span>
+      <p id="planBandText"></p>
+      <button type="button" class="wn-see" id="planBandBtn" data-t="plansSee">See the plans</button>
+    </div>
     <!-- 500 rugs: a band that thanks people once, until they close it -->
     <div class="party" id="party" hidden>
       <canvas class="party-rug" id="partyRug" width="212" height="112" aria-hidden="true"></canvas>
@@ -1145,6 +1151,18 @@
   <button type="button" class="credit" data-url="mcan2">Designed by <b>MCAN2</b></button>
 </footer>
 
+<!-- The plans, from a locked rug, "Your Rug" or the free plan's band; once, the news that there are plans now -->
+<div class="plans" id="plans" role="dialog" aria-modal="true" aria-labelledby="plansH" hidden>
+  <div class="plans-card">
+    <figure class="plans-rug" id="plansRug" hidden><img id="plansImg" alt=""><figcaption id="plansName"></figcaption></figure>
+    <h2 id="plansH"></h2>
+    <p class="plans-lead" id="plansLead" hidden></p>
+    <ul class="plans-list"><li id="plansB1"></li><li data-t="plansB2"></li><li data-t="plansB3"></li></ul>
+    <p class="plans-note" data-t="plansNote"></p>
+    <div class="plans-row"><button type="button" class="wn-see" id="plansSee" data-t="plansSee"></button><button type="button" class="linkish" id="plansLater"></button></div>
+    <button type="button" class="linkish plans-check" id="plansCheck" data-t="plansCheck"></button>
+  </div>
+</div>
 <script src="./i18n.js"></script>
 <script src="./gift.js"></script>
 <script src="./panel.js"></script>

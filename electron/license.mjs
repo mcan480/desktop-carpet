@@ -7,7 +7,8 @@
  *   await lic.activate("DC-XXXX-XXXX-XXXX-XXXX"); // from the "Enter license key" dialog
  *
  * States returned by check()/activate():
- *   active         valid; s.daysLeft, s.expiresAt, s.plan ("monthly" | "yearly")
+ *   active         valid; s.daysLeft, s.expiresAt, s.plan ("monthly" | "yearly" | "Free"); s.limited: true when the
+ *                  key only opens the free plan's rugs (the site says so for free keys once paid plans are on sale)
  *   offline        no internet, but a signed token from the last check is still good (up to 7 days)
  *   expired        time ran out; keep the rugs the user already has, lock new ones, show s.renewUrl
  *   none           no key entered yet
@@ -60,7 +61,7 @@ export class LicenseClient {
   #fromServer(r) {
     if (r?.valid) {
       if (this.publicKey && !verifyToken(r.token, this.publicKey)) return { state: "invalid", reason: "bad_signature" };
-      return { state: "active", plan: r.plan, expiresAt: r.expiresAt, daysLeft: r.daysLeft, devices: r.devices, maxDevices: r.maxDevices, renewUrl: r.renewUrl };
+      return { state: "active", plan: r.plan, limited: r.limited === true, expiresAt: r.expiresAt, daysLeft: r.daysLeft, devices: r.devices, maxDevices: r.maxDevices, renewUrl: r.renewUrl };
     }
     if (r?.reason === "expired") return { state: "expired", plan: r.plan, expiresAt: r.expiresAt, renewUrl: r.renewUrl };
     if (r?.reason === "device_limit") return { state: "device_limit", maxDevices: r.maxDevices, devices: r.devices };
@@ -88,7 +89,7 @@ export class LicenseClient {
     catch {
       const p = verifyToken(d.token, this.publicKey);
       if (p && p.k === d.key && Date.parse(p.chk) > Date.now()) {
-        return { state: "offline", plan: p.plan, expiresAt: p.exp, daysLeft: Math.max(0, Math.ceil((Date.parse(p.exp) - Date.now()) / 86400000)) };
+        return { state: "offline", plan: p.plan, limited: p.lim === 1 || p.lim === true, expiresAt: p.exp, daysLeft: Math.max(0, Math.ceil((Date.parse(p.exp) - Date.now()) / 86400000)) };
       }
       return { state: "error", reason: "offline" };
     }

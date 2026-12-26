@@ -129,12 +129,20 @@
     $('#controls').classList.toggle('locked', !unlocked);
     $('#lockNote').hidden = unlocked || L.state === 'checking';
     const r = st.rug || {};
-    const allowed = (k) => !(expiredPaid && k !== 'klasik');
-    $$('.gallery button[data-style]').forEach((b) => {
-      b.setAttribute('aria-checked', String(b.dataset.style === r.style));
-      b.disabled = !allowed(b.dataset.style);
-    });
-    $$('#wnStrip button').forEach((b) => { b.setAttribute('aria-checked', String(b.dataset.k === r.style)); b.disabled = !allowed(b.dataset.k); });
+    // An expired paid key keeps Madder Red (the rest can't be picked); a key on the free plan keeps its four rugs, and the
+    // others stay in view with a lock that leads to the plans.
+    free = Array.isArray(st.free) ? new Set(st.free) : null;
+    const allowed = (k) => (expiredPaid ? k === 'klasik' : free ? free.has(k) : true);
+    const mark = (b, k) => {
+      b.disabled = expiredPaid && k !== 'klasik';
+      const lock = !!free && !free.has(k);
+      b.classList.toggle('locked', lock);
+      if (lock) b.title = T.lockedTip; else if (b.title === T.lockedTip) b.removeAttribute('title');
+    };
+    $$('.gallery button[data-style]').forEach((b) => { b.setAttribute('aria-checked', String(b.dataset.style === r.style)); mark(b, b.dataset.style); });
+    $$('#wnStrip button').forEach((b) => { b.setAttribute('aria-checked', String(b.dataset.k === r.style)); mark(b, b.dataset.k); });
+    $('#planBand').hidden = !free;
+    if (free) $('#planBandText').textContent = T.planBand(RUG_COUNT);
     if (r.style !== shownStyle) {
       const first = shownStyle === null;
       shownStyle = r.style;
@@ -160,7 +168,8 @@
     $$('#ownGrid button[data-style]').forEach((b) => { const u = thumbOf(b.dataset.style); if (b.firstElementChild.getAttribute('src') !== u) b.firstElementChild.src = u; });
     if (ownBusy && ownThumbs) { ownBusy = false; $('#ownMsg').hidden = true; }
     $('#ownDrop').classList.toggle('locked', !unlocked || expiredPaid);
-    $('#ownFile').disabled = !unlocked || expiredPaid;
+    $('#ownDrop').classList.toggle('plan-lock', unlocked && !!free);   // still clickable: it leads to the plans
+    $('#ownFile').disabled = !unlocked || expiredPaid || !!free;
     // On your desktop
     if (r.style && $('#nowImg').getAttribute('src') !== thumbOf(r.style)) { $('#nowImg').src = thumbOf(r.style); setShape($('#nowImg').parentElement, r.style); }
     $('#nowName').textContent = r.style ? nameOf(r.style) : '';
@@ -175,11 +184,11 @@
       list.replaceChildren(...rec.map((k) => {
         const b = document.createElement('button'); b.type = 'button'; b.dataset.k = k; b.title = nameOf(k); b.setAttribute('aria-label', nameOf(k));
         const img = document.createElement('img'); img.src = thumbOf(k); img.alt = '';
-        b.append(img); b.addEventListener('click', () => dc.rug('style', k));
+        b.append(img); b.addEventListener('click', () => pick(k));
         return b;
       }));
     }
-    list.querySelectorAll('button').forEach((b) => { b.disabled = !unlocked || !allowed(b.dataset.k); });
+    list.querySelectorAll('button').forEach((b) => { b.disabled = !unlocked || (expiredPaid && b.dataset.k !== 'klasik'); b.classList.toggle('locked', !allowed(b.dataset.k)); });
     $('#patternNote').hidden = !expiredPaid;
     $$('#sizeSeg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === r.size)));
     $$('#weightSeg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === r.weight)));
@@ -242,7 +251,7 @@
   $('#limitBack').addEventListener('click', () => dc.forget());
 
   // ---- rug controls ----
-  $$('#swatches button[data-style]').forEach((b) => b.addEventListener('click', () => dc.rug('style', b.dataset.style)));
+  $$('#swatches button[data-style]').forEach((b) => b.addEventListener('click', () => pick(b.dataset.style)));
   // The gallery shows one collection at a time; it opens on the collection of the rug in use.
   let shownStyle = null;
   function showColl(c) {
@@ -293,6 +302,7 @@
 
   // ---- the last few rugs used, to go back to one in a click (kept on this computer) ----
   let recent = [];
+  let free = null;   // the free plan's rugs while this key is limited to them (from the app), else null
   // 500 rugs: a band above the tabs, until it's closed; a small knotted rug with 500 in saffron knots
   (() => {
     const band = $('#party');
@@ -334,7 +344,7 @@
       const b = document.createElement('button'); b.type = 'button'; b.dataset.k = k; b.setAttribute('role', 'radio'); setShape(b, k);
       const img = document.createElement('img'); img.alt = ''; img.src = $(`#swatches [data-style="${k}"] img`).getAttribute('src');
       b.append(img, document.createElement('span'));
-      b.addEventListener('click', () => dc.rug('style', k));
+      b.addEventListener('click', () => pick(k));
       strip.append(b);
     }
     $('#wnX').addEventListener('click', () => { band.hidden = true; try { localStorage.setItem('dc-wn', ver); } catch {} });
@@ -385,7 +395,7 @@
   // ---- Surprise me: any rug you can use but the one that's down now (and not Invisible) ----
   $('#surpriseBtn').addEventListener('click', () => {
     const cur = st?.rug?.style;
-    const pool = [...new Set($$('#swatches button[data-style]:not([data-own])').filter((b) => !b.disabled).map((b) => b.dataset.style))].filter((k) => k !== cur && k !== 'gorunmez');
+    const pool = [...new Set($$('#swatches button[data-style]:not([data-own])').filter((b) => !b.disabled && !b.classList.contains('locked')).map((b) => b.dataset.style))].filter((k) => k !== cur && k !== 'gorunmez');
     if (!pool.length) return;
     const btn = $('#surpriseBtn');
     btn.classList.remove('rolling'); void btn.offsetWidth; btn.classList.add('rolling');
@@ -432,7 +442,7 @@
       const img = document.createElement('img'); img.src = `./thumbs/${it.k}.webp`; img.alt = '';
       const small = document.createElement('small'); small.className = 'tile-from'; small.textContent = it.from;
       b.append(img, nameWithMark(it, words), small);
-      b.addEventListener('click', () => dc.rug('style', it.k));
+      b.addEventListener('click', () => pick(it.k));
       return b;
     }));
     $('.gallery').scrollTop = 0;
@@ -497,12 +507,13 @@
     showColl('kendi');
   }
   $('#ownFile').addEventListener('change', (e) => { ownTake(e.target.files[0]); e.target.value = ''; });
+  $('#ownDrop').addEventListener('click', () => { if (free) plans('kendi'); });
   $('#ownRemove').addEventListener('click', () => { $('#ownMsg').hidden = true; dc.ownClear(); });
   // dropping a picture anywhere on the panel uses it (and a dropped file never replaces the panel)
   const dropImage = (e) => [...(e.dataTransfer?.files || [])].find((f) => /^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|bmp|avif)$/i.test(f.name));
   document.addEventListener('dragover', (e) => { e.preventDefault(); $('#ownDrop').classList.toggle('over', !!e.target.closest?.('#ownDrop')); });
   document.addEventListener('dragleave', (e) => { if (!e.relatedTarget) $('#ownDrop').classList.remove('over'); });
-  document.addEventListener('drop', (e) => { e.preventDefault(); $('#ownDrop').classList.remove('over'); const f = dropImage(e); if (f && !$('#ownDrop').classList.contains('locked')) ownTake(f); });
+  document.addEventListener('drop', (e) => { e.preventDefault(); $('#ownDrop').classList.remove('over'); const f = dropImage(e); if (f && free) plans('kendi'); else if (f && !$('#ownDrop').classList.contains('locked')) ownTake(f); });
   dc.onOpenOwn?.(() => { showColl('kendi'); const g = $('.gallery'); g.scrollTop = 0; g.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
 
   // The New Year present (1.33.0): the shaped rugs come wrapped. The first time the panel opens after the update a
@@ -514,7 +525,7 @@
     const shelf = $('#shapedShelf');
     let opened = true;
     try { opened = localStorage.getItem('dc-gift') === GIFT_VER; } catch {}
-    if (!shelf || !window.DCGift || opened) return { show() {} };
+    if (!shelf || !window.DCGift || opened) return { show() {}, unwrap() {} };
     const slots = [...shelf.querySelectorAll('button[data-style]')];
     slots.forEach((b) => b.classList.add('g-slot'));
     const card = document.createElement('button'); card.type = 'button'; card.className = 'gift-card';
@@ -594,15 +605,51 @@
       });
       g.el.focus({ preventScroll: true });
     }
-    return { show };
+    // (a key on the free plan doesn't get the present: the shelf is simply there, its rugs locked like the others)
+    const unwrap = () => { slots.forEach((b) => b.classList.remove('g-slot')); shelf.classList.remove('wrapped'); card.remove(); };
+    return { show, unwrap };
   })();
+
+  // ---- The plans: a locked rug, "Your Rug" or the free plan's band open them; once, a key that has just been limited
+  // to the free plan (after using the other rugs) is told what changed. After a purchase the same key moves to the plan,
+  // so the license is checked again when the panel comes back into focus.
+  function pick(k) { if (free && !free.has(k)) return plans(k); dc.rug('style', k); }
+  function plans(k, change) {
+    const own = k === 'kendi' || k === 'kendih', rug = k && !own ? k : null;
+    $('#plansRug').hidden = !rug;
+    if (rug) { $('#plansImg').src = thumbOf(rug); setShape($('#plansRug'), rug); $('#plansName').textContent = nameOf(rug); }
+    $('#plansH').textContent = change ? T.changeTitle : rug ? T.plansTitleRug : own ? T.plansTitleOwn : T.plansTitle;
+    const names = (Intl.ListFormat ? new Intl.ListFormat(lang, { type: 'conjunction' }).format([...(free || [])].map(nameOf)) : [...(free || [])].map(nameOf).join(', '));
+    $('#plansLead').hidden = !change;
+    if (change) $('#plansLead').textContent = T.changeLead(names, RUG_COUNT - (free ? free.size : 4));
+    $('#plansB1').textContent = T.plansB1(RUG_COUNT);
+    $('#plansLater').textContent = change ? T.changeOk : T.plansLater;
+    $('#plans').hidden = false;
+    $('#plansSee').focus({ preventScroll: true, focusVisible: false });
+  }
+  const plansClose = () => { $('#plans').hidden = true; };
+  $('#plansSee').addEventListener('click', () => { dc.open('pricing'); plansClose(); });
+  $('#plansLater').addEventListener('click', plansClose);
+  $('#plansCheck').addEventListener('click', () => { dc.recheck(); plansClose(); });
+  $('#plans').addEventListener('click', (e) => { if (e.target === e.currentTarget) plansClose(); });
+  $('#plans').addEventListener('keydown', (e) => { if (e.key === 'Escape') plansClose(); });
+  $('#planBandBtn').addEventListener('click', () => plans(null));
+  function plansNews() {
+    let seen = false; try { seen = localStorage.getItem('dc-plans-news') === '1'; } catch {}
+    if (seen || !free) return;
+    try { localStorage.setItem('dc-plans-news', '1'); } catch {}
+    if (recent.some((k) => !free.has(k))) plans(null, true);   // only for someone who had been using the other rugs
+  }
+  let recheckAt = 0;
+  addEventListener('focus', () => { if (free && Date.now() - recheckAt > 30000) { recheckAt = Date.now(); dc.recheck(); } });
 
   dc.onState((s) => {
     const first = !st;
     st = s;
     if (first || s.lang !== lang) { lang = I18N.LANGS[s.lang] ? s.lang : 'en'; T = I18N.strings(lang); applyStrings(); buildLangSelect(); window.__t_trial_used = T.reasons.trial_used; }
     render();
-    if (first) gift.show();
+    if (first) { if (free) gift.unwrap(); else gift.show(); }
+    if (free) plansNews();
   });
   dc.ready();
 })();

@@ -20,6 +20,12 @@
 
   const STR = {
     en: {
+      Free: 'Free', unlockMenu: 'Unlock every rug…', plansSee: 'See the plans', plansLater: 'Not now', plansCheck: 'I subscribed, check again', changeOk: 'OK',
+      planBand: (n) => `You’re on the Free plan: 4 classic rugs. All ${n} rugs and Your Rug come with Monthly and Yearly.`,
+      plansTitleRug: 'This rug comes with Monthly and Yearly', plansTitleOwn: 'Your Rug comes with Monthly and Yearly', plansTitle: 'Unlock every rug', lockedTip: 'Comes with Monthly and Yearly',
+      plansB1: (n) => `All ${n} rugs, and the new ones every month`, plansB2: 'Your Rug: weave your own picture into a rug', plansB3: 'Monthly on 2 computers, Yearly on 3',
+      plansNote: 'Subscribe with this key’s email and the key moves to your plan by itself. Nothing to reinstall.',
+      changeTitle: 'Desktop Carpet now has plans', changeLead: (names, n) => `The Free plan keeps 4 classic rugs: ${names}. The other ${n} rugs, Your Rug and every new rug come with Monthly and Yearly.`,
       s_rengeyigi: 'Reindeer Ring', s_kurabiyeadam: 'Gingerbread Man', s_kapifeneri: 'Doorstep Lantern', s_suslucam: 'Little Fir', s_orgu: 'Braided Holiday Rug', s_oyuncaktren: 'Toy Train', s_yuzukyorgan: 'Double Wedding Ring', s_distelfink: 'Pennsylvania Birds', s_havaiyorgan: 'Hawaiian Quilt', s_kanavice: 'Cross-Stitch Sampler', s_bandana: 'Red Bandana', s_cicekgucu: 'Flower Power', s_goldengate: 'Golden Gate in the Fog', s_nytaksi: 'New York Taxis', s_miami: 'Miami Beach', s_yenisonbahar: 'Autumn in New England', s_nehirvapuru: 'Mississippi Steamboat', s_roket: 'Liftoff',
       shapedShelf: 'Shaped rugs', giftTitle: 'A New Year present for you', giftHow: 'Drag across it with the mouse to tear the paper.', giftLater: 'Open later', giftNext: 'Click for the next rug', giftMerry: 'Merry Christmas!', giftAdded: 'Six shaped rugs have joined the New Year pack.', giftSee: 'See the rugs', giftOpen: 'Open your present', giftWaits: 'Six shaped rugs are waiting in your present.', giftLabel: 'New Year present',
       wnTitle: 'New in this update', wnSub: (n, p) => `${n} new rugs in ${p}. Click one to lay it down.`, wnSee: (p) => `See them in ${p}`, wnAlso: 'Also new: rugs now come in shapes too: round, oval, half-moon and more.',
@@ -76,6 +82,12 @@
     },
 
     tr: {
+      Free: 'Ücretsiz', unlockMenu: 'Bütün halıları aç…', plansSee: 'Planları gör', plansLater: 'Şimdilik değil', plansCheck: 'Abone oldum, kontrol et', changeOk: 'Tamam',
+      planBand: (n) => `Ücretsiz plandasın: 4 klasik halı. Bütün ${n} halı ve Kendi Halın Aylık ve Yıllık planlarda.`,
+      plansTitleRug: 'Bu halı Aylık ve Yıllık planlarda', plansTitleOwn: 'Kendi Halın Aylık ve Yıllık planlarda', plansTitle: 'Bütün halıları aç', lockedTip: 'Aylık ve Yıllık planlarda',
+      plansB1: (n) => `${n} halının hepsi ve her ay gelen yenileri`, plansB2: 'Kendi Halın: kendi resmini halıya doku', plansB3: 'Aylık 2 bilgisayarda, Yıllık 3 bilgisayarda',
+      plansNote: 'Bu anahtarın e-postasıyla abone olursan anahtarın kendiliğinden pakete geçer. Yeniden kurman gerekmez.',
+      changeTitle: 'Desktop Carpet’te artık planlar var', changeLead: (names, n) => `Ücretsiz planda 4 klasik halı kalıyor: ${names}. Diğer ${n} halı, Kendi Halın ve yeni gelen her halı Aylık ve Yıllık planlarda.`,
       s_rengeyigi: 'Ren Geyiği Çemberi', s_kurabiyeadam: 'Kurabiye Adam', s_kapifeneri: 'Kapı Önü Feneri', s_suslucam: 'Küçük Çam', s_orgu: 'Örgü Yılbaşı Halısı', s_oyuncaktren: 'Oyuncak Tren', s_yuzukyorgan: 'Çifte Yüzük Yorganı', s_distelfink: 'Pensilvanya Kuşları', s_havaiyorgan: 'Hawaii Yorganı', s_kanavice: 'Kanaviçe Örnekliği', s_bandana: 'Kırmızı Bandana', s_cicekgucu: 'Çiçek Gücü', s_goldengate: 'Siste Golden Gate', s_nytaksi: 'New York Taksileri', s_miami: 'Miami Sahili', s_yenisonbahar: 'New England’da Sonbahar', s_nehirvapuru: 'Mississippi Vapuru', s_roket: 'Uzaya Fırlatma',
       shapedShelf: 'Şekilli halılar', giftTitle: 'Yeni yıl hediyen geldi', giftHow: 'Paketi fareyle sürükleyerek yırt.', giftLater: 'Sonra aç', giftNext: 'Tıkla, sıradaki halı çıksın', giftMerry: 'Mutlu Noeller!', giftAdded: 'Altı şekilli halı Yılbaşı paketine eklendi.', giftSee: 'Halılara bak', giftOpen: 'Hediyeni aç', giftWaits: 'Hediyende seni altı şekilli halı bekliyor.', giftLabel: 'Yılbaşı hediyesi',
       wnTitle: 'Bu güncellemede yeni', wnSub: (n, p) => `${p} paketine ${n} yeni halı geldi. Sermek için birine tıkla.`, wnSee: (p) => `${p} paketinde gör`, wnAlso: 'Bir de: halılar artık farklı şekillerde de geliyor: yuvarlak, oval, yarım ay ve daha fazlası.',
@@ -132,6 +144,12 @@
     },
 
     es: {
+      Free: 'Gratis', unlockMenu: 'Desbloquear todas las alfombras…', plansSee: 'Ver los planes', plansLater: 'Ahora no', plansCheck: 'Ya me suscribí, comprobar', changeOk: 'Entendido',
+      planBand: (n) => `Estás en el plan Gratis: 4 alfombras clásicas. Las ${n} alfombras y Tu alfombra vienen con Mensual y Anual.`,
+      plansTitleRug: 'Esta alfombra viene con Mensual y Anual', plansTitleOwn: 'Tu alfombra viene con Mensual y Anual', plansTitle: 'Desbloquea todas las alfombras', lockedTip: 'Viene con Mensual y Anual',
+      plansB1: (n) => `Las ${n} alfombras, y las nuevas de cada mes`, plansB2: 'Tu alfombra: teje tu propia imagen en una alfombra', plansB3: 'Mensual en 2 ordenadores, Anual en 3',
+      plansNote: 'Suscríbete con el correo de esta clave y la clave pasa sola a tu plan. No hay que reinstalar nada.',
+      changeTitle: 'Desktop Carpet ahora tiene planes', changeLead: (names, n) => `El plan Gratis conserva 4 alfombras clásicas: ${names}. Las otras ${n} alfombras, Tu alfombra y cada alfombra nueva vienen con Mensual y Anual.`,
       s_rengeyigi: 'Círculo de Renos', s_kurabiyeadam: 'Hombre de Jengibre', s_kapifeneri: 'Farol de la Puerta', s_suslucam: 'Abeto Pequeño', s_orgu: 'Alfombra Trenzada Navideña', s_oyuncaktren: 'Tren de Juguete', s_yuzukyorgan: 'Doble Anillo de Boda', s_distelfink: 'Pájaros de Pensilvania', s_havaiyorgan: 'Colcha Hawaiana', s_kanavice: 'Dechado de Punto de Cruz', s_bandana: 'Pañuelo Rojo', s_cicekgucu: 'Flower Power', s_goldengate: 'Golden Gate entre la Niebla', s_nytaksi: 'Taxis de Nueva York', s_miami: 'Playa de Miami', s_yenisonbahar: 'Otoño en Nueva Inglaterra', s_nehirvapuru: 'Barco de Vapor del Misisipi', s_roket: 'Despegue',
       shapedShelf: 'Alfombras con forma', giftTitle: 'Te ha llegado un regalo de Año Nuevo', giftHow: 'Arrastra el ratón sobre él para rasgar el papel.', giftLater: 'Abrir después', giftNext: 'Haz clic para la siguiente alfombra', giftMerry: '¡Feliz Navidad!', giftAdded: 'Seis alfombras con forma se han sumado al paquete de Año Nuevo.', giftSee: 'Ver las alfombras', giftOpen: 'Abre tu regalo', giftWaits: 'Seis alfombras con forma te esperan en tu regalo.', giftLabel: 'Regalo de Año Nuevo',
       wnTitle: 'Novedades de esta actualización', wnSub: (n, p) => `${n} alfombras nuevas en la colección ${p}. Haz clic en una para extenderla.`, wnSee: (p) => `Verlas en ${p}`, wnAlso: 'Y además: ahora también hay alfombras con forma: redondas, ovaladas, de media luna y más.',
@@ -188,6 +206,12 @@
     },
 
     de: {
+      Free: 'Kostenlos', unlockMenu: 'Alle Teppiche freischalten…', plansSee: 'Pläne ansehen', plansLater: 'Jetzt nicht', plansCheck: 'Ich habe abonniert, erneut prüfen', changeOk: 'OK',
+      planBand: (n) => `Du nutzt den kostenlosen Plan: 4 klassische Teppiche. Alle ${n} Teppiche und Dein Teppich gibt es mit Monatlich und Jährlich.`,
+      plansTitleRug: 'Diesen Teppich gibt es mit Monatlich und Jährlich', plansTitleOwn: 'Dein Teppich gibt es mit Monatlich und Jährlich', plansTitle: 'Alle Teppiche freischalten', lockedTip: 'Mit Monatlich und Jährlich',
+      plansB1: (n) => `Alle ${n} Teppiche und jeden Monat neue`, plansB2: 'Dein Teppich: webe dein eigenes Bild in einen Teppich', plansB3: 'Monatlich auf 2 Computern, Jährlich auf 3',
+      plansNote: 'Abonniere mit der E-Mail dieses Schlüssels, dann wechselt der Schlüssel von selbst in deinen Plan. Nichts neu installieren.',
+      changeTitle: 'Desktop Carpet hat jetzt Pläne', changeLead: (names, n) => `Im kostenlosen Plan bleiben 4 klassische Teppiche: ${names}. Die übrigen ${n} Teppiche, Dein Teppich und jeder neue Teppich gibt es mit Monatlich und Jährlich.`,
       s_rengeyigi: 'Rentierkranz', s_kurabiyeadam: 'Lebkuchenmann', s_kapifeneri: 'Laterne vor der Tür', s_suslucam: 'Kleine Tanne', s_orgu: 'Geflochtener Festteppich', s_oyuncaktren: 'Spielzeugeisenbahn', s_yuzukyorgan: 'Doppelter Hochzeitsring', s_distelfink: 'Pennsylvania-Vögel', s_havaiyorgan: 'Hawaii-Quilt', s_kanavice: 'Kreuzstich-Mustertuch', s_bandana: 'Rotes Bandana', s_cicekgucu: 'Flower Power', s_goldengate: 'Golden Gate im Nebel', s_nytaksi: 'New Yorker Taxis', s_miami: 'Miami Beach', s_yenisonbahar: 'Herbst in Neuengland', s_nehirvapuru: 'Mississippi-Dampfer', s_roket: 'Raketenstart',
       shapedShelf: 'Teppiche mit Form', giftTitle: 'Ein Neujahrsgeschenk für dich', giftHow: 'Zieh mit der Maus darüber, um das Papier aufzureißen.', giftLater: 'Später öffnen', giftNext: 'Klick für den nächsten Teppich', giftMerry: 'Frohe Weihnachten!', giftAdded: 'Sechs Teppiche mit Form sind jetzt im Neujahr-Paket.', giftSee: 'Teppiche ansehen', giftOpen: 'Geschenk öffnen', giftWaits: 'In deinem Geschenk warten sechs Teppiche mit Form.', giftLabel: 'Neujahrsgeschenk',
       wnTitle: 'Neu in diesem Update', wnSub: (n, p) => `${n} neue Teppiche in ${p}. Klick einen an, um ihn auszulegen.`, wnSee: (p) => `In ${p} ansehen`, wnAlso: 'Außerdem neu: Teppiche gibt es jetzt auch in Formen: rund, oval, halbrund und mehr.',
@@ -244,6 +268,12 @@
     },
 
     fr: {
+      Free: 'Gratuite', unlockMenu: 'Débloquer tous les tapis…', plansSee: 'Voir les formules', plansLater: 'Pas maintenant', plansCheck: 'Je me suis abonné, vérifier', changeOk: 'OK',
+      planBand: (n) => `Tu as la formule Gratuite : 4 tapis classiques. Les ${n} tapis et Ton tapis sont inclus dans les formules Mensuelle et Annuelle.`,
+      plansTitleRug: 'Ce tapis est inclus dans Mensuelle et Annuelle', plansTitleOwn: 'Ton tapis est inclus dans Mensuelle et Annuelle', plansTitle: 'Débloque tous les tapis', lockedTip: 'Inclus dans Mensuelle et Annuelle',
+      plansB1: (n) => `Les ${n} tapis, et les nouveaux chaque mois`, plansB2: 'Ton tapis : tisse ta propre image en tapis', plansB3: 'Mensuelle sur 2 ordinateurs, Annuelle sur 3',
+      plansNote: 'Abonne-toi avec l’e-mail de cette clé : la clé passe toute seule à ta formule. Rien à réinstaller.',
+      changeTitle: 'Desktop Carpet a maintenant des formules', changeLead: (names, n) => `La formule Gratuite garde 4 tapis classiques : ${names}. Les ${n} autres tapis, Ton tapis et chaque nouveau tapis sont inclus dans Mensuelle et Annuelle.`,
       s_rengeyigi: 'Couronne de Rennes', s_kurabiyeadam: 'Bonhomme en Pain d’Épice', s_kapifeneri: 'Lanterne du Seuil', s_suslucam: 'Petit Sapin', s_orgu: 'Tapis Tressé des Fêtes', s_oyuncaktren: 'Petit Train', s_yuzukyorgan: 'Double Anneau de Mariage', s_distelfink: 'Oiseaux de Pennsylvanie', s_havaiyorgan: 'Courtepointe Hawaïenne', s_kanavice: 'Marquoir au Point de Croix', s_bandana: 'Bandana Rouge', s_cicekgucu: 'Flower Power', s_goldengate: 'Golden Gate dans la Brume', s_nytaksi: 'Taxis de New York', s_miami: 'Plage de Miami', s_yenisonbahar: 'Automne en Nouvelle-Angleterre', s_nehirvapuru: 'Bateau à Aubes du Mississippi', s_roket: 'Décollage',
       shapedShelf: 'Tapis en forme', giftTitle: 'Un cadeau du Nouvel An pour toi', giftHow: 'Fais glisser la souris dessus pour déchirer le papier.', giftLater: 'Ouvrir plus tard', giftNext: 'Clique pour le tapis suivant', giftMerry: 'Joyeux Noël !', giftAdded: 'Six tapis en forme ont rejoint le pack Nouvel An.', giftSee: 'Voir les tapis', giftOpen: 'Ouvre ton cadeau', giftWaits: 'Six tapis en forme t’attendent dans ton cadeau.', giftLabel: 'Cadeau du Nouvel An',
       wnTitle: 'Nouveau dans cette mise à jour', wnSub: (n, p) => `${n} nouveaux tapis dans la collection « ${p} ». Clique sur l’un d’eux pour le dérouler.`, wnSee: (p) => `Les voir dans « ${p} »`, wnAlso: 'Et aussi : les tapis existent maintenant en formes : ronds, ovales, en demi-lune et plus encore.',
@@ -300,6 +330,12 @@
     },
 
     pt: {
+      Free: 'Grátis', unlockMenu: 'Desbloquear todos os tapetes…', plansSee: 'Ver os planos', plansLater: 'Agora não', plansCheck: 'Já assinei, verificar', changeOk: 'OK',
+      planBand: (n) => `Você está no plano Grátis: 4 tapetes clássicos. Os ${n} tapetes e o Seu tapete vêm com o Mensal e o Anual.`,
+      plansTitleRug: 'Este tapete vem com o Mensal e o Anual', plansTitleOwn: 'O Seu tapete vem com o Mensal e o Anual', plansTitle: 'Desbloqueie todos os tapetes', lockedTip: 'Vem com o Mensal e o Anual',
+      plansB1: (n) => `Os ${n} tapetes, e os novos de todo mês`, plansB2: 'Seu tapete: teça a sua própria imagem num tapete', plansB3: 'Mensal em 2 computadores, Anual em 3',
+      plansNote: 'Assine com o e-mail desta chave e a chave passa sozinha para o seu plano. Nada para reinstalar.',
+      changeTitle: 'O Desktop Carpet agora tem planos', changeLead: (names, n) => `O plano Grátis mantém 4 tapetes clássicos: ${names}. Os outros ${n} tapetes, o Seu tapete e cada tapete novo vêm com o Mensal e o Anual.`,
       s_rengeyigi: 'Círculo de Renas', s_kurabiyeadam: 'Boneco de Gengibre', s_kapifeneri: 'Lanterna da Porta', s_suslucam: 'Pinheirinho', s_orgu: 'Tapete Trançado de Natal', s_oyuncaktren: 'Trem de Brinquedo', s_yuzukyorgan: 'Duplo Anel de Casamento', s_distelfink: 'Pássaros da Pensilvânia', s_havaiyorgan: 'Colcha Havaiana', s_kanavice: 'Amostra de Ponto Cruz', s_bandana: 'Bandana Vermelha', s_cicekgucu: 'Flower Power', s_goldengate: 'Golden Gate na Neblina', s_nytaksi: 'Táxis de Nova York', s_miami: 'Praia de Miami', s_yenisonbahar: 'Outono na Nova Inglaterra', s_nehirvapuru: 'Barco a Vapor do Mississippi', s_roket: 'Decolagem',
       shapedShelf: 'Tapetes com formato', giftTitle: 'Chegou um presente de Ano-Novo', giftHow: 'Arraste o mouse sobre ele para rasgar o papel.', giftLater: 'Abrir depois', giftNext: 'Clique para o próximo tapete', giftMerry: 'Feliz Natal!', giftAdded: 'Seis tapetes com formato entraram no pacote de Ano-Novo.', giftSee: 'Ver os tapetes', giftOpen: 'Abra seu presente', giftWaits: 'Seis tapetes com formato esperam por você no presente.', giftLabel: 'Presente de Ano-Novo',
       wnTitle: 'Novidades desta atualização', wnSub: (n, p) => `${n} tapetes novos na coleção ${p}. Clique em um para estendê-lo.`, wnSee: (p) => `Ver na coleção ${p}`, wnAlso: 'E mais: agora os tapetes também têm formatos: redondos, ovais, de meia-lua e muito mais.',
@@ -356,6 +392,12 @@
     },
 
     it: {
+      Free: 'Gratuito', unlockMenu: 'Sblocca tutti i tappeti…', plansSee: 'Vedi i piani', plansLater: 'Non ora', plansCheck: 'Mi sono abbonato, ricontrolla', changeOk: 'OK',
+      planBand: (n) => `Hai il piano Gratuito: 4 tappeti classici. Tutti i ${n} tappeti e Il tuo tappeto sono inclusi in Mensile e Annuale.`,
+      plansTitleRug: 'Questo tappeto è incluso in Mensile e Annuale', plansTitleOwn: 'Il tuo tappeto è incluso in Mensile e Annuale', plansTitle: 'Sblocca tutti i tappeti', lockedTip: 'Incluso in Mensile e Annuale',
+      plansB1: (n) => `Tutti i ${n} tappeti, e quelli nuovi ogni mese`, plansB2: 'Il tuo tappeto: tessi la tua immagine in un tappeto', plansB3: 'Mensile su 2 computer, Annuale su 3',
+      plansNote: 'Abbonati con l’e-mail di questa chiave e la chiave passa da sola al tuo piano. Niente da reinstallare.',
+      changeTitle: 'Desktop Carpet ora ha dei piani', changeLead: (names, n) => `Il piano Gratuito tiene 4 tappeti classici: ${names}. Gli altri ${n} tappeti, Il tuo tappeto e ogni nuovo tappeto sono inclusi in Mensile e Annuale.`,
       s_rengeyigi: 'Cerchio di Renne', s_kurabiyeadam: 'Omino di Pan di Zenzero', s_kapifeneri: 'Lanterna sull’Uscio', s_suslucam: 'Piccolo Abete', s_orgu: 'Tappeto Intrecciato delle Feste', s_oyuncaktren: 'Trenino Giocattolo', s_yuzukyorgan: 'Doppio Anello Nuziale', s_distelfink: 'Uccellini della Pennsylvania', s_havaiyorgan: 'Trapunta Hawaiana', s_kanavice: 'Campionario a Punto Croce', s_bandana: 'Bandana Rossa', s_cicekgucu: 'Flower Power', s_goldengate: 'Golden Gate nella Nebbia', s_nytaksi: 'Taxi di New York', s_miami: 'Spiaggia di Miami', s_yenisonbahar: 'Autunno nel New England', s_nehirvapuru: 'Battello sul Mississippi', s_roket: 'Lancio nello Spazio',
       shapedShelf: 'Tappeti sagomati', giftTitle: 'È arrivato un regalo di Capodanno', giftHow: 'Trascina il mouse sopra per strappare la carta.', giftLater: 'Apri più tardi', giftNext: 'Clicca per il prossimo tappeto', giftMerry: 'Buon Natale!', giftAdded: 'Sei tappeti sagomati sono entrati nel pacchetto Capodanno.', giftSee: 'Guarda i tappeti', giftOpen: 'Apri il tuo regalo', giftWaits: 'Nel tuo regalo ti aspettano sei tappeti sagomati.', giftLabel: 'Regalo di Capodanno',
       wnTitle: 'Novità di questo aggiornamento', wnSub: (n, p) => `${n} nuovi tappeti in ${p}. Clicca su uno per stenderlo.`, wnSee: (p) => `Vedili in ${p}`, wnAlso: 'E poi: ora i tappeti hanno anche forme diverse: tondi, ovali, a mezzaluna e altro.',
@@ -412,6 +454,12 @@
     },
 
     ru: {
+      Free: 'Бесплатный', unlockMenu: 'Открыть все ковры…', plansSee: 'Смотреть тарифы', plansLater: 'Не сейчас', plansCheck: 'Я оформил подписку, проверить', changeOk: 'Понятно',
+      planBand: (n) => `У вас бесплатный тариф: 4 классических ковра. Все ${n} ${n % 10 === 1 && n % 100 !== 11 ? 'ковёр' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'ковра' : 'ковров'} и «Ваш ковёр» есть в тарифах «Месячный» и «Годовой».`,
+      plansTitleRug: 'Этот ковёр есть в тарифах «Месячный» и «Годовой»', plansTitleOwn: '«Ваш ковёр» есть в тарифах «Месячный» и «Годовой»', plansTitle: 'Откройте все ковры', lockedTip: 'В тарифах «Месячный» и «Годовой»',
+      plansB1: (n) => `Все ${n} ${n % 10 === 1 && n % 100 !== 11 ? 'ковёр' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'ковра' : 'ковров'} и новые каждый месяц`, plansB2: '«Ваш ковёр»: вытките свою картинку на ковре', plansB3: '«Месячный» на 2 компьютерах, «Годовой» на 3',
+      plansNote: 'Оформите подписку на почту этого ключа, и ключ сам перейдёт на ваш тариф. Ничего переустанавливать не нужно.',
+      changeTitle: 'В Desktop Carpet появились тарифы', changeLead: (names, n) => `В бесплатном тарифе остаются 4 классических ковра: ${names}. Остальные ${n} ${n % 10 === 1 && n % 100 !== 11 ? 'ковёр' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'ковра' : 'ковров'}, «Ваш ковёр» и все новые ковры есть в тарифах «Месячный» и «Годовой».`,
       s_rengeyigi: 'Хоровод оленей', s_kurabiyeadam: 'Пряничный человечек', s_kapifeneri: 'Фонарь у порога', s_suslucam: 'Ёлочка', s_orgu: 'Плетёный праздничный коврик', s_oyuncaktren: 'Игрушечный поезд', s_yuzukyorgan: 'Двойное обручальное кольцо', s_distelfink: 'Пенсильванские птицы', s_havaiyorgan: 'Гавайское лоскутное одеяло', s_kanavice: 'Образец вышивки крестом', s_bandana: 'Красная бандана', s_cicekgucu: 'Сила цветов', s_goldengate: 'Золотые Ворота в тумане', s_nytaksi: 'Такси Нью-Йорка', s_miami: 'Пляж Майами', s_yenisonbahar: 'Осень в Новой Англии', s_nehirvapuru: 'Пароход на Миссисипи', s_roket: 'Старт ракеты',
       shapedShelf: 'Фигурные ковры', giftTitle: 'Вам новогодний подарок', giftHow: 'Проведите по нему мышью, чтобы разорвать бумагу.', giftLater: 'Открыть позже', giftNext: 'Нажмите, чтобы достать следующий ковёр', giftMerry: 'С Рождеством!', giftAdded: 'В набор «Новый год» добавлены шесть фигурных ковров.', giftSee: 'Посмотреть ковры', giftOpen: 'Открыть подарок', giftWaits: 'В подарке вас ждут шесть фигурных ковров.', giftLabel: 'Новогодний подарок',
       ruTitle: 'Спасибо, что вы с нами!', ruText: 'В последние дни к нам пришло очень много людей из России, и нам невероятно приятно. Спасибо за такое тёплое внимание! Нам очень интересно: как вы о нас узнали и чем мы вас зацепили? Напишите пару слов — мы читаем каждое сообщение.', ruOpen: 'Рассказать', ruPh: 'Например: увидел(а) пост или видео, друг прислал ссылку, понравились ковры с хохломой…', ruEmailPh: 'Ваш e-mail, чтобы мы могли ответить', ruSend: 'Отправить', ruThanks: 'Спасибо! Мы получили ваше сообщение и обязательно его прочитаем.', wnTitle: 'Новое в этом обновлении', wnSub: (n, p) => `${n} ${n % 10 === 1 && n % 100 !== 11 ? 'новый ковёр' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'новых ковра' : 'новых ковров'} в разделе «${p}». Нажмите на любой, чтобы постелить его.`, wnSee: (p) => `Смотреть в разделе «${p}»`, wnAlso: 'А ещё: теперь у ковров бывают формы: круглые, овальные, полукруглые и не только.',
@@ -468,6 +516,12 @@
     },
 
     pl: {
+      Free: 'Darmowy', unlockMenu: 'Odblokuj wszystkie dywany…', plansSee: 'Zobacz plany', plansLater: 'Nie teraz', plansCheck: 'Wykupiłem subskrypcję, sprawdź', changeOk: 'OK',
+      planBand: (n) => `Masz plan Darmowy: 4 klasyczne dywany. Wszystkie ${n} ${n === 1 ? 'dywan' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'dywany' : 'dywanów'} i Twój dywan są w planach Miesięczny i Roczny.`,
+      plansTitleRug: 'Ten dywan jest w planach Miesięczny i Roczny', plansTitleOwn: 'Twój dywan jest w planach Miesięczny i Roczny', plansTitle: 'Odblokuj wszystkie dywany', lockedTip: 'W planach Miesięczny i Roczny',
+      plansB1: (n) => `Wszystkie ${n} ${n === 1 ? 'dywan' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'dywany' : 'dywanów'} i nowe co miesiąc`, plansB2: 'Twój dywan: wpleć własny obraz w dywan', plansB3: 'Miesięczny na 2 komputerach, Roczny na 3',
+      plansNote: 'Wykup subskrypcję na e-mail tego klucza, a klucz sam przejdzie na Twój plan. Nic nie trzeba instalować od nowa.',
+      changeTitle: 'Desktop Carpet ma teraz plany', changeLead: (names, n) => `W planie Darmowym zostają 4 klasyczne dywany: ${names}. Pozostałe ${n} ${n === 1 ? 'dywan' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'dywany' : 'dywanów'}, Twój dywan i każdy nowy dywan są w planach Miesięczny i Roczny.`,
       s_rengeyigi: 'Krąg Reniferów', s_kurabiyeadam: 'Piernikowy Ludzik', s_kapifeneri: 'Latarnia przy Progu', s_suslucam: 'Mała Choinka', s_orgu: 'Pleciony Świąteczny Dywanik', s_oyuncaktren: 'Kolejka Zabawka', s_yuzukyorgan: 'Podwójna Obrączka', s_distelfink: 'Ptaki z Pensylwanii', s_havaiyorgan: 'Hawajska Narzuta', s_kanavice: 'Wzornik Haftu Krzyżykowego', s_bandana: 'Czerwona Bandana', s_cicekgucu: 'Flower Power', s_goldengate: 'Golden Gate we Mgle', s_nytaksi: 'Nowojorskie Taksówki', s_miami: 'Plaża w Miami', s_yenisonbahar: 'Jesień w Nowej Anglii', s_nehirvapuru: 'Parowiec na Missisipi', s_roket: 'Start Rakiety',
       shapedShelf: 'Dywany w kształty', giftTitle: 'Noworoczny prezent dla Ciebie', giftHow: 'Przeciągnij po nim myszą, aby rozerwać papier.', giftLater: 'Otwórz później', giftNext: 'Kliknij, aby wyjąć kolejny dywan', giftMerry: 'Wesołych Świąt!', giftAdded: 'Sześć dywanów w kształty trafiło do pakietu Nowy Rok.', giftSee: 'Zobacz dywany', giftOpen: 'Otwórz prezent', giftWaits: 'W prezencie czeka na Ciebie sześć dywanów w kształty.', giftLabel: 'Prezent noworoczny',
       wnTitle: 'Nowości w tej aktualizacji', wnSub: (n, p) => `${n} ${n === 1 ? 'nowy dywan' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'nowe dywany' : 'nowych dywanów'} w kolekcji „${p}”. Kliknij jeden, aby go rozłożyć.`, wnSee: (p) => `Zobacz w kolekcji „${p}”`, wnAlso: 'Do tego: dywany mają teraz także kształty: okrągłe, owalne, półokrągłe i inne.',
@@ -524,6 +578,12 @@
     },
 
     ja: {
+      Free: '無料', unlockMenu: 'すべてのラグを開放…', plansSee: 'プランを見る', plansLater: 'あとで', plansCheck: '登録したので確認する', changeOk: 'OK',
+      planBand: (n) => `無料プランをご利用中：クラシックラグ4枚。${n}枚すべてのラグと「あなたのラグ」は月額・年額プランで使えます。`,
+      plansTitleRug: 'このラグは月額・年額プランで使えます', plansTitleOwn: '「あなたのラグ」は月額・年額プランで使えます', plansTitle: 'すべてのラグを開放', lockedTip: '月額・年額プランで使えます',
+      plansB1: (n) => `${n}枚すべてのラグと、毎月の新作`, plansB2: '「あなたのラグ」：自分の画像をラグに織る', plansB3: '月額は2台、年額は3台のパソコンで',
+      plansNote: 'このキーのメールアドレスで登録すると、キーが自動でプランに切り替わります。再インストールは不要です。',
+      changeTitle: 'Desktop Carpet にプランができました', changeLead: (names, n) => `無料プランに残るのはクラシックラグ4枚（${names}）です。ほかの${n}枚のラグ、「あなたのラグ」、新しいラグはすべて月額・年額プランで使えます。`,
       s_rengeyigi: 'トナカイの輪', s_kurabiyeadam: 'ジンジャーブレッドマン', s_kapifeneri: '玄関のランタン', s_suslucam: '小さなもみの木', s_orgu: '編み込みのホリデーラグ', s_oyuncaktren: 'おもちゃの汽車', s_yuzukyorgan: 'ダブルウェディングリング', s_distelfink: 'ペンシルベニアの鳥', s_havaiyorgan: 'ハワイアンキルト', s_kanavice: 'クロスステッチのサンプラー', s_bandana: '赤いバンダナ', s_cicekgucu: 'フラワーパワー', s_goldengate: '霧のゴールデンゲート', s_nytaksi: 'ニューヨークのタクシー', s_miami: 'マイアミビーチ', s_yenisonbahar: 'ニューイングランドの秋', s_nehirvapuru: 'ミシシッピの蒸気船', s_roket: 'ロケット打ち上げ',
       shapedShelf: 'かたちのラグ', giftTitle: '新年のプレゼントが届きました', giftHow: 'マウスでドラッグして包み紙を破ってね。', giftLater: 'あとで開ける', giftNext: 'クリックで次のラグ', giftMerry: 'メリークリスマス！', giftAdded: '「ニューイヤー」パックに、かたちのラグが6枚加わりました。', giftSee: 'ラグを見る', giftOpen: 'プレゼントを開ける', giftWaits: 'プレゼントの中で、かたちのラグが6枚待っています。', giftLabel: '新年のプレゼント',
       wnTitle: 'このアップデートの新作', wnSub: (n, p) => `「${p}」に新しいラグが${n}枚。クリックするとすぐ敷けます。`, wnSee: (p) => `「${p}」で見る`, wnAlso: 'さらに：ラグにかたちが加わりました。丸、楕円、半月など。',
@@ -580,6 +640,12 @@
     },
 
     zh: {
+      Free: '免费', unlockMenu: '解锁全部地毯…', plansSee: '查看方案', plansLater: '暂不', plansCheck: '我已订阅，重新检查', changeOk: '好的',
+      planBand: (n) => `你正在使用免费方案：4 块经典地毯。全部 ${n} 块地毯和“你的地毯”包含在月付和年付方案中。`,
+      plansTitleRug: '这块地毯包含在月付和年付方案中', plansTitleOwn: '“你的地毯”包含在月付和年付方案中', plansTitle: '解锁全部地毯', lockedTip: '包含在月付和年付方案中',
+      plansB1: (n) => `全部 ${n} 块地毯，以及每月的新地毯`, plansB2: '“你的地毯”：把自己的图片织成地毯', plansB3: '月付可用 2 台电脑，年付可用 3 台',
+      plansNote: '用这个密钥的邮箱订阅，密钥会自动切换到你的方案，无需重新安装。',
+      changeTitle: 'Desktop Carpet 现在有了方案', changeLead: (names, n) => `免费方案保留 4 块经典地毯：${names}。其余 ${n} 块地毯、“你的地毯”和所有新地毯包含在月付和年付方案中。`,
       s_rengeyigi: '驯鹿圆环', s_kurabiyeadam: '姜饼人', s_kapifeneri: '门前提灯', s_suslucam: '小枞树', s_orgu: '编织节日地毯', s_oyuncaktren: '玩具火车', s_yuzukyorgan: '双婚戒', s_distelfink: '宾夕法尼亚小鸟', s_havaiyorgan: '夏威夷拼布', s_kanavice: '十字绣样本', s_bandana: '红色方巾', s_cicekgucu: '花之力', s_goldengate: '雾中金门大桥', s_nytaksi: '纽约出租车', s_miami: '迈阿密海滩', s_yenisonbahar: '新英格兰之秋', s_nehirvapuru: '密西西比汽船', s_roket: '火箭升空',
       shapedShelf: '异形地毯', giftTitle: '你的新年礼物到了', giftHow: '用鼠标在上面拖动，撕开包装纸。', giftLater: '稍后再拆', giftNext: '点击取出下一块地毯', giftMerry: '圣诞快乐！', giftAdded: '“新年”系列新增了六块异形地毯。', giftSee: '看看地毯', giftOpen: '拆开礼物', giftWaits: '礼物里有六块异形地毯在等你。', giftLabel: '新年礼物',
       wnTitle: '本次更新新增', wnSub: (n, p) => `「${p}」系列新增 ${n} 块地毯。点一块就能铺上。`, wnSee: (p) => `在「${p}」系列中查看`, wnAlso: '另外：地毯现在有了不同形状：圆形、椭圆形、半月形等等。',
@@ -636,6 +702,12 @@
     },
 
     ko: {
+      Free: '무료', unlockMenu: '모든 러그 열기…', plansSee: '플랜 보기', plansLater: '나중에', plansCheck: '구독했어요, 다시 확인', changeOk: '확인',
+      planBand: (n) => `무료 플랜 이용 중: 클래식 러그 4장. 러그 ${n}장 전부와 나만의 러그는 월간·연간 플랜에 들어 있어요.`,
+      plansTitleRug: '이 러그는 월간·연간 플랜에 들어 있어요', plansTitleOwn: '나만의 러그는 월간·연간 플랜에 들어 있어요', plansTitle: '모든 러그 열기', lockedTip: '월간·연간 플랜에 포함',
+      plansB1: (n) => `러그 ${n}장 전부, 그리고 매달 나오는 새 러그`, plansB2: '나만의 러그: 내 그림을 러그로 짜기', plansB3: '월간은 컴퓨터 2대, 연간은 3대',
+      plansNote: '이 키의 이메일로 구독하면 키가 저절로 플랜으로 바뀌어요. 다시 설치할 필요가 없어요.',
+      changeTitle: '이제 Desktop Carpet에 플랜이 생겼어요', changeLead: (names, n) => `무료 플랜에는 클래식 러그 4장(${names})이 남아요. 나머지 러그 ${n}장, 나만의 러그, 새 러그는 모두 월간·연간 플랜에 들어 있어요.`,
       s_rengeyigi: '순록 고리', s_kurabiyeadam: '진저브레드맨', s_kapifeneri: '현관 등불', s_suslucam: '작은 전나무', s_orgu: '땋은 홀리데이 러그', s_oyuncaktren: '장난감 기차', s_yuzukyorgan: '더블 웨딩 링', s_distelfink: '펜실베이니아 새', s_havaiyorgan: '하와이안 퀼트', s_kanavice: '십자수 샘플러', s_bandana: '빨간 반다나', s_cicekgucu: '플라워 파워', s_goldengate: '안개 속 금문교', s_nytaksi: '뉴욕 택시', s_miami: '마이애미 비치', s_yenisonbahar: '뉴잉글랜드의 가을', s_nehirvapuru: '미시시피 증기선', s_roket: '로켓 발사',
       shapedShelf: '모양 러그', giftTitle: '새해 선물이 도착했어요', giftHow: '마우스로 드래그해서 포장지를 뜯어 보세요.', giftLater: '나중에 열기', giftNext: '클릭하면 다음 러그가 나와요', giftMerry: '메리 크리스마스!', giftAdded: '새해 팩에 모양 러그 6장이 추가됐어요.', giftSee: '러그 보기', giftOpen: '선물 열기', giftWaits: '선물 속에서 모양 러그 6장이 기다리고 있어요.', giftLabel: '새해 선물',
       wnTitle: '이번 업데이트의 새 러그', wnSub: (n, p) => `${p}에 새 러그 ${n}개. 하나를 클릭하면 바로 깔려요.`, wnSee: (p) => `${p}에서 보기`, wnAlso: '그리고: 이제 러그에 모양이 생겼어요. 원형, 타원형, 반달형 등.',
@@ -691,6 +763,12 @@
       reasons: { not_found: '이 키를 찾을 수 없습니다. 오타가 없는지 확인하세요.', bad_key: 'Desktop Carpet 키가 아닌 것 같습니다 (DC-XXXX-XXXX-XXXX-XXXX).', revoked: '이 키는 취소되었습니다. 웹사이트로 문의해 주세요.', not_activated: '이 컴퓨터는 더 이상 활성화되어 있지 않습니다. 키를 다시 입력하세요.', bad_signature: '라이선스 서버의 응답을 확인할 수 없습니다.', offline: '서버에 연결할 수 없습니다. 연결을 확인하고 다시 시도하세요.', unknown: '문제가 발생했습니다. 잠시 후 다시 시도하세요.', trial_used: '이 컴퓨터는 이미 무료 체험을 사용했습니다. 러그를 유지하려면 플랜을 선택하세요.' },
     },
     ar: {
+      Free: 'مجانية', unlockMenu: 'افتح كل السجاد…', plansSee: 'عرض الخطط', plansLater: 'ليس الآن', plansCheck: 'اشتركت، تحقّق مجددًا', changeOk: 'حسنًا',
+      planBand: (n) => `أنت على الخطة المجانية: 4 سجادات كلاسيكية. كل السجاد (${n}) و«سجادتك» ضمن الخطتين الشهرية والسنوية.`,
+      plansTitleRug: 'هذه السجادة ضمن الخطتين الشهرية والسنوية', plansTitleOwn: '«سجادتك» ضمن الخطتين الشهرية والسنوية', plansTitle: 'افتح كل السجاد', lockedTip: 'ضمن الخطتين الشهرية والسنوية',
+      plansB1: (n) => `كل السجاد (${n})، والجديد منه كل شهر`, plansB2: '«سجادتك»: انسج صورتك في سجادة', plansB3: 'الشهرية على جهازي كمبيوتر، والسنوية على 3',
+      plansNote: 'اشترك ببريد هذا المفتاح، وسينتقل المفتاح إلى خطتك تلقائيًا. لا حاجة لإعادة التثبيت.',
+      changeTitle: 'صارت لـ Desktop Carpet خطط الآن', changeLead: (names, n) => `تبقى في الخطة المجانية 4 سجادات كلاسيكية: ${names}. أما باقي السجاد (${n}) و«سجادتك» وكل سجادة جديدة فضمن الخطتين الشهرية والسنوية.`,
       s_rengeyigi: 'حلقة الرنّة', s_kurabiyeadam: 'رجل الزنجبيل', s_kapifeneri: 'فانوس العتبة', s_suslucam: 'شجرة صنوبر صغيرة', s_orgu: 'سجادة مضفورة للأعياد', s_oyuncaktren: 'قطار لعبة', s_yuzukyorgan: 'خاتما الزفاف', s_distelfink: 'طيور بنسلفانيا', s_havaiyorgan: 'لحاف هاواي', s_kanavice: 'عيّنة تطريز بالغرزة المتقاطعة', s_bandana: 'باندانا حمراء', s_cicekgucu: 'قوة الزهور', s_goldengate: 'البوابة الذهبية في الضباب', s_nytaksi: 'سيارات أجرة نيويورك', s_miami: 'شاطئ ميامي', s_yenisonbahar: 'الخريف في نيو إنجلاند', s_nehirvapuru: 'باخرة المسيسيبي', s_roket: 'إطلاق صاروخ',
       shapedShelf: 'سجاد بأشكال', giftTitle: 'وصلتك هدية رأس السنة', giftHow: 'اسحب الفأرة فوقها لتمزيق الورق.', giftLater: 'افتحها لاحقًا', giftNext: 'انقر لتخرج السجادة التالية', giftMerry: 'عيد ميلاد مجيد!', giftAdded: 'انضمّت ست سجادات بأشكال إلى مجموعة رأس السنة.', giftSee: 'شاهد السجاد', giftOpen: 'افتح هديتك', giftWaits: 'ست سجادات بأشكال تنتظرك في هديتك.', giftLabel: 'هدية رأس السنة',
       wnTitle: 'الجديد في هذا التحديث', wnSub: (n, p) => `${n} سجادة جديدة في ${p}. انقر على أي منها لتفرشها.`, wnSee: (p) => `شاهدها في ${p}`, wnAlso: 'وأيضًا: صار للسجاد أشكال الآن: دائري وبيضاوي ونصف دائري وغير ذلك.',
