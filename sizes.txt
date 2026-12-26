@@ -1,0 +1,7 @@
+491M	dist/Desktop Carpet-darwin-universal/Desktop Carpet.app
+270M	dist/thin-arm64
+277M	dist/thin-x64
+-rw-r--r--  1 runner  staff  135441406 Dec 26 12:43 dist/DesktopCarpet-Mac-arm64.zip
+-rw-r--r--  1 runner  staff  142325431 Dec 26 12:43 dist/DesktopCarpet-Mac-x64.zip
+-rw-r--r--@ 1 runner  staff  189253148 Dec 26 12:45 dist/DesktopCarpet-Mac.dmg
+-rw-r--r--  1 runner  staff  237240433 Dec 26 12:42 dist/DesktopCarpet-Mac.zip
