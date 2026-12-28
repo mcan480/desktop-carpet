@@ -512,3 +512,24 @@ html:lang(ar) *{letter-spacing:0 !important;font-style:normal !important}
 .gift-card span{font:500 .88rem/1.35 var(--f-body);color:rgba(242,230,204,.85)}
 .grid.shaped.wrapped .gift-card:hover svg{animation:gNudge 1.4s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.gift .g-body,.gift .g-glow,.gift .g-spark,.grid button.g-pop img,.gift-card svg{animation:none!important}.gstage .gift-host{transition:none}}
+
+/* ---- the Free plan (1.34.0): four rugs can be laid down, the rest wear a lock and say which plans they come with ---- */
+.plan-band{padding-right:16px}
+.plan-band .party-text{flex:1}
+.plan-band .party-text b{font-size:1.12rem}
+.swatches button.paid,.recent-list button.paid,.wn-strip button.paid{position:relative}
+.swatches button.paid img,.recent-list button.paid img,.wn-strip button.paid img{filter:saturate(.55) brightness(.62)}
+.swatches button.paid span,.swatches button.paid small{opacity:.62}
+.swatches button.paid::after,.wn-strip button.paid::after{content:"";position:absolute;top:7px;inset-inline-end:7px;width:22px;height:22px;border-radius:50%;background:#22130c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M5.2 7V5.4a2.8 2.8 0 0 1 5.6 0V7' fill='none' stroke='%23f2e6cc' stroke-width='1.5'/%3E%3Crect x='3.8' y='7' width='8.4' height='6' rx='1.4' fill='%23f2e6cc'/%3E%3C/svg%3E") center/13px no-repeat;box-shadow:0 0 0 1.5px rgba(242,230,204,.5)}
+.swatches button.paid:hover img{transform:none;filter:saturate(.8) brightness(.8)}
+.own-drop.paid{opacity:.6}
+.own-drop.paid .btn{filter:grayscale(.5)}
+.paid-dlg{width:min(340px,calc(100vw - 32px));padding:20px;border:0;border-radius:8px;background:#2a150c;color:var(--ivory);text-align:center;box-shadow:0 24px 60px -12px #000,0 0 0 1.5px rgba(242,230,204,.25)}
+.paid-dlg::backdrop{background:rgba(20,10,6,.6)}
+.paid-pic img{display:block;width:100%;aspect-ratio:1.58;object-fit:cover;border-radius:4px}
+.paid-pic[data-shape] img{object-fit:contain}
+.paid-dlg h3{margin:14px 0 4px;font:400 1.3rem/1.2 var(--f-display);color:#f6d98e}
+.paid-dlg p{margin:0 0 16px;font:500 .92rem/1.45 var(--f-body);color:rgba(242,230,204,.9)}
+.paid-row{display:flex;gap:10px;justify-content:center}
+.paid-row .btn{flex:1}
+.paid-dlg .btn.small{--b:transparent;color:var(--ivory);outline-color:rgba(242,230,204,.4)}

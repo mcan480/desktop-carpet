@@ -182,6 +182,11 @@
   <section class="panel gallery" aria-labelledby="galleryTitle">
     <h2 class="sr" id="galleryTitle" data-t="pattern">Pattern</h2>
       <div class="lock" id="lockNote" hidden><span data-t="locked">Activate a license to lay down the carpet.</span></div>
+    <!-- The Free plan: four rugs can be laid down; the band says so and leads to the plans (1.34.0) -->
+    <div class="party plan-band" id="planBand" hidden>
+      <p class="party-text"><b data-t="freeTitle">You’re on the Free plan</b><span id="planSub"></span></p>
+      <button type="button" class="wn-see" data-url="pricing" data-t="choosePlan">See plans</button>
+    </div>
     <!-- 500 rugs: a band that thanks people once, until they close it -->
     <div class="party" id="party" hidden>
       <canvas class="party-rug" id="partyRug" width="212" height="112" aria-hidden="true"></canvas>
@@ -1133,9 +1138,16 @@
         </div>
       </div>
     </div>
-      <p class="note" id="patternNote" hidden data-t="expiredPattern">Renew to unlock every pattern.</p>
   </section>
 </main>
+
+<!-- a rug that comes with Monthly and Yearly was clicked on the Free plan -->
+<dialog class="paid-dlg" id="paidDlg" aria-labelledby="paidName">
+  <div class="paid-pic"><img id="paidImg" alt=""></div>
+  <h3 id="paidName"></h3>
+  <p data-t="paidText">This rug comes with the Monthly and Yearly plans.</p>
+  <div class="paid-row"><button type="button" class="btn small" id="paidClose" data-t="partyClose">Close</button><button type="button" class="btn" id="paidGo" data-t="choosePlan">See plans</button></div>
+</dialog>
 
 <footer class="foot">
   <span id="version">v1.0.0</span>

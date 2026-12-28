@@ -42,7 +42,7 @@ const LANG = () => (settings.lang && settings.lang !== 'auto' && I18N.LANGS[sett
   ? settings.lang
   : I18N.pick([...(app.getPreferredSystemLanguages?.() || []), app.getLocale()]);
 // Menu keys map onto the panel's strings.
-const MENU_KEYS = { open: 'openApp', show: 'showRug', hide: 'hideRug', locked: 'lockedMenu',
+const MENU_KEYS = { open: 'openApp', show: 'showRug', hide: 'hideRug', locked: 'lockedMenu', unlockMenu: 'unlockMenu',
   tabriz: 's_tabriz', klasik: 's_klasik', lacivert: 's_lacivert', zumrut: 's_zumrut', kilim: 's_kilim', gorunmez: 's_gorunmez', balkabagi: 's_balkabagi', orumcek: 's_orumcek', hayalet: 's_hayalet', yildizlar: 's_yildizlar', mesa: 's_mesa', yorgan: 's_yorgan', ekose: 's_ekose', kanyon: 's_kanyon', ambar: 's_ambar', yalniz: 's_yalniz', bizon: 's_bizon', kartpostal: 's_kartpostal', millipark: 's_millipark', beyzbol: 's_beyzbol', basketbol: 's_basketbol', diner: 's_diner', route66: 's_route66', yuzukyorgan: 's_yuzukyorgan', distelfink: 's_distelfink', havaiyorgan: 's_havaiyorgan', kanavice: 's_kanavice', bandana: 's_bandana', cicekgucu: 's_cicekgucu', goldengate: 's_goldengate', nytaksi: 's_nytaksi', miami: 's_miami', yenisonbahar: 's_yenisonbahar', nehirvapuru: 's_nehirvapuru', roket: 's_roket', akcaagac: 's_akcaagac', yaprak: 's_yaprak', kayalik: 's_kayalik', atlantik: 's_atlantik', geyik: 's_geyik', kazlar: 's_kazlar', dalgic: 's_dalgic', kanadakart: 's_kanadakart', hokey: 's_hokey', kuzeyisik: 's_kuzeyisik', fener: 's_fener', kutupayisi: 's_kutupayisi', sarape: 's_sarape', greca: 's_greca', cini: 's_cini', agave: 's_agave', kafatasi: 's_kafatasi', monark: 's_monark', jaguar: 's_jaguar', meksikakart: 's_meksikakart', piramit: 's_piramit', sokak: 's_sokak', trajinera: 's_trajinera', tulum: 's_tulum', heriz: 's_heriz', bahce: 's_bahce', av: 's_av', hayat: 's_hayat', buta: 's_buta', bahtiyari: 's_bahtiyari', gabbe: 's_gabbe', nain: 's_nain', vazo: 's_vazo', herati: 's_herati', kum: 's_kum', turkmen: 's_turkmen', usak: 's_usak', lotto: 's_lotto', bergama: 's_bergama', yagcibedir: 's_yagcibedir', selcuklu: 's_selcuklu', hereke: 's_hereke', iznik: 's_iznik', turkiyekart: 's_turkiyekart', kapadokya: 's_kapadokya', bogaz: 's_bogaz', pamukkale: 's_pamukkale', nazar: 's_nazar', bojagi: 's_bojagi', saekdong: 's_saekdong', seladon: 's_seladon', dancheong: 's_dancheong', hangeul: 's_hangeul', najeon: 's_najeon', sipjang: 's_sipjang', kaplan: 's_kaplan', hanok: 's_hanok', seul: 's_seul', korekart: 's_korekart', yeondeung: 's_yeondeung', bibimbap: 's_bibimbap', jeju: 's_jeju', seigaiha: 's_seigaiha', asanoha: 's_asanoha', boro: 's_boro', koi: 's_koi', byobu: 's_byobu', shibori: 's_shibori', zen: 's_zen', fuji: 's_fuji', kyoto: 's_kyoto', japonkart: 's_japonkart', buyukdalga: 's_buyukdalga', manekineko: 's_manekineko', torii: 's_torii', sushi: 's_sushi', porselen: 's_porselen', bulut: 's_bulut', artdeco: 's_artdeco', ningxia: 's_ningxia', bambu: 's_bambu', kagitkesim: 's_kagitkesim', imparator: 's_imparator', mahjong: 's_mahjong', panda: 's_panda', seddicin: 's_seddicin', cinkart: 's_cinkart', fenerfest: 's_fenerfest', guilin: 's_guilin', dimsum: 's_dimsum',
   majolika: 's_majolika', limon: 's_limon', damask: 's_damask', mozaik: 's_mozaik', floransa: 's_floransa', murano: 's_murano', makarna: 's_makarna', sicilya: 's_sicilya', venedik: 's_venedik', toskana: 's_toskana', cinqueterre: 's_cinqueterre', pizza: 's_pizza', italyakart: 's_italyakart', kolezyum: 's_kolezyum', gelato: 's_gelato', romasokak: 's_romasokak', menderes: 's_menderes', amfora: 's_amfora', zeytin: 's_zeytin', yunuslar: 's_yunuslar', bizans: 's_bizans', ahtapot: 's_ahtapot', skiros: 's_skiros', kirlangic: 's_kirlangic', santorini: 's_santorini', akropolis: 's_akropolis', liman: 's_liman', mikonos: 's_mikonos', yunankart: 's_yunankart', knossos: 's_knossos', mavikapi: 's_mavikapi', yunansalata: 's_yunansalata', azulejo: 's_azulejo', flamenko: 's_flamenko', manton: 's_manton', granada: 's_granada', trencadis: 's_trencadis', dantel: 's_dantel', gitar: 's_gitar', kastanyet: 's_kastanyet', elhamra: 's_elhamra', avlu: 's_avlu', paella: 's_paella', lamancha: 's_lamancha', ispanyakart: 's_ispanyakart', parkguell: 's_parkguell', tapas: 's_tapas', portakal: 's_portakal', provence: 's_provence', tomette: 's_tomette', cigale: 's_cigale', mimoza: 's_mimoza', toile: 's_toile', moustiers: 's_moustiers', lavanta: 's_lavanta', riviera: 's_riviera', aycicegi: 's_aycicegi', petank: 's_petank', pazar: 's_pazar', kalanka: 's_kalanka', fransakart: 's_fransakart', mavisandalye: 's_mavisandalye', roussillon: 's_roussillon', camargue: 's_camargue',
   selbu: 's_selbu', rosemaling: 's_rosemaling', hardanger: 's_hardanger', setesdal: 's_setesdal', somon: 's_somon', solje: 's_solje', fiyort: 's_fiyort', lofoten: 's_lofoten', bryggen: 's_bryggen', vikinggemisi: 's_vikinggemisi', vafler: 's_vafler', norvecart: 's_norvecart', dalahast: 's_dalahast', kurbits: 's_kurbits', lingon: 's_lingon', midsommar: 's_midsommar', skane: 's_skane', kraftor: 's_kraftor', stuga: 's_stuga', majstang: 's_majstang', skargard: 's_skargard', gamlastan: 's_gamlastan', fika: 's_fika', isveckart: 's_isveckart', kalpler: 's_kalpler', dugum: 's_dugum', moderne: 's_moderne', sild: 's_sild', kehribar: 's_kehribar', kugu: 's_kugu', nyhavn: 's_nyhavn', smorrebrod: 's_smorrebrod', wienerbrod: 's_wienerbrod', bisiklet: 's_bisiklet', monsklint: 's_monsklint', danimarkakart: 's_danimarkakart', ryijy: 's_ryijy', himmeli: 's_himmeli', tuohi: 's_tuohi', lakka: 's_lakka', karjala: 's_karjala', lumikide: 's_lumikide', binjarvi: 's_binjarvi', sauna: 's_sauna', laponya: 's_laponya', tramvay: 's_tramvay', piirakka: 's_piirakka', finlandiyakart: 's_finlandiyakart', lopapeysa: 's_lopapeysa', bazalt: 's_bazalt', lundi: 's_lundi', koyun: 's_koyun', lav: 's_lav', laufabraud: 's_laufabraud', gayzer: 's_gayzer', skogafoss: 's_skogafoss', karakum: 's_karakum', jokulsarlon: 's_jokulsarlon', reykjavik: 's_reykjavik', izlandakart: 's_izlandakart',
@@ -345,9 +345,15 @@ function createRugWindow() {
   }, 16);
 }
 
-// An expired paid license keeps the Madder Red carpet; an expired free trial locks everything.
+// An expired free trial locks everything. A free key, and a paid one whose time is over, lay down the four free rugs
+// (1.34.0; the site's Free plan); every other rug, and Your Rug, come with Monthly and Yearly.
+const FREE_RUGS = ['klasik', 'zumrut', 'safran', 'murdum'];
 const expiredPaid = () => license.state === 'expired' && license.plan !== 'trial';
 const unlocked = () => ['active', 'offline'].includes(license.state) || expiredPaid();
+const limited = () => expiredPaid() || (unlocked() && /^free$/i.test(license.plan || ''));
+const canLay = (k) => !limited() || FREE_RUGS.includes(k);
+// a rug the plan doesn't cover gives way to Madder Red
+const keepToPlan = () => { if (unlocked() && !canLay(rugState.style)) { rugState.style = 'klasik'; send('style', 'klasik'); } };
 
 // Show the rug only when the license allows it and the user hasn't hidden it.
 function updateRugVisibility() {
@@ -549,7 +555,7 @@ function rugCommand(cmd, arg) {
   if (!unlocked() && cmd !== 'hide') return;
   if (cmd === 'show') { userHidden = false; updateRugVisibility(); return; }
   if (cmd === 'hide') { userHidden = true; updateRugVisibility(); return; }
-  if (cmd === 'style' && expiredPaid() && arg !== 'klasik') return;
+  if (cmd === 'style' && !canLay(arg)) return;
   if (cmd === 'style' || cmd === 'size' || cmd === 'weight') rugState[cmd] = arg; // optimistic, renderer confirms
   if (cmd === 'style' && arg === 'gorunmez') sendWallpaper(true);
   send(cmd, arg);
@@ -589,7 +595,7 @@ function applyLicense(s) {
   // A server hiccup while the carpet is already unlocked shouldn't roll it up.
   if (s.state === 'error' && ['active', 'offline'].includes(license.state)) return;
   license = { ...s, key: storedKey() };
-  if (expiredPaid() && rugState.style !== 'klasik') send('style', 'klasik');
+  keepToPlan();
   updateRugVisibility();
   if (!unlocked() && license.state !== 'checking') openPanel();
 }
@@ -811,6 +817,7 @@ function panelState() {
     lang: LANG(),
     version: app.getVersion(),
     license,
+    plan: { limited: limited(), free: FREE_RUGS },
     rug: { ...rugState, hidden: userHidden },
     update: { state: installing ? 'installing' : update.state, version: update.version, progress: update.progress || 0, kind: update.kind, got: update.got || 0, total: update.total || 0, platform: process.platform },
     settings: { onTop: settings.onTop, langSetting: settings.lang || 'auto', openAtLogin: app.getLoginItemSettings(IS_MAC ? undefined : { args: ['--autostart'] }).openAtLogin, stats: settings.stats !== false },
@@ -825,7 +832,7 @@ function broadcast() {
 function buildMenu() {
   const radio = (group, keys) => keys.map((k) => ({
     label: t(k), type: 'radio', checked: rugState[group] === k,
-    enabled: !(group === 'style' && expiredPaid() && k !== 'klasik'),
+    enabled: !(group === 'style' && !canLay(k)),
     click: () => rugCommand(group, k),
   }));
   const items = [{ label: t('open'), click: openPanel }, { label: t('reportMenu'), click: openReport }];
@@ -838,8 +845,9 @@ function buildMenu() {
       ...(screen.getAllDisplays().length > 1 ? [{ label: t('nextScreen'), click: () => moveRugTo(nextDisplay(), false) }] : []),
       userHidden ? { label: t('show'), click: () => rugCommand('show') } : { label: t('hide'), click: () => rugCommand('hide') },
       { type: 'separator' },
+      ...(limited() ? [{ label: t('unlockMenu'), click: () => shell.openExternal(URLS.pricing) }] : []),
       { label: t('pattern'), submenu: [
-        { label: t('ownMenu'), submenu: ownHas() ? [...radio('style', ['kendi', 'kendih']), { type: 'separator' }, { label: t('ownAgain'), click: openOwn }] : [{ label: t('ownPick'), click: openOwn }] },
+        { label: t('ownMenu'), enabled: !limited(), submenu: ownHas() ? [...radio('style', ['kendi', 'kendih']), { type: 'separator' }, { label: t('ownAgain'), click: openOwn }] : [{ label: t('ownPick'), click: openOwn }] },
         { type: 'separator' },
         ...radio('style', ['tabriz', 'klasik', 'lacivert', 'zumrut', 'kilim', 'safran', 'murdum', 'soluk', 'turkuaz', 'kafkas', 'artdeko', 'savonnerie', 'agra', 'ziegler', 'sanatzanaat', 'viktorya', 'regency', 'cindeko', 'bauhaus', 'ortamodern', 'yamaisi', 'jut', 'hamptons', 'gorunmez']),
         { type: 'separator' },
@@ -1235,6 +1243,8 @@ app.whenReady().then(() => {
   refreshMenus();
 
   if (!AUTOSTART) openPanel();
+  // which rug is down, before the rug window says so itself: the plan is checked against it (keepToPlan)
+  { const s = readJson(STATE_FILE(), null); if (s && typeof s.style === 'string' && MENU_KEYS[s.style]) rugState.style = s.style; }
   initLicense().finally(() => { statsStart(); fbStart(); });   // after the license check, so the first ping knows whether the rug is out
   checkForUpdateAtLaunch();
   setInterval(() => checkForUpdate(), 6 * 3600 * 1000);
@@ -1282,7 +1292,7 @@ ipcMain.on('report-state', (e, s) => {
   const wasInvisible = rugState.style === 'gorunmez';
   rugState = { ...rugState, style: s.style ?? rugState.style, size: s.size ?? rugState.size, weight: s.weight ?? rugState.weight };
   if (rugState.style === 'gorunmez' && !wasInvisible) sendWallpaper(true);
-  if (expiredPaid() && rugState.style !== 'klasik') send('style', 'klasik');
+  keepToPlan();
   statsRugChanged(rugState.style);
   refreshMenus();
   broadcast();
@@ -1309,7 +1319,7 @@ ipcMain.on('own-thumbs', (e, t) => {
   broadcast();
 });
 ipcMain.handle('own-set', (e, bytes) => {
-  if (!panel || e.sender !== panel.webContents || !unlocked()) return false;
+  if (!panel || e.sender !== panel.webContents || !unlocked() || limited()) return false;
   const b = Buffer.from(bytes instanceof Uint8Array ? bytes : []);
   if (b.length < 100 || b.length > 12e6 || b[0] !== 0xff || b[1] !== 0xd8) return false;   // a JPEG, as the panel makes them
   try { fs.writeFileSync(OWN_FILE(), b); } catch { return false; }
@@ -1424,6 +1434,18 @@ ipcMain.on('install-update', () => installUpdate());
 
 // ---------- automated smoke test (DC_SMOKE=<out dir>) ----------
 async function runSmoke() {
+  const smokeFree = async () => {
+    // The Free plan: a rug it doesn't cover gives way to Madder Red; one of the four is laid down, any other is refused.
+    rugCommand('style', 'kapadokya'); await wait(900);
+    const before = rugState.style;
+    applyLicense({ state: 'active', plan: 'Free', expiresAt: null, daysLeft: null, devices: 1, maxDevices: 1 });
+    license.key = 'DC-7K2P-QX4M-9WRT-H3ND'; broadcast(); await wait(1500);
+    const fell = rugState.style; rugCommand('style', 'zumrut'); await wait(700); const free = rugState.style; rugCommand('style', 'tabriz'); await wait(700);
+    const menu = buildMenu(), pat = menu.items.find((i) => i.submenu && i.label === t('pattern')).submenu.items;
+    console.log('SMOKE free', JSON.stringify({ before, fell, free, refused: rugState.style, limited: limited(), unlockItem: menu.items.some((i) => i.label === t('unlockMenu')), ownOff: !pat[0].enabled,
+      menuOn: pat.filter((i) => i.type === 'radio' && i.enabled).map((i) => i.label) }));
+    await shot(panel, 'panel-free.png');
+  };
   const out = process.env.DC_SMOKE;
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const shot = async (w, name) => { if (w && !w.isDestroyed()) fs.writeFileSync(path.join(out, name), (await w.webContents.capturePage()).toPNG()); };
@@ -1512,6 +1534,8 @@ async function runSmoke() {
   console.log('SMOKE wallpaper', JSON.stringify(lastWallpaper));
   fs.appendFileSync(path.join(out, 'smoke.txt'), `wallpaper ${JSON.stringify(lastWallpaper)}\n`);
   await shot(win, 'rug-invisible.png');
+  await smokeFree();
+  applyLicense({ state: 'active', plan: 'yearly', expiresAt: new Date(Date.now() + 212 * 864e5).toISOString(), daysLeft: 212, devices: 1, maxDevices: 3 }); await wait(400);
   rugCommand('style', 'tabriz');
   await wait(800);
   applyLicense({ state: 'expired', plan: 'monthly', expiresAt: new Date(Date.now() - 2 * 864e5).toISOString() });

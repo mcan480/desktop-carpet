@@ -10,6 +10,9 @@
   $('#findKey').textContent = dc.platform === 'darwin' ? '⌘F' : 'Ctrl F';
 
   let T = I18N.strings('en'), lang = 'en', st = null, busy = false;
+  let limited = false, freeRugs = [];   // the Free plan: only these rugs can be laid down (main.cjs decides, and enforces it)
+  const isPaid = (k) => limited && !freeRugs.includes(k);
+  function markPaid(b, k) { const p = isPaid(k); b.classList.toggle('paid', p); if (p) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled'); }
 
   function applyStrings() {
     document.documentElement.lang = lang;
@@ -102,7 +105,7 @@
       $('#factDevices').textContent = L.maxDevices ? `${L.devices ?? 1} / ${L.maxDevices}` : '—';
       $('#soonWarn').hidden = !soon;
       if (soon) $('#soonWarn').textContent = L.plan === 'trial' ? T.trialSoon(L.daysLeft) : T.soon(L.daysLeft);
-      $('#extendBtn').textContent = L.plan === 'trial' ? T.choosePlan : T.extend;
+      $('#extendBtn').textContent = L.plan === 'trial' || /^free$/i.test(L.plan || '') ? T.choosePlan : T.extend;
     }
     if (view === 'expired') {
       const trial = L.plan === 'trial', d = L.expiresAt ? fmtDate(L.expiresAt) : '—';
@@ -129,12 +132,14 @@
     $('#controls').classList.toggle('locked', !unlocked);
     $('#lockNote').hidden = unlocked || L.state === 'checking';
     const r = st.rug || {};
-    const allowed = (k) => !(expiredPaid && k !== 'klasik');
-    $$('.gallery button[data-style]').forEach((b) => {
-      b.setAttribute('aria-checked', String(b.dataset.style === r.style));
-      b.disabled = !allowed(b.dataset.style);
-    });
-    $$('#wnStrip button').forEach((b) => { b.setAttribute('aria-checked', String(b.dataset.k === r.style)); b.disabled = !allowed(b.dataset.k); });
+    // The Free plan (and a paid one that ran out) lays down four rugs. The others stay in sight with a lock: clicking one says
+    // which plans it comes with (the listener further down), so they aren't disabled.
+    limited = unlocked && !!st.plan?.limited; freeRugs = st.plan?.free || [];
+    $('.gallery').classList.toggle('limited', limited);
+    $('#planBand').hidden = !limited;
+    if (limited) $('#planSub').textContent = T.freeSub(RUG_COUNT);
+    $$('.gallery button[data-style]').forEach((b) => { b.setAttribute('aria-checked', String(b.dataset.style === r.style)); markPaid(b, b.dataset.style); });
+    $$('#wnStrip button').forEach((b) => { b.setAttribute('aria-checked', String(b.dataset.k === r.style)); markPaid(b, b.dataset.k); });
     if (r.style !== shownStyle) {
       const first = shownStyle === null;
       shownStyle = r.style;
@@ -143,7 +148,8 @@
       if (coll) showColl(coll.dataset.coll);
       if (home) showCountry(home.dataset.country);
       // A new pack gets the gallery once: the first time the panel opens after it arrives, it opens on that pack.
-      if (featured && !featuredSeen) { featuredSeen = true; showColl(featured); try { localStorage.setItem('dc-featured', featured); } catch {} }
+      // (on the Free plan the panel opens where the rug in use is, among the four it can lay down, not on a pack of locked ones)
+      if (featured && !featuredSeen && !limited) { featuredSeen = true; showColl(featured); try { localStorage.setItem('dc-featured', featured); } catch {} }
       // bring the rug in use into view (below the tabs, which stay on top)
       else if (btn && !btn.closest('[hidden]') && !$('.gallery').classList.contains('searching')) {
         const g = $('.gallery'), top = btn.getBoundingClientRect().top - g.getBoundingClientRect().top, tabs = $('.shelves').offsetHeight;
@@ -159,13 +165,14 @@
     $('#ownPick').textContent = own.has ? T.ownAgain : T.ownPick;
     $$('#ownGrid button[data-style]').forEach((b) => { const u = thumbOf(b.dataset.style); if (b.firstElementChild.getAttribute('src') !== u) b.firstElementChild.src = u; });
     if (ownBusy && ownThumbs) { ownBusy = false; $('#ownMsg').hidden = true; }
-    $('#ownDrop').classList.toggle('locked', !unlocked || expiredPaid);
-    $('#ownFile').disabled = !unlocked || expiredPaid;
+    $('#ownDrop').classList.toggle('locked', !unlocked);
+    $('#ownDrop').classList.toggle('paid', limited);
+    $('#ownFile').disabled = !unlocked || limited;
     // On your desktop
     if (r.style && $('#nowImg').getAttribute('src') !== thumbOf(r.style)) { $('#nowImg').src = thumbOf(r.style); setShape($('#nowImg').parentElement, r.style); }
     $('#nowName').textContent = r.style ? nameOf(r.style) : '';
     $('#nowOrigin').textContent = r.style ? whereFrom(r.style) : '';
-    $('#surpriseBtn').disabled = !unlocked || expiredPaid;
+    $('#surpriseBtn').disabled = !unlocked;
     const rec = recent.filter((k) => k !== r.style).slice(0, 5);
     $('#recentRow').hidden = !rec.length;
     const list = $('#recentList');
@@ -179,8 +186,7 @@
         return b;
       }));
     }
-    list.querySelectorAll('button').forEach((b) => { b.disabled = !unlocked || !allowed(b.dataset.k); });
-    $('#patternNote').hidden = !expiredPaid;
+    list.querySelectorAll('button').forEach((b) => { b.disabled = !unlocked; markPaid(b, b.dataset.k); });
     $$('#sizeSeg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === r.size)));
     $$('#weightSeg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === r.weight)));
     $('#tShow').checked = !r.hidden;
@@ -271,6 +277,25 @@
   $('#flattenBtn').addEventListener('click', () => dc.rug('flatten'));
   $('#centerBtn').addEventListener('click', () => dc.rug('center'));
   $$('[data-url]').forEach((b) => b.addEventListener('click', () => dc.open(b.dataset.url)));
+
+  // ---- a rug that comes with a paid plan: a click on it (anywhere it is shown) says so, and offers the plans ----
+  const paidDlg = $('#paidDlg');
+  function showPaid(k) {
+    const own = k === 'own';
+    $('#paidImg').hidden = own;
+    if (!own) { $('#paidImg').src = thumbOf(k); setShape($('#paidImg').parentElement, k); }
+    $('#paidName').textContent = own ? T.ownTab : nameOf(k);
+    if (!paidDlg.open) paidDlg.showModal();
+  }
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest?.('button.paid, label.paid');
+    if (!b || b.closest('#paidDlg')) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    showPaid(b.matches('label') ? 'own' : b.dataset.style || b.dataset.k);
+  }, true);
+  $('#paidClose').addEventListener('click', () => paidDlg.close());
+  $('#paidGo').addEventListener('click', () => { dc.open('pricing'); paidDlg.close(); });
+  paidDlg.addEventListener('click', (e) => { if (e.target === paidDlg) paidDlg.close(); });
   $('#quitBtn').addEventListener('click', () => dc.quit());
   $('#langSel').addEventListener('change', (e) => dc.setting('lang', e.target.value));
   $('#updBtn').addEventListener('click', (e) => { e.target.disabled = true; dc.installUpdate(); });
@@ -385,7 +410,7 @@
   // ---- Surprise me: any rug you can use but the one that's down now (and not Invisible) ----
   $('#surpriseBtn').addEventListener('click', () => {
     const cur = st?.rug?.style;
-    const pool = [...new Set($$('#swatches button[data-style]:not([data-own])').filter((b) => !b.disabled).map((b) => b.dataset.style))].filter((k) => k !== cur && k !== 'gorunmez');
+    const pool = [...new Set($$('#swatches button[data-style]:not([data-own])').filter((b) => !b.disabled && !b.classList.contains('paid')).map((b) => b.dataset.style))].filter((k) => k !== cur && k !== 'gorunmez');
     if (!pool.length) return;
     const btn = $('#surpriseBtn');
     btn.classList.remove('rolling'); void btn.offsetWidth; btn.classList.add('rolling');
