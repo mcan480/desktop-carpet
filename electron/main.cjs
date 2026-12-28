@@ -849,7 +849,7 @@ function buildMenu() {
       { label: t('pattern'), submenu: [
         { label: t('ownMenu'), enabled: !limited(), submenu: ownHas() ? [...radio('style', ['kendi', 'kendih']), { type: 'separator' }, { label: t('ownAgain'), click: openOwn }] : [{ label: t('ownPick'), click: openOwn }] },
         { type: 'separator' },
-        ...radio('style', ['tabriz', 'klasik', 'lacivert', 'zumrut', 'kilim', 'safran', 'murdum', 'soluk', 'turkuaz', 'kafkas', 'artdeko', 'savonnerie', 'agra', 'ziegler', 'sanatzanaat', 'viktorya', 'regency', 'cindeko', 'bauhaus', 'ortamodern', 'yamaisi', 'jut', 'hamptons', 'gorunmez']),
+        ...radio('style', ['klasik', 'zumrut', 'safran', 'murdum', 'tabriz', 'lacivert', 'kilim', 'soluk', 'turkuaz', 'kafkas', 'artdeko', 'savonnerie', 'agra', 'ziegler', 'sanatzanaat', 'viktorya', 'regency', 'cindeko', 'bauhaus', 'ortamodern', 'yamaisi', 'jut', 'hamptons', 'gorunmez']),
         { type: 'separator' },
         // the newest pack first, marked new
         { label: t('russia'), submenu: [...radio('style', ['hohloma', 'gjel', 'posadsal', 'matruska', 'mezen', 'atesku', 'gorodets', 'dimkovo', 'torjok', 'ayaz', 'icigi', 'bogorodsk']), { type: 'separator' }, ...radio('style', ['baykal', 'troyka', 'kamcatka', 'izba', 'kugugolu', 'rusyakart', 'amurkaplan', 'altay', 'blini', 'mantar', 'transsibir', 'satranc'])] },
@@ -882,7 +882,6 @@ function buildMenu() {
           { label: t('spain'), submenu: [...radio('style', ['azulejo', 'flamenko', 'manton', 'granada', 'trencadis', 'dantel', 'gitar', 'kastanyet']), { type: 'separator' }, ...radio('style', ['elhamra', 'avlu', 'paella', 'lamancha', 'ispanyakart', 'parkguell', 'tapas', 'portakal'])] },
           { label: t('france'), submenu: [...radio('style', ['provence', 'tomette', 'cigale', 'mimoza', 'toile', 'moustiers']), { type: 'separator' }, ...radio('style', ['lavanta', 'riviera', 'aycicegi', 'petank', 'pazar', 'kalanka', 'fransakart', 'mavisandalye', 'roussillon', 'camargue'])] },
         ] },
-        { label: t('halloween'), submenu: [...radio('style', ['balkabagi', 'orumcek', 'yarasa', 'karakedi', 'cadisapka', 'sekermisir', 'baykus', 'iksir', 'mumya', 'elmasekeri', 'sekerleme', 'hasat']), { type: 'separator' }, ...radio('style', ['hayalet', 'perilikosk', 'cadikulube', 'sekermisaka', 'veranda', 'kabakoyma', 'pencerekedi', 'korkuluk', 'hasatciftligi', 'sisliorman', 'dolunay', 'cadilarkart'])] },
         { label: t('americas'), submenu: [
           { label: t('usa'), submenu: [...radio('style', ['yildizlar', 'mesa', 'yorgan', 'ekose', 'kanyon', 'ambar', 'yalniz', 'bizon', 'yuzukyorgan', 'distelfink', 'havaiyorgan', 'kanavice', 'bandana', 'cicekgucu']), { type: 'separator' }, ...radio('style', ['kartpostal', 'millipark', 'beyzbol', 'basketbol', 'diner', 'route66', 'goldengate', 'nytaksi', 'miami', 'yenisonbahar', 'nehirvapuru', 'roket'])] },
           { label: t('canada'), submenu: radio('style', ['akcaagac', 'yaprak', 'kayalik', 'atlantik', 'geyik', 'kazlar', 'dalgic', 'kanadakart', 'hokey', 'kuzeyisik', 'fener', 'kutupayisi']) },
@@ -899,6 +898,7 @@ function buildMenu() {
           { label: t('japan'), submenu: radio('style', ['seigaiha', 'asanoha', 'boro', 'koi', 'byobu', 'shibori', 'zen', 'fuji', 'kyoto', 'japonkart', 'buyukdalga', 'manekineko', 'torii', 'sushi']) },
           { label: t('china'), submenu: radio('style', ['porselen', 'bulut', 'artdeco', 'ningxia', 'bambu', 'kagitkesim', 'imparator', 'mahjong', 'panda', 'seddicin', 'cinkart', 'fenerfest', 'guilin', 'dimsum']) },
         ] },
+        { label: t('halloween'), submenu: [...radio('style', ['balkabagi', 'orumcek', 'yarasa', 'karakedi', 'cadisapka', 'sekermisir', 'baykus', 'iksir', 'mumya', 'elmasekeri', 'sekerleme', 'hasat']), { type: 'separator' }, ...radio('style', ['hayalet', 'perilikosk', 'cadikulube', 'sekermisaka', 'veranda', 'kabakoyma', 'pencerekedi', 'korkuluk', 'hasatciftligi', 'sisliorman', 'dolunay', 'cadilarkart'])] },
       ] },
       { label: t('size'), submenu: radio('size', ['kucuk', 'orta', 'buyuk']) },
       { label: t('weight'), submenu: radio('weight', ['hafif', 'normal', 'agir']) },

@@ -533,3 +533,4 @@ html:lang(ar) *{letter-spacing:0 !important;font-style:normal !important}
 .paid-row{display:flex;gap:10px;justify-content:center}
 .paid-row .btn{flex:1}
 .paid-dlg .btn.small{--b:transparent;color:var(--ivory);outline-color:rgba(242,230,204,.4)}
+.swatches .grid+.special{margin:22px 0 0}

@@ -219,6 +219,7 @@
       <div class="grid results-grid swatches group" id="resultsGrid" role="radiogroup" aria-labelledby="resultsHead"></div>
     </div>
     <nav class="shelves" role="tablist">
+      <button type="button" role="tab" data-coll="classics" aria-selected="true"><img src="./thumbs/tabriz.webp" alt=""><span data-t="classics">Classics</span></button>
       <button type="button" role="tab" data-coll="kendi" aria-selected="false"><img src="./thumbs/kendih.webp" alt=""><span data-t="ownTab">Your Rug</span></button>
       <button type="button" role="tab" data-coll="russia" data-new aria-selected="false"><img src="./thumbs/matruska.webp" alt=""><span data-t="russia">Russia</span></button>
       <button type="button" role="tab" data-coll="caucasus" aria-selected="false"><img src="./thumbs/mina.webp" alt=""><span data-t="caucasus">Caucasus</span></button>
@@ -229,32 +230,24 @@
       <button type="button" role="tab" data-coll="morocco" aria-selected="false"><img src="./thumbs/sefsavan.webp" alt=""><span data-t="morocco">Morocco</span></button>
       <button type="button" role="tab" data-coll="nordic" aria-selected="false"><img src="./thumbs/fiyort.webp" alt=""><span data-t="nordic">Nordic</span></button>
       <button type="button" role="tab" data-coll="mediterranean" aria-selected="false"><img src="./thumbs/santorini.webp" alt=""><span data-t="mediterranean">Mediterranean</span></button>
-      <button type="button" role="tab" data-coll="classics" aria-selected="true"><img src="./thumbs/tabriz.webp" alt=""><span data-t="classics">Classics</span></button>
-      <button type="button" role="tab" data-coll="halloween" aria-selected="false"><img src="./thumbs/balkabagi.webp" alt=""><span data-t="halloween">Halloween</span></button>
       <button type="button" role="tab" data-coll="americas" aria-selected="false"><img src="./thumbs/kartpostal.webp" alt=""><span data-t="americas">Americas</span></button>
       <button type="button" role="tab" data-coll="persia" aria-selected="false"><img src="./thumbs/heriz.webp" alt=""><span data-t="persia">Persia</span></button>
       <button type="button" role="tab" data-coll="turkiye" aria-selected="false"><img src="./thumbs/kapadokya.webp" alt=""><span data-t="turkiye">Türkiye</span></button>
       <button type="button" role="tab" data-coll="eastasia" aria-selected="false"><img src="./thumbs/kaplan.webp" alt=""><span data-t="eastAsia">East Asia</span></button>
+      <button type="button" role="tab" data-coll="halloween" aria-selected="false"><img src="./thumbs/balkabagi.webp" alt=""><span data-t="halloween">Halloween</span></button>
     </nav>
 
     <div class="swatches group" id="swatches" role="radiogroup">
       <div class="coll" data-coll="classics" role="tabpanel">
         <header class="pack-head"><h3><span data-t="classics">Classics</span></h3><p class="pack-count"></p></header>
-          <button type="button" role="radio" data-style="gorunmez" class="special">
-            <img src="./thumbs/gorunmez.webp" alt="">
-            <span class="special-text">
-              <span class="special-name"><b data-t="s_gorunmez">Invisible</b></span>
-              <small data-t="invisTag">Shows what's behind it, so the icons under it vanish.</small>
-            </span>
-          </button>
         <div class="grid">
-          <button type="button" role="radio" data-style="tabriz"><img src="./thumbs/tabriz.webp" alt=""><span data-t="s_tabriz">Tabriz After Midnight</span></button>
           <button type="button" role="radio" data-style="klasik"><img src="./thumbs/klasik.webp" alt=""><span data-t="s_klasik">Madder Red</span></button>
-          <button type="button" role="radio" data-style="lacivert"><img src="./thumbs/lacivert.webp" alt=""><span data-t="s_lacivert">Midnight</span></button>
           <button type="button" role="radio" data-style="zumrut"><img src="./thumbs/zumrut.webp" alt=""><span data-t="s_zumrut">Emerald</span></button>
-          <button type="button" role="radio" data-style="kilim"><img src="./thumbs/kilim.webp" alt=""><span data-t="s_kilim">Kilim</span></button>
           <button type="button" role="radio" data-style="safran"><img src="./thumbs/safran.webp" alt=""><span data-t="s_safran">Saffron</span></button>
           <button type="button" role="radio" data-style="murdum"><img src="./thumbs/murdum.webp" alt=""><span data-t="s_murdum">Aubergine</span></button>
+          <button type="button" role="radio" data-style="tabriz"><img src="./thumbs/tabriz.webp" alt=""><span data-t="s_tabriz">Tabriz After Midnight</span></button>
+          <button type="button" role="radio" data-style="lacivert"><img src="./thumbs/lacivert.webp" alt=""><span data-t="s_lacivert">Midnight</span></button>
+          <button type="button" role="radio" data-style="kilim"><img src="./thumbs/kilim.webp" alt=""><span data-t="s_kilim">Kilim</span></button>
           <button type="button" role="radio" data-style="soluk"><img src="./thumbs/soluk.webp" alt=""><span data-t="s_soluk">Faded Antique</span></button>
           <button type="button" role="radio" data-style="turkuaz"><img src="./thumbs/turkuaz.webp" alt=""><span data-t="s_turkuaz">Overdyed Teal</span></button>
           <button type="button" role="radio" data-style="kafkas"><img src="./thumbs/kafkas.webp" alt=""><span data-t="s_kafkas">Caucasian Stars</span></button>
@@ -272,6 +265,13 @@
           <button type="button" role="radio" data-style="jut"><img src="./thumbs/jut.webp" alt=""><i class="badge" data-t="newBadge">NEW</i><span data-t="s_jut">Braided Jute</span></button>
           <button type="button" role="radio" data-style="hamptons"><img src="./thumbs/hamptons.webp" alt=""><i class="badge" data-t="newBadge">NEW</i><span data-t="s_hamptons">Hamptons Stripes</span></button>
         </div>
+          <button type="button" role="radio" data-style="gorunmez" class="special">
+            <img src="./thumbs/gorunmez.webp" alt="">
+            <span class="special-text">
+              <span class="special-name"><b data-t="s_gorunmez">Invisible</b></span>
+              <small data-t="invisTag">Shows what's behind it, so the icons under it vanish.</small>
+            </span>
+          </button>
       </div>
 
       <div class="coll" data-coll="halloween" role="tabpanel" hidden>
